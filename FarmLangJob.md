@@ -168,7 +168,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - Dự kiến M2: vườn (trại) có mèo đi lại và tương tác sờ/ôm/chải · bảng nâng cấp kèm bảng xác suất · thùng ủ phân và phân bón · hộp mèo · hiệu ứng đột biến, ngày/đêm, thời tiết. M3: nhà kho · nhân vật và shop trang phục · cài đặt · hoàn thiện.
 
 ### Agent C — đợt 1 (M1)
-- [~] C-01 Bộ test đầy đủ trong `tests/run.js` (không dùng thư viện), gồm:
+- [r] C-01 Bộ test đầy đủ trong `tests/run.js` (không dùng thư viện), gồm:
   - Tổng xác suất mỗi cấp 1–500 bằng 1. Cấp 500 cho #20 = 0,1% và nhóm Thường = 1%. Mỗi bậc từ #6 trở lên không giảm qua từng cấp.
   - Bảng xác suất theo cấp trong GDD khớp sau làm tròn.
   - Giá nâng cấp và tổng đã tiêu, giá ô đất, giá cây, giá nông sản: khớp bảng GDD.
@@ -193,6 +193,9 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - [A] Q7 Tab ẩn có tính là "game đang mở" không? · Trả lời: không. Hơn 2 giây không tick thì tính như offline: cây đại thụ, băng chuyền, mèo và ngày dừng; ô đất và trại vẫn tính thời gian.
 - [A] Q8 Đột biến tung lúc nào? · Trả lời: lúc cây lớn xong, dùng thời tiết lúc trồng. Đột biến từ phân bón bón trong lúc cây đang lớn được giữ lại.
 - [A] Q9 Hạt có bán được không? · Trả lời: không. GDD chỉ nói bán cây và nông sản.
+- [C] Q10 Bảng "xác suất theo cấp" trong GDD lệch công thức ở các cấp 50–450 (khớp ở cấp 1 và 500). Bảng được lập với L = cấp/500, còn công thức trong GDD và odds.js dùng L = (cấp − 1)/499. Ví dụ cấp 50: GDD Quý 4,08%, #20 1 trên 388.936; odds.js 4,05%, 1 trên 392.663. GDD bảo tính bằng công thức nên C giữ odds.js, hoãn test 9 dòng giữa. A chọn: giữ (cần sửa bảng GDD) hay đổi L? · Trả lời: 
+- [C] Q11 Dòng "Tổng đã tiêu" trong bảng giá nâng cấp GDD cộng giá chưa làm tròn, game trừ giá đã làm tròn, nên lệch vài xu (cấp 500: GDD 20.774.347, thực tế 20.774.345). C test với sai số ±5 xu. · Trả lời: 
 
 ## Nhật ký
 - 2026-12-06 [A] A-01, A-02: dựng repo local (main), config.js, odds.js, economy.js, game.js tạm, FarmLangJob.md. Chuyển tài liệu thiết kế cũ sang docs/GDD.md. Giao đợt 1 cho B và C.
+- 2026-12-06 [C] C-01: tests/core.test.js, 210 test qua, 9 dòng bảng xác suất theo cấp hoãn chờ Q10.
