@@ -1,6 +1,6 @@
 # FarmLangJob
 
-Mốc hiện tại: **M1** · Link chơi: https://phomaitrungmuoi.github.io/farmlang/ (chưa có, chờ GitHub — xem Câu hỏi mở Q0)
+Mốc hiện tại: **M1** · Link chơi: https://phomaitrungmuoi.github.io/farmlang/ · Repo: https://github.com/phomaitrungmuoi/farmlang
 
 Luật chơi và mọi con số: `docs/GDD.md` (chỉ đọc, không ai sửa). File này là nơi duy nhất ghi task, trạng thái và quyết định.
 
@@ -128,7 +128,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - `clothing.js`: `CLOTHING = [{ id, slot, row, name }]` (125 phần tử).
 
 ## Quy trình git
-- Repo git local ở `/home/phomaitrungmuoi/FarmLang`, nhánh `main`. A làm việc trực tiếp trên `main` và là người duy nhất merge. Chưa có remote GitHub (Q0). Khi có remote, A sẽ ghi lệnh push vào đây.
+- Repo git local ở `/home/phomaitrungmuoi/FarmLang`, nhánh `main`. A làm việc trực tiếp trên `main` và là người duy nhất merge. Remote `origin` = https://github.com/phomaitrungmuoi/farmlang. Chỉ A push `main`; GitHub Pages tự triển khai từ `main` (thư mục gốc). B và C không cần push: A thấy nhánh của họ ngay trong repo chung.
 - B và C mỗi người một git worktree **bên trong** thư mục repo (sandbox chỉ cho ghi trong thư mục này). A đã tạo sẵn:
   - B: `/home/phomaitrungmuoi/FarmLang/.worktrees/agent-b` (nhánh `agent-b`).
   - C: `/home/phomaitrungmuoi/FarmLang/.worktrees/agent-c` (nhánh `agent-c`).
@@ -180,9 +180,9 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 
   Phụ thuộc: — · Xong khi: `node tests/run.js` qua, mỗi bảng số trong GDD có ít nhất một test
 - [x] C-02 `src/data/` theo hợp đồng (20 cây và nông sản, 7 đột biến, 7 thời tiết, 12 mèo, 125 món trang phục), đúng tên trong GDD, kèm test khớp id và số lượng với config.js · Phụ thuộc: — · Xong khi: test qua
-- [~] C-03 `data/vocab/{a1,a2,b1,b2}.json`, mỗi cấp ít nhất 150 từ, dạng `[{ "id": "a1-001", "hanzi": "學生", "pinyin": "xuéshēng", "vi": "học sinh", "pos": "N" }]`, kèm `data/vocab/README.md` ghi nguồn và giấy phép. Test kiểm: đủ trường, không trùng id, pinyin có dấu thanh, không có chữ giản thể phổ biến · Phụ thuộc: — · Xong khi: test qua
-- [ ] C-04 `src/vocab/leitner.js` (logic thuần): 5 hộp, 70% từ cũ / 30% từ mới, trọng số 5:4:3:2:1, chưa gặp đủ 10 từ thì toàn từ mới, đúng lên một hộp, sai về hộp 1 và quay lại sớm, đáp án nhiễu cùng bộ và cùng từ loại · Phụ thuộc: C-03 · Xong khi: test thống kê qua với rng gieo hạt
-- [ ] C-05 `src/vocab/quiz.js`: giao diện câu hỏi (chữ phồn thể to, pinyin bên dưới, 4 đáp án; sai thì hiện đáp án đúng 2 giây rồi đổi từ khác), `getDecks`/`setDecks`, lưu bằng `game.setVocabState`, dùng được ở 380px · Phụ thuộc: C-04 · Xong khi: `askQuiz()` trong trình duyệt chạy đúng luồng và resolve `{ firstTry }`
+- [x] C-03 `data/vocab/{a1,a2,b1,b2}.json`, mỗi cấp ít nhất 150 từ, dạng `[{ "id": "a1-001", "hanzi": "學生", "pinyin": "xuéshēng", "vi": "học sinh", "pos": "N" }]`, kèm `data/vocab/README.md` ghi nguồn và giấy phép. Test kiểm: đủ trường, không trùng id, pinyin có dấu thanh, không có chữ giản thể phổ biến · Phụ thuộc: — · Xong khi: test qua
+- [r] C-04 `src/vocab/leitner.js` (logic thuần): 5 hộp, 70% từ cũ / 30% từ mới, trọng số 5:4:3:2:1, chưa gặp đủ 10 từ thì toàn từ mới, đúng lên một hộp, sai về hộp 1 và quay lại sớm, đáp án nhiễu cùng bộ và cùng từ loại · Phụ thuộc: C-03 · Xong khi: test thống kê qua với rng gieo hạt
+- [~] C-05 `src/vocab/quiz.js`: giao diện câu hỏi (chữ phồn thể to, pinyin bên dưới, 4 đáp án; sai thì hiện đáp án đúng 2 giây rồi đổi từ khác), `getDecks`/`setDecks`, lưu bằng `game.setVocabState`, dùng được ở 380px · Phụ thuộc: C-04 · Xong khi: `askQuiz()` trong trình duyệt chạy đúng luồng và resolve `{ firstTry }`
 - [ ] C-06 Test lõi game qua API của `game` (localStorage giả, `setSeed`, `game.advance`), gồm:
   - Băng chuyền: tối đa 10 hạt, hạt rơi sau 30 giây. Bảo hiểm: mô phỏng nhiều giờ, khoảng cách giữa hai hạt #8+ không quá 12 phút + 3 giây.
   - Xếp chồng 99, túi đầy thì tràn sang kho rồi thùng phân. `check` không đổi state. Chuỗi đúng và thưởng (Q3).
@@ -194,7 +194,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - Dự kiến M3: màn hình thống kê từ vựng.
 
 ## Câu hỏi mở
-- [A] Q0 Chưa có quyền GitHub (token `gh` hết hạn, repo `farmlang` chưa có) · Trả lời: làm bằng git local trước. Người dùng đăng nhập lại `gh` xong thì A tạo repo, push và bật Pages.
+- [A] Q0 Chưa có quyền GitHub (token `gh` hết hạn, repo `farmlang` chưa có) · Trả lời: xong. Người dùng đã đăng nhập lại; A tạo repo public, push main, bật Pages (build ok, HTTP 200).
 - [A] Q1 GDD không nói lúc nào là đêm (Huỳnh quang chỉ thấy rõ vào ban đêm) · Trả lời: 25% cuối mỗi ngày game là đêm (`NIGHT_START = 0.75`).
 - [A] Q2 Tiền ban đầu? · Trả lời: 0 xu. Hạt đầu tiên lấy từ băng chuyền.
 - [A] Q3 "2 + số câu đúng liên tiếp" có tính câu hiện tại không? · Trả lời: có. Câu đúng ngay đầu tiên được 3 xu, tối đa 20. `firstTry = false` → chuỗi về 0, không thưởng.
@@ -206,9 +206,13 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - [A] Q9 Hạt có bán được không? · Trả lời: không. GDD chỉ nói bán cây và nông sản.
 - [C] Q10 Bảng "xác suất theo cấp" trong GDD lệch công thức ở các cấp 50–450 (khớp ở cấp 1 và 500). Bảng được lập với L = cấp/500, còn công thức trong GDD và odds.js dùng L = (cấp − 1)/499. Ví dụ cấp 50: GDD Quý 4,08%, #20 1 trên 388.936; odds.js 4,05%, 1 trên 392.663. GDD bảo tính bằng công thức nên C giữ odds.js, hoãn test 9 dòng giữa. A chọn: giữ (cần sửa bảng GDD) hay đổi L? · Trả lời: giữ công thức L = (cấp − 1)/499 như GDD định nghĩa và dặn "tính trực tiếp bằng công thức". 9 dòng giữa của bảng chỉ là minh họa lệch: bỏ hẳn 9 test đó (không để SKIP). GDD chỉ đọc nên không sửa bảng; A báo người dùng.
 - [C] Q11 Dòng "Tổng đã tiêu" trong bảng giá nâng cấp GDD cộng giá chưa làm tròn, game trừ giá đã làm tròn, nên lệch vài xu (cấp 500: GDD 20.774.347, thực tế 20.774.345). C test với sai số ±5 xu. · Trả lời: đồng ý. Xu là số nguyên nên game đúng khi trừ giá đã làm tròn. Giữ sai số ±5 xu.
+- [C] Q12 Bộ từ vựng do C tự soạn, chia cấp tham khảo TOCFL 華語八千詞 nhưng chưa đối chiếu từng dòng với tệp TOCFL chính thức (không tải được trong sandbox). Dự án chưa có giấy phép, data/vocab/README.md đang ghi "theo giấy phép chung của dự án". Người dùng chọn giấy phép (ví dụ MIT cho code, CC BY 4.0 cho dữ liệu)? · Trả lời: chờ người dùng chọn. A đề xuất MIT cho code, CC BY 4.0 cho dữ liệu từ vựng.
 
 ## Nhật ký
 - 2026-12-06 [A] A-01, A-02: dựng repo local (main), config.js, odds.js, economy.js, game.js tạm, FarmLangJob.md. Chuyển tài liệu thiết kế cũ sang docs/GDD.md. Giao đợt 1 cho B và C.
 - 2026-12-06 [C] C-01: tests/core.test.js, 210 test qua, 9 dòng bảng xác suất theo cấp hoãn chờ Q10.
 - 2026-12-06 [C] C-02: src/data/ (20 cây, 7 đột biến, 7 thời tiết, 12 mèo, 125 trang phục), tên đối chiếu từng ô với bảng GDD, test qua.
 - 2026-12-06 [A] A-03, A-04, A-05, A-07: lõi game thật (lưu, vòng lặp, túi đồ, ô đất, trại, thùng phân, mèo, nâng cấp, trang phục, kho), tự kiểm 30 trường hợp qua. Merge agent-c (C-01, C-02) vào main. Trả lời Q10, Q11. Giao thêm C-06.
+- 2026-12-06 [C] C-03: data/vocab a1 238, a2 229, b1 188, b2 157 từ; test trường, id, pinyin, chữ giản thể qua. Bỏ 9 test dòng giữa theo Q10. Hỏi Q12 về giấy phép.
+- 2026-12-06 [A] Tạo repo public github.com/phomaitrungmuoi/farmlang, push main, bật GitHub Pages. Merge agent-c (C-03). Q0 xong, Q12 chờ người dùng.
+- 2026-12-06 [C] C-04: src/vocab/leitner.js (pickWord, recordAnswer, makeChoices, masteredCount); test thống kê 70/30, trọng số 5:4:3:2:1, từ sai quay lại sau 2 câu, đáp án nhiễu cho cả 812 từ qua.
