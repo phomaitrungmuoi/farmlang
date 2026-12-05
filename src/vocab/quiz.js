@@ -1,7 +1,7 @@
 // Câu hỏi từ vựng (GDD: Học từ vựng). Đọc game.state.vocab, ghi bằng game.setVocabState.
 import { game } from '../core/game.js';
 import { QUIZ } from '../core/config.js';
-import { newVocabState, pickWord, recordAnswer, makeChoices } from './leitner.js';
+import { newVocabState, pickWord, recordAnswer, makeChoices, vocabStats } from './leitner.js';
 
 const deckCache = new Map(); // 'A1' → Word[]
 let vocab = null; // VocabState, nạp từ game.state.vocab lần đầu dùng
@@ -137,4 +137,72 @@ function askOne(word, options, { hanzi, pinyin, choices, feedback }) {
       setTimeout(() => resolve(false), QUIZ.revealMs);
     }));
   });
+}
+
+let statsOpen = null; // Promise của màn hình thống kê đang mở
+
+/** Mở màn hình thống kê từ vựng. @returns {Promise<void>} resolve khi đóng */
+export function openVocabStats() {
+  statsOpen ??= runStats().finally(() => { statsOpen = null; });
+  return statsOpen;
+}
+
+async function runStats() {
+  addCss();
+  const byDeck = Object.fromEntries(await Promise.all(QUIZ.decks.map(async (d) => [d, await loadDeck(d)])));
+  const stats = vocabStats(byDeck, current());
+  const active = current().decks;
+
+  const overlay = el('div', 'fl-quiz');
+  const card = el('div', 'fl-quiz__card fl-stats');
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'true');
+  card.setAttribute('aria-labelledby', 'fl-stats-title');
+  const title = el('h2', 'fl-stats__title', 'Thống kê từ vựng');
+  title.id = 'fl-stats-title';
+
+  const table = el('table', 'fl-stats__table');
+  const head = el('tr');
+  ['Bộ', 'Đã gặp', 'Đã thuộc'].forEach((t) => head.append(el('th', '', t)));
+  const rows = stats.decks.map((d) => {
+    const tr = el('tr', active.includes(d.deck) ? 'is-active' : '');
+    tr.append(el('td', '', active.includes(d.deck) ? `${d.deck} •` : d.deck), el('td', '', String(d.seen)), el('td', '', `${d.mastered}/${d.total}`));
+    return tr;
+  });
+  const foot = el('tr', 'fl-stats__total');
+  foot.append(el('td', '', 'Tổng'), el('td', '', String(stats.decks.reduce((a, d) => a + d.seen, 0))), el('td', '', `${stats.mastered}/${stats.total}`));
+  table.append(head, ...rows, foot);
+
+  const boxTitle = el('p', 'fl-quiz__label', 'Số từ trong 5 hộp ôn tập (hộp 5 = đã thuộc)');
+  const boxes = el('div', 'fl-stats__boxes');
+  const most = Math.max(1, ...stats.boxes);
+  stats.boxes.forEach((n, i) => {
+    const col = el('div', 'fl-stats__box');
+    const bar = el('div', 'fl-stats__bar');
+    bar.style.height = `${Math.round((n / most) * 100)}%`;
+    col.append(el('span', 'fl-stats__count', String(n)), bar, el('span', 'fl-stats__boxname', `Hộp ${i + 1}`));
+    col.setAttribute('aria-label', `Hộp ${i + 1}: ${n} từ`);
+    boxes.append(col);
+  });
+
+  const streak = el('p', 'fl-stats__streak', `Chuỗi đúng hiện tại: ${game.state.quizStreak}`);
+  const note = el('p', 'fl-quiz__label', '• bộ đang luyện');
+  const close = el('button', 'fl-quiz__choice fl-stats__close', 'Đóng');
+  close.type = 'button';
+  card.append(title, table, note, boxTitle, boxes, streak, close);
+  overlay.append(card);
+  const prevFocus = document.activeElement;
+  document.body.append(overlay);
+  close.focus();
+
+  let onKey;
+  await new Promise((resolve) => {
+    onKey = (e) => { if (e.key === 'Escape') resolve(); };
+    document.addEventListener('keydown', onKey);
+    close.addEventListener('click', resolve);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) resolve(); });
+  });
+  document.removeEventListener('keydown', onKey);
+  overlay.remove();
+  prevFocus?.focus?.();
 }
