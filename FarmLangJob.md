@@ -157,17 +157,17 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 **Ghi chú cho B và C:** `game.js` giờ là bản thật, không còn dữ liệu giả (game mới có 0 xu, túi rỗng). Để thử nhanh trong console trình duyệt: `const { game } = await import('./src/core/game.js')`, rồi `game.advance(60_000)` chạy thêm 60 giây (thêm `true` để chạy kiểu offline). Mã lỗi mới: `bad-count`, `save-failed`.
 
 ### Agent B — đợt 1 (M1)
-- [~] B-01 Khung cảnh theo wireframe: bố cục 6 khu, bảng màu và biến CSS (`--soil --grass --wood --wood-dark --path --accent --gold --text --radius --font`), font, responsive · Phụ thuộc: — · Xong khi: ở 1280×800 thấy đủ 6 khu đúng vị trí; ở 380px không tràn ngang; không lỗi console
-- [ ] B-02 Bộ hình SVG cho M1: cây đại thụ, băng chuyền có chuyển động, hạt 20 bậc (nhóm Thường và Quý khác nhau rõ; #6–8 có viền sáng), ô đất 4 trạng thái (khóa kèm giá, trống, đang lớn 3 giai đoạn, chín), 20 cây (dùng chung khung, khác màu và dáng) · Phụ thuộc: B-01 · Xong khi: `assets/preview.html` hiện đủ mọi hình
-- [ ] B-03 `src/ui/app.js` với `mountUI(root, { game, askQuiz })`:
+- [r] B-01 Khung cảnh theo wireframe: bố cục 6 khu, bảng màu và biến CSS (`--soil --grass --wood --wood-dark --path --accent --gold --text --radius --font`), font, responsive · Phụ thuộc: — · Xong khi: ở 1280×800 thấy đủ 6 khu đúng vị trí; ở 380px không tràn ngang; không lỗi console
+- [r] B-02 Bộ hình SVG cho M1: cây đại thụ, băng chuyền có chuyển động, hạt 20 bậc (nhóm Thường và Quý khác nhau rõ; #6–8 có viền sáng), ô đất 4 trạng thái (khóa kèm giá, trống, đang lớn 3 giai đoạn, chín), 20 cây (dùng chung khung, khác màu và dáng) · Phụ thuộc: B-01 · Xong khi: `assets/preview.html` hiện đủ mọi hình
+- [r] B-03 `src/ui/app.js` với `mountUI(root, { game, askQuiz })`:
   - Băng chuyền chạy theo `state.belt`. Bấm hạt → `pickSeed`.
   - Bấm ô trống → chọn hạt trong túi → `check` → `askQuiz` → `plant`.
   - Bấm ô chín → `check` → `askQuiz` → `harvestPlot`.
   - Thanh tiến độ lớn của từng ô.
 
   Phụ thuộc: B-02 · Xong khi: với game.js tạm, hạt chạy trên băng chuyền và nhặt được; luồng trồng gọi đúng thứ tự
-- [ ] B-04 Thanh trên cùng (xu, ngày, đồng hồ ngày, thời tiết), bảng túi đồ 30 ô (chip đột biến), quầy bán hiện giá theo `plantPrice`/`producePrice`, toast lỗi từ `ERROR_TEXT` · Phụ thuộc: B-03 · Xong khi: bán được với game.js thật (A-05) và dùng được ở 380px
-- [ ] B-05 Thông báo hạt hiếm 3 mức theo sự kiện `rareSeed` (viền sáng / thông báo góc / toàn màn hình kèm âm thanh tự tổng hợp bằng Web Audio) · Phụ thuộc: B-03 · Xong khi: cả 3 mức hiện đúng khi bắn sự kiện giả
+- [r] B-04 Thanh trên cùng (xu, ngày, đồng hồ ngày, thời tiết), bảng túi đồ 30 ô (chip đột biến), quầy bán hiện giá theo `plantPrice`/`producePrice`, toast lỗi từ `ERROR_TEXT` · Phụ thuộc: B-03 · Xong khi: bán được với game.js thật (A-05) và dùng được ở 380px
+- [r] B-05 Thông báo hạt hiếm 3 mức theo sự kiện `rareSeed` (viền sáng / thông báo góc / toàn màn hình kèm âm thanh tự tổng hợp bằng Web Audio) · Phụ thuộc: B-03 · Xong khi: cả 3 mức hiện đúng khi bắn sự kiện giả
 - [ ] B-06 **Ưu tiên, làm ngay sau task đang dở.** Làm lại cảnh theo phản hồi của người dùng. Người dùng xem ảnh chụp B-01 (`.refs/feedback-1.png`) và nhận xét: "ô trồng hơi to, cây đại thụ nhìn chán quá, map nhìn đơn giản quá, thêm chi tiết đi". Mức chi tiết cần đạt: như 3 ảnh tham khảo `.refs/ref-*.webp`. Cụ thể:
   - **Ô đất** nhỏ lại khoảng 30% (ở 1280×800 mỗi ô rộng không quá 80px), khoảng cách giữa các ô rộng hơn, có lối gạch chạy giữa các hàng. Nhìn theo góc 3/4: mặt đất có rãnh luống, mặt trước viền gỗ dày. Ô khóa tối hơn, có cỏ dại mọc lởm chởm và biển giá treo.
   - **Cây đại thụ** là điểm nhấn của cả map:
@@ -253,3 +253,4 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - 2026-12-06 [C] C-04: src/vocab/leitner.js (pickWord, recordAnswer, makeChoices, masteredCount); test thống kê 70/30, trọng số 5:4:3:2:1, từ sai quay lại sau 2 câu, đáp án nhiễu cho cả 812 từ qua.
 - 2026-12-06 [C] C-05: src/vocab/quiz.js + quiz.css. Thử trên trình duyệt (8002): sai → hiện đáp án 2 giây rồi đổi từ, đúng → resolve { firstTry }, phím 1–4, setDecks lọc giá trị lạ, 380px không tràn, không lỗi console. Chưa làm openVocabStats (M3).
 - 2026-12-06 [A] Thêm B-06 (làm lại cảnh theo phản hồi người dùng: ô nhỏ lại, cây đại thụ, thêm chi tiết map) và B-07 (hình riêng cho 20 hạt, 20 cây × 4 giai đoạn, 12 mèo).
+- 2026-12-06 [B] B-01..B-05 (nhánh agent-b): khung cảnh 6 khu + biến CSS, bộ hình SVG + assets/preview.html, mountUI (băng chuyền, nhặt, trồng/thu qua check → askQuiz, thanh tiến độ), HUD + túi đồ + quầy bán + toast, thông báo hạt hiếm 3 mức + Web Audio. Đã thử với game.js thật: nhặt → trồng → thu → bán (+32 xu Cỏ ba lá), 380px không tràn, không lỗi console, tests qua.
