@@ -218,7 +218,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - [x] C-03 `data/vocab/{a1,a2,b1,b2}.json`, mỗi cấp ít nhất 150 từ, dạng `[{ "id": "a1-001", "hanzi": "學生", "pinyin": "xuéshēng", "vi": "học sinh", "pos": "N" }]`, kèm `data/vocab/README.md` ghi nguồn và giấy phép. Test kiểm: đủ trường, không trùng id, pinyin có dấu thanh, không có chữ giản thể phổ biến · Phụ thuộc: — · Xong khi: test qua
 - [r] C-04 `src/vocab/leitner.js` (logic thuần): 5 hộp, 70% từ cũ / 30% từ mới, trọng số 5:4:3:2:1, chưa gặp đủ 10 từ thì toàn từ mới, đúng lên một hộp, sai về hộp 1 và quay lại sớm, đáp án nhiễu cùng bộ và cùng từ loại · Phụ thuộc: C-03 · Xong khi: test thống kê qua với rng gieo hạt
 - [r] C-05 `src/vocab/quiz.js`: giao diện câu hỏi (chữ phồn thể to, pinyin bên dưới, 4 đáp án; sai thì hiện đáp án đúng 2 giây rồi đổi từ khác), `getDecks`/`setDecks`, lưu bằng `game.setVocabState`, dùng được ở 380px · Phụ thuộc: C-04 · Xong khi: `askQuiz()` trong trình duyệt chạy đúng luồng và resolve `{ firstTry }`
-- [~] C-06 Test lõi game qua API của `game` (localStorage giả, `setSeed`, `game.advance`), gồm:
+- [r] C-06 Test lõi game qua API của `game` (localStorage giả, `setSeed`, `game.advance`), gồm:
   - Băng chuyền: tối đa 10 hạt, hạt rơi sau 30 giây. Bảo hiểm: mô phỏng nhiều giờ, khoảng cách giữa hai hạt #8+ không quá 12 phút + 3 giây.
   - Xếp chồng 99, túi đầy thì tràn sang kho rồi thùng phân. `check` không đổi state. Chuỗi đúng và thưởng (Q3).
   - Thùng phân: 100 hạt ra 1 gói, cây tàn tính 10 hạt, hạt #8+ cần `confirmed`. Bón phân: không bón được khi đã có đột biến đó.
@@ -254,3 +254,4 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - 2026-12-06 [C] C-05: src/vocab/quiz.js + quiz.css. Thử trên trình duyệt (8002): sai → hiện đáp án 2 giây rồi đổi từ, đúng → resolve { firstTry }, phím 1–4, setDecks lọc giá trị lạ, 380px không tràn, không lỗi console. Chưa làm openVocabStats (M3).
 - 2026-12-06 [A] Thêm B-06 (làm lại cảnh theo phản hồi người dùng: ô nhỏ lại, cây đại thụ, thêm chi tiết map) và B-07 (hình riêng cho 20 hạt, 20 cây × 4 giai đoạn, 12 mèo).
 - 2026-12-06 [B] B-01..B-05 (nhánh agent-b): khung cảnh 6 khu + biến CSS, bộ hình SVG + assets/preview.html, mountUI (băng chuyền, nhặt, trồng/thu qua check → askQuiz, thanh tiến độ), HUD + túi đồ + quầy bán + toast, thông báo hạt hiếm 3 mức + Web Audio. Đã thử với game.js thật: nhặt → trồng → thu → bán (+32 xu Cỏ ba lá), 380px không tràn, không lỗi console, tests qua.
+- 2026-12-06 [C] C-06: tests/game.test.js, 61 test qua API game (localStorage giả, setSeed, advance). 30 giờ mô phỏng: khoảng cách lớn nhất giữa hai hạt #8+ đúng 12 phút. Không thấy core lệch GDD. Tổng 334 test qua.
