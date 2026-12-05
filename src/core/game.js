@@ -1,7 +1,15 @@
-// BẢN TẠM (A-01): đủ hàm và sự kiện theo hợp đồng trong FarmLangJob.md, dữ liệu giả.
-// A thay dần bằng logic thật ở A-03..A-05. UI chỉ đọc game.state, không ghi.
-import { MAX_PLOTS, START_PLOTS, CLOTHING_SLOTS, SPAWN_MS, BELT_MS, TICK_MS } from './config.js';
-import { growMs } from './economy.js';
+// Lõi game: state, vòng lặp, sự kiện và các hàm hành động. Hợp đồng: mục "Hợp đồng module" trong FarmLangJob.md.
+// UI chỉ đọc game.state, không ghi.
+import {
+  AUTOSAVE_MS, OFFLINE_CAP_MS, TICK_MS, LIVE_GAP_MS, DAY_MS, TIER_COUNT, MAX_TREE_LEVEL,
+  SPAWN_MS, BELT_MS, BELT_MAX, PITY_MS, PITY_MIN_TIER, RARE_NOTICE, COMPOST, FARM,
+  CATS, CAT_BOX_PRICE, CAT_SELL_PRICE, CAT_INTERACTIONS, CAT_AFFECTION, BAG_SLOTS,
+  CLOTHING_SLOTS, CLOTHING_PRICES,
+} from './config.js';
+import { rollTier, rollMutations, rollWeather, rollFertilizer, rollCat } from './odds.js';
+import { growMs, plantPrice, producePrice, upgradeCost, plotCost, storageUpgradeCost, quizReward } from './economy.js';
+import { normMutations, storageCapacity, capacityOf, room, addTo, findStack, take } from './inventory.js';
+import { newState, readSave, writeSave } from './state.js';
 
 /** Thông báo tiếng Việt cho từng mã lỗi mà hàm hành động trả về trong `error`. */
 export const ERROR_TEXT = {
@@ -10,6 +18,7 @@ export const ERROR_TEXT = {
   'storage-full': 'Nhà kho đã đầy',
   'not-found': 'Không tìm thấy món này',
   'wrong-kind': 'Món này không dùng được ở đây',
+  'bad-count': 'Số lượng không hợp lệ',
   'seed-gone': 'Hạt đã rơi mất',
   'plot-locked': 'Ô đất chưa mở',
   'plot-busy': 'Ô đất đang có cây',
@@ -25,53 +34,20 @@ export const ERROR_TEXT = {
   'cooldown': 'Mèo cần nghỉ một chút',
   'owned': 'Bạn đã có món này',
   'not-owned': 'Bạn chưa có món này',
-  'not-implemented': 'Tính năng đang làm',
+  'save-failed': 'Không lưu được game trên trình duyệt này',
 };
 
-export function newState() {
-  return {
-    v: 1,
-    savedAt: Date.now(),
-    nextId: 1,
-    money: 0,
-    quizStreak: 0,
-    tree: { level: 1, spawnMs: 0, pityMs: 0 },
-    belt: [],
-    plots: Array.from({ length: MAX_PLOTS }, (_, i) => ({ unlocked: i < START_PLOTS, crop: null })),
-    bag: [],
-    storage: { upgrades: 0, items: [] },
-    farm: { plants: [], cats: [] },
-    cats: [],
-    compost: { progress: 0 },
-    catCompostThreshold: 1,
-    day: { index: 1, elapsedMs: 0, weather: null },
-    clothing: { owned: [], equipped: Object.fromEntries(CLOTHING_SLOTS.map((s) => [s, null])) },
-    vocab: null,
-  };
-}
-
-// Dữ liệu giả để B và C dựng giao diện trước khi có logic thật.
-function fakeState() {
-  const s = newState();
-  s.money = 1234;
-  s.bag = [
-    { id: 1, kind: 'seed', tier: 1, mutations: [], count: 5 },
-    { id: 2, kind: 'seed', tier: 7, mutations: [], count: 1 },
-    { id: 3, kind: 'plant', tier: 3, mutations: ['gold'], count: 2 },
-    { id: 4, kind: 'produce', tier: 6, mutations: [], count: 12 },
-    { id: 5, kind: 'fertilizer', tier: null, mutations: ['frost'], count: 1 },
-  ];
-  s.plots[0].crop = { tier: 2, grownMs: 20_000, growMs: growMs(2), weather: null, mutations: [] };
-  s.plots[1].crop = { tier: 10, grownMs: growMs(10), growMs: growMs(10), weather: null, mutations: ['fire', 'frost'] };
-  s.nextId = 100;
-  return s;
-}
-
-let state = fakeState();
+let state = newState();
 const handlers = new Map();
-let timer = null;
+let loopTimer = null;
+let saveTimer = null;
+let lastTick = 0;
+let pageListeners = false;
 
-/** @returns {() => void} hàm hủy đăng ký */
+const ok = (extra = {}) => ({ ok: true, ...extra });
+const fail = (error) => ({ ok: false, error });
+const validCount = (n) => Number.isInteger(n) && n > 0;
+
 function on(event, handler) {
   if (!handlers.has(event)) handlers.set(event, new Set());
   handlers.get(event).add(handler);
@@ -82,59 +58,498 @@ function emit(event, data = {}) {
   for (const h of handlers.get(event) ?? []) h(data);
 }
 
-const ok = (extra = {}) => ({ ok: true, ...extra });
-const stub = () => ok();
+// ---------- tiền, túi đồ, thùng phân ----------
 
-function fakeTick() {
-  for (const seed of state.belt) seed.ageMs += TICK_MS;
-  for (const seed of state.belt.filter((x) => x.ageMs >= BELT_MS)) emit('seedExpired', { seed });
-  state.belt = state.belt.filter((x) => x.ageMs < BELT_MS);
-  state.tree.spawnMs += TICK_MS;
-  if (state.tree.spawnMs >= SPAWN_MS) {
-    state.tree.spawnMs = 0;
-    const seed = { id: state.nextId++, tier: 1 + Math.floor(Math.random() * 8), ageMs: 0 };
-    state.belt.push(seed);
-    emit('seedSpawned', { seed });
-  }
-  for (const p of state.plots) if (p.crop && p.crop.grownMs < p.crop.growMs) p.crop.grownMs += TICK_MS;
+function addMoney(delta) {
+  state.money += delta;
+  emit('moneyChanged', { money: state.money, delta });
 }
 
-function pickSeed(seedId) {
-  const seed = state.belt.find((x) => x.id === seedId);
-  if (!seed) return { ok: false, error: 'seed-gone' };
-  state.belt = state.belt.filter((x) => x !== seed);
-  state.bag.push({ id: state.nextId++, kind: 'seed', tier: seed.tier, mutations: [], count: 1 });
-  emit('seedPicked', { seed, by: 'player', to: 'bag' });
+// firstTry undefined = hành động không cần câu hỏi
+function reward(firstTry) {
+  if (firstTry === undefined) return;
+  if (!firstTry) {
+    state.quizStreak = 0;
+    return;
+  }
+  state.quizStreak += 1;
+  addMoney(quizReward(state.quizStreak));
+}
+
+const bagAdd = (kind, tier, ms, n) => addTo(state, state.bag, BAG_SLOTS, kind, tier, ms, n);
+const storageAdd = (kind, tier, ms, n) => addTo(state, state.storage.items, storageCapacity(state), kind, tier, ms, n);
+/** Vào túi, tràn sang kho; trả về số món không chứa được. */
+const stash = (kind, tier, ms, n) => storageAdd(kind, tier, ms, bagAdd(kind, tier, ms, n));
+const roomAnywhere = (kind, tier, ms) =>
+  room(state.bag, BAG_SLOTS, kind, tier, ms) + room(state.storage.items, storageCapacity(state), kind, tier, ms);
+
+/** @returns {number} số gói phân bón vừa ra */
+function addCompost(value) {
+  let made = 0;
+  state.compost.progress += value;
+  while (state.compost.progress >= COMPOST.seedsPerBag) {
+    state.compost.progress -= COMPOST.seedsPerBag;
+    const ms = [rollFertilizer()];
+    // shortcut: túi và kho đều đầy thì gói vẫn vào túi, vượt sức chứa; xử lý kỹ hơn nếu playtest gặp
+    if (stash('fertilizer', null, ms, 1) > 0) state.bag.push({ id: state.nextId++, kind: 'fertilizer', tier: null, mutations: ms, count: 1 });
+    made += 1;
+    emit('fertilizerMade', { item: { kind: 'fertilizer', tier: null, mutations: ms } });
+  }
+  return made;
+}
+
+/** @returns {'bag'|'storage'|'compost'} */
+function storeSeed(tier, toCompost) {
+  if (!toCompost) {
+    if (bagAdd('seed', tier, [], 1) === 0) return 'bag';
+    if (storageAdd('seed', tier, [], 1) === 0) return 'storage';
+  }
+  addCompost(1);
+  return 'compost';
+}
+
+// ---------- vòng lặp ----------
+
+function noticeLevel(tier) {
+  if (tier >= RARE_NOTICE.fullscreen) return 'fullscreen';
+  if (tier >= RARE_NOTICE.toast) return 'toast';
+  if (tier >= RARE_NOTICE.glow) return 'glow';
+  return null;
+}
+
+function spawnSeed() {
+  const { tree } = state;
+  const tier = rollTier(tree.level, tree.pityMs >= PITY_MS);
+  if (tier >= PITY_MIN_TIER) tree.pityMs = 0;
+  if (state.belt.length >= BELT_MAX) emit('seedExpired', { seed: state.belt.shift() });
+  const seed = { id: state.nextId++, tier, ageMs: 0 };
+  state.belt.push(seed);
+  emit('seedSpawned', { seed });
+  const level = noticeLevel(tier);
+  if (level) emit('rareSeed', { seed, tier, level });
+}
+
+function advanceTree(dt) {
+  const { tree } = state;
+  tree.pityMs += dt;
+  tree.spawnMs += dt;
+  while (tree.spawnMs >= SPAWN_MS) {
+    tree.spawnMs -= SPAWN_MS;
+    spawnSeed();
+  }
+}
+
+function advanceBelt(dt) {
+  for (const seed of state.belt) seed.ageMs += dt;
+  while (state.belt.length && state.belt[0].ageMs >= BELT_MS) emit('seedExpired', { seed: state.belt.shift() });
+}
+
+function advanceDay(dt) {
+  const { day } = state;
+  day.elapsedMs += dt;
+  while (day.elapsedMs >= DAY_MS) {
+    day.elapsedMs -= DAY_MS;
+    day.index += 1;
+    const before = day.weather;
+    day.weather = rollWeather();
+    emit('dayChanged', { day: day.index, weather: day.weather });
+    if (day.weather !== before) emit('weatherChanged', { weather: day.weather });
+  }
+}
+
+// Những thứ chạy theo giờ thực, kể cả khi tắt game: ô đất, trại, thời gian chờ của mèo.
+function advanceRealTime(dt) {
+  state.plots.forEach((plot, i) => {
+    const crop = plot.crop;
+    if (!crop || crop.grownMs >= crop.growMs) return;
+    crop.grownMs = Math.min(crop.growMs, crop.grownMs + dt);
+    if (crop.grownMs < crop.growMs) return;
+    crop.mutations = normMutations([...crop.mutations, ...rollMutations(crop.weather)]);
+    emit('plotReady', { plot: i });
+  });
+  for (const p of state.farm.plants) {
+    if (p.cycleMs >= FARM.cycleMs) continue;
+    p.cycleMs = Math.min(FARM.cycleMs, p.cycleMs + dt);
+    if (p.cycleMs >= FARM.cycleMs) emit('farmReady', { plantId: p.id });
+  }
+  for (const cat of state.cats) {
+    for (const k of CAT_INTERACTIONS) cat.cooldowns[k] = Math.max(0, cat.cooldowns[k] - dt);
+  }
+}
+
+function advanceCats(dt) {
+  for (const catId of state.farm.cats) {
+    const cat = state.cats.find((c) => c.id === catId);
+    const info = CATS.find((t) => t.id === cat.type);
+    const speedup = cat.affection >= CAT_AFFECTION.max ? CAT_AFFECTION.maxedSpeedup : 0;
+    const interval = info.pickMs * (1 - speedup);
+    cat.pickMs = Math.min(interval, cat.pickMs + dt);
+    if (cat.pickMs < interval) continue;
+    // hạt bậc cao nhất được phép nhặt; cùng bậc thì lấy hạt sắp rơi
+    const seed = state.belt
+      .filter((s) => s.tier <= info.maxTier)
+      .reduce((best, s) => (!best || s.tier > best.tier || (s.tier === best.tier && s.ageMs > best.ageMs) ? s : best), null);
+    if (!seed) continue; // chờ, nhặt ngay khi có hạt hợp lệ
+    cat.pickMs = 0;
+    state.belt.splice(state.belt.indexOf(seed), 1);
+    const to = storeSeed(seed.tier, seed.tier < state.catCompostThreshold);
+    emit('seedPicked', { seed, by: cat.id, to });
+    emit('inventoryChanged');
+  }
+}
+
+/** Chạy game thêm `ms`. offline: chỉ phần chạy theo giờ thực (tối đa 12 giờ). Cũng dùng trong test. */
+function advance(ms, offline = false) {
+  if (offline) {
+    advanceRealTime(Math.min(ms, OFFLINE_CAP_MS));
+    return;
+  }
+  advanceRealTime(ms);
+  advanceDay(ms);
+  advanceBelt(ms);
+  advanceTree(ms);
+  advanceCats(ms);
+}
+
+function tick() {
+  const now = Date.now();
+  const dt = now - lastTick;
+  lastTick = now;
+  if (dt <= 0) return; // giờ máy bị lùi: bỏ qua
+  advance(dt, dt > LIVE_GAP_MS); // tab ẩn hoặc máy ngủ = offline (Câu hỏi mở Q7)
+}
+
+// ---------- vòng đời ----------
+
+function save() {
+  return writeSave(state) ? ok() : fail('save-failed');
+}
+
+function load() {
+  const saved = readSave();
+  if (!saved) {
+    state = newState();
+    return ok({ offlineMs: 0 });
+  }
+  state = saved;
+  // giờ máy bị lùi so với lần lưu → offline = 0
+  const offlineMs = Math.min(OFFLINE_CAP_MS, Math.max(0, Date.now() - saved.savedAt));
+  advance(offlineMs, true);
+  return ok({ offlineMs });
+}
+
+function start() {
+  if (loopTimer) return;
+  lastTick = Date.now();
+  loopTimer = setInterval(tick, TICK_MS);
+  saveTimer = setInterval(save, AUTOSAVE_MS);
+  if (pageListeners || typeof document === 'undefined') return;
+  pageListeners = true;
+  window.addEventListener('pagehide', save);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) save();
+  });
+}
+
+function stop() {
+  clearInterval(loopTimer);
+  clearInterval(saveTimer);
+  loopTimer = null;
+  saveTimer = null;
+}
+
+function reset() {
+  state = newState();
+  save();
+  emit('moneyChanged', { money: state.money, delta: 0 });
   emit('inventoryChanged');
+  return ok();
+}
+
+// ---------- hành động: băng chuyền, ô đất, bán ----------
+
+function pickSeed(seedId) {
+  const seed = state.belt.find((s) => s.id === seedId);
+  if (!seed) return fail('seed-gone');
+  state.belt.splice(state.belt.indexOf(seed), 1);
+  const to = storeSeed(seed.tier, false);
+  emit('seedPicked', { seed, by: 'player', to });
+  emit('inventoryChanged');
+  return ok({ to });
+}
+
+function plant(plotIndex, stackId, opts = {}) {
+  const plot = state.plots[plotIndex];
+  if (!plot) return fail('not-found');
+  if (!plot.unlocked) return fail('plot-locked');
+  if (plot.crop) return fail('plot-busy');
+  const found = findStack(state, stackId);
+  if (!found) return fail('not-found');
+  if (found.item.kind !== 'seed') return fail('wrong-kind');
+  if (opts.check) return ok();
+  const { tier } = found.item;
+  take(found, 1);
+  plot.crop = { tier, grownMs: 0, growMs: growMs(tier), weather: state.day.weather, mutations: [] };
+  reward(opts.firstTry);
+  emit('inventoryChanged');
+  return ok();
+}
+
+function harvestPlot(plotIndex, opts = {}) {
+  const crop = state.plots[plotIndex]?.crop;
+  if (!crop) return fail('plot-empty');
+  if (crop.grownMs < crop.growMs) return fail('not-ready');
+  if (room(state.bag, BAG_SLOTS, 'plant', crop.tier, crop.mutations) < 1) return fail('bag-full');
+  if (opts.check) return ok();
+  bagAdd('plant', crop.tier, crop.mutations, 1);
+  state.plots[plotIndex].crop = null;
+  reward(opts.firstTry);
+  emit('inventoryChanged');
+  return ok({ item: { kind: 'plant', tier: crop.tier, mutations: crop.mutations } });
+}
+
+function sell(stackId, count = 1) {
+  const found = findStack(state, stackId);
+  if (!found) return fail('not-found');
+  const { item } = found;
+  if (item.kind !== 'plant' && item.kind !== 'produce') return fail('wrong-kind');
+  if (!validCount(count)) return fail('bad-count');
+  const n = Math.min(count, item.count);
+  const price = item.kind === 'plant' ? plantPrice(item.tier, item.mutations) : producePrice(item.tier, item.mutations);
+  take(found, n);
+  addMoney(price * n);
+  emit('inventoryChanged');
+  return ok({ earned: price * n });
+}
+
+// ---------- hành động: trại, nâng cấp, thùng phân ----------
+
+function moveToFarm(stackId) {
+  const found = findStack(state, stackId);
+  if (!found) return fail('not-found');
+  if (found.item.kind !== 'plant') return fail('wrong-kind');
+  if (state.farm.plants.length >= FARM.maxPlants) return fail('farm-full');
+  const { tier, mutations } = found.item;
+  take(found, 1);
+  state.farm.plants.push({ id: state.nextId++, tier, mutations: [...mutations], harvestsLeft: FARM.harvests, cycleMs: 0 });
+  emit('inventoryChanged');
+  return ok();
+}
+
+const farmYield = (p) => (p.mutations.includes('giant') ? FARM.giantYield : FARM.yield);
+
+function harvestFarmAll(opts = {}) {
+  const ready = state.farm.plants.filter((p) => p.cycleMs >= FARM.cycleMs);
+  if (!ready.length) return fail('nothing-ready');
+  if (!ready.some((p) => roomAnywhere('produce', p.tier, p.mutations) >= farmYield(p))) return fail('bag-full');
+  if (opts.check) return ok();
+  const items = [];
+  for (const p of ready) {
+    const n = farmYield(p);
+    if (roomAnywhere('produce', p.tier, p.mutations) < n) continue; // giữ nguyên trạng thái đầy (Q5)
+    stash('produce', p.tier, p.mutations, n);
+    items.push({ kind: 'produce', tier: p.tier, mutations: p.mutations, count: n });
+    p.cycleMs = 0;
+    p.harvestsLeft -= 1;
+  }
+  // cây tàn vào túi/kho, không còn chỗ thì vào thùng phân (Q6)
+  for (const p of state.farm.plants.filter((x) => x.harvestsLeft <= 0)) {
+    if (stash('withered', p.tier, p.mutations, 1) > 0) addCompost(COMPOST.witheredValue);
+  }
+  state.farm.plants = state.farm.plants.filter((x) => x.harvestsLeft > 0);
+  reward(opts.firstTry);
+  emit('inventoryChanged');
+  return ok({ items });
+}
+
+function upgradeTree() {
+  const { tree } = state;
+  if (tree.level >= MAX_TREE_LEVEL) return fail('max-level');
+  const cost = upgradeCost(tree.level);
+  if (state.money < cost) return fail('no-money');
+  addMoney(-cost);
+  tree.level += 1;
+  return ok({ level: tree.level });
+}
+
+function buyPlot() {
+  const i = state.plots.findIndex((p) => !p.unlocked);
+  if (i < 0) return fail('max-plots');
+  const cost = plotCost(i + 1);
+  if (state.money < cost) return fail('no-money');
+  addMoney(-cost);
+  state.plots[i].unlocked = true;
+  return ok({ plot: i });
+}
+
+function compost(stackId, count = 1, { confirmed = false } = {}) {
+  const found = findStack(state, stackId);
+  if (!found) return fail('not-found');
+  const { item } = found;
+  if (item.kind !== 'seed' && item.kind !== 'withered') return fail('wrong-kind');
+  if (!validCount(count)) return fail('bad-count');
+  if (item.kind === 'seed' && item.tier >= COMPOST.confirmMinTier && !confirmed) return fail('need-confirm');
+  const n = Math.min(count, item.count);
+  const value = item.kind === 'withered' ? COMPOST.witheredValue : 1;
+  take(found, n);
+  const made = addCompost(n * value);
+  emit('inventoryChanged');
+  return ok({ made });
+}
+
+function fertilizeStack(stackId, mutation) {
+  const target = findStack(state, stackId);
+  if (!target) return fail('not-found');
+  const { list, item } = target;
+  if (item.kind !== 'plant') return fail('wrong-kind');
+  if (item.mutations.includes(mutation)) return fail('has-mutation');
+  const ms = normMutations([...item.mutations, mutation]);
+  // tách 1 cây khỏi chồng; nếu chồng chỉ có 1 cây thì ô của nó được giải phóng trước
+  if (item.count > 1 && room(list, capacityOf(state, list), 'plant', item.tier, ms) < 1) {
+    return fail(list === state.bag ? 'bag-full' : 'storage-full');
+  }
+  take(target, 1);
+  addTo(state, list, capacityOf(state, list), 'plant', item.tier, ms, 1);
+  return ok();
+}
+
+function applyFertilizer(fertStackId, target = {}) {
+  const fert = findStack(state, fertStackId);
+  if (!fert) return fail('not-found');
+  if (fert.item.kind !== 'fertilizer') return fail('wrong-kind');
+  const m = fert.item.mutations[0];
+  let living = null; // cây trong ô đất hoặc trong trại
+  if (target.plot !== undefined) {
+    living = state.plots[target.plot]?.crop;
+    if (!living) return fail('plot-empty');
+  } else if (target.farmPlantId !== undefined) {
+    living = state.farm.plants.find((p) => p.id === target.farmPlantId);
+    if (!living) return fail('not-found');
+  }
+  if (living) {
+    if (living.mutations.includes(m)) return fail('has-mutation');
+    living.mutations = normMutations([...living.mutations, m]);
+  } else {
+    const res = fertilizeStack(target.stackId, m);
+    if (!res.ok) return res;
+  }
+  take(findStack(state, fertStackId), 1); // tìm lại: thêm/bớt ở trên có thể đã đổi vị trí
+  emit('inventoryChanged');
+  return ok();
+}
+
+// ---------- hành động: mèo ----------
+
+const findCat = (id) => state.cats.find((c) => c.id === id);
+const storageFree = () => storageCapacity(state) - state.storage.items.length;
+
+function buyCatBox() {
+  if (state.money < CAT_BOX_PRICE) return fail('no-money');
+  const toFarm = state.farm.cats.length < FARM.maxCats;
+  if (!toFarm && storageFree() < 1) return fail('storage-full');
+  addMoney(-CAT_BOX_PRICE);
+  const cat = { id: state.nextId++, type: rollCat(), affection: 0, cooldowns: { pet: 0, hug: 0, brush: 0 }, pickMs: 0 };
+  state.cats.push(cat);
+  if (toFarm) state.farm.cats.push(cat.id);
+  emit('inventoryChanged');
+  return ok({ cat });
+}
+
+function placeCat(catId, inFarm) {
+  if (!findCat(catId)) return fail('not-found');
+  const here = state.farm.cats.includes(catId);
+  if (inFarm && !here) {
+    if (state.farm.cats.length >= FARM.maxCats) return fail('cat-farm-full');
+    state.farm.cats.push(catId);
+  } else if (!inFarm && here) {
+    if (storageFree() < 1) return fail('storage-full');
+    state.farm.cats = state.farm.cats.filter((id) => id !== catId);
+  }
+  emit('inventoryChanged');
+  return ok();
+}
+
+function interactCat(catId, kind) {
+  const cat = findCat(catId);
+  if (!cat) return fail('not-found');
+  if (!CAT_INTERACTIONS.includes(kind)) return fail('wrong-kind');
+  if (cat.cooldowns[kind] > 0) return fail('cooldown');
+  cat.affection = Math.min(CAT_AFFECTION.max, cat.affection + CAT_AFFECTION.perInteract);
+  cat.cooldowns[kind] = CAT_AFFECTION.cooldownMs;
+  return ok({ affection: cat.affection });
+}
+
+function sellCat(catId) {
+  if (!findCat(catId)) return fail('not-found');
+  state.cats = state.cats.filter((c) => c.id !== catId);
+  state.farm.cats = state.farm.cats.filter((id) => id !== catId);
+  addMoney(CAT_SELL_PRICE);
+  emit('inventoryChanged');
+  return ok();
+}
+
+function setCatCompostThreshold(tier) {
+  if (!Number.isInteger(tier) || tier < 1 || tier > TIER_COUNT + 1) return fail('bad-count');
+  state.catCompostThreshold = tier;
+  return ok();
+}
+
+// ---------- hành động: trang phục, nhà kho ----------
+
+function buyClothing(itemId) {
+  const [slot, row] = String(itemId).split('-');
+  const price = CLOTHING_PRICES[Number(row) - 1];
+  if (!CLOTHING_SLOTS.includes(slot) || !price || itemId !== `${slot}-${Number(row)}`) return fail('not-found');
+  if (state.clothing.owned.includes(itemId)) return fail('owned');
+  if (state.money < price) return fail('no-money');
+  addMoney(-price);
+  state.clothing.owned.push(itemId);
+  return ok();
+}
+
+function equip(slot, itemId) {
+  if (!CLOTHING_SLOTS.includes(slot)) return fail('not-found');
+  if (itemId !== null && (!state.clothing.owned.includes(itemId) || !itemId.startsWith(`${slot}-`))) return fail('not-owned');
+  state.clothing.equipped[slot] = itemId;
+  return ok();
+}
+
+function moveItem(stackId, to, count) {
+  const found = findStack(state, stackId);
+  if (!found) return fail('not-found');
+  const dest = to === 'bag' ? state.bag : to === 'storage' ? state.storage.items : null;
+  if (!dest) return fail('wrong-kind');
+  if (found.list === dest) return ok({ moved: 0 });
+  const { item } = found;
+  const n = count === undefined ? item.count : count;
+  if (!validCount(n)) return fail('bad-count');
+  const left = addTo(state, dest, capacityOf(state, dest), item.kind, item.tier, item.mutations, Math.min(n, item.count));
+  const moved = Math.min(n, item.count) - left;
+  if (moved === 0) return fail(to === 'bag' ? 'bag-full' : 'storage-full');
+  take(found, moved);
+  emit('inventoryChanged');
+  return ok({ moved });
+}
+
+function upgradeStorage() {
+  const cost = storageUpgradeCost(state.storage.upgrades);
+  if (state.money < cost) return fail('no-money');
+  addMoney(-cost);
+  state.storage.upgrades += 1;
+  emit('inventoryChanged');
+  return ok();
+}
+
+function setVocabState(data) {
+  state.vocab = data;
   return ok();
 }
 
 export const game = {
   get state() { return state; },
-  on,
-  start() { if (!timer) timer = setInterval(fakeTick, TICK_MS); },
-  stop() { clearInterval(timer); timer = null; },
-  load() { return ok({ offlineMs: 0 }); },
-  save: stub,
-  reset() { state = newState(); emit('inventoryChanged'); return ok(); },
-  setVocabState(data) { state.vocab = data; return ok(); },
-  pickSeed,
-  plant: stub,
-  harvestPlot: stub,
-  sell: stub,
-  moveToFarm: stub,
-  harvestFarmAll: stub,
-  upgradeTree: stub,
-  buyPlot: stub,
-  compost: stub,
-  applyFertilizer: stub,
-  buyCatBox: stub,
-  placeCat: stub,
-  interactCat: stub,
-  sellCat: stub,
-  buyClothing: stub,
-  equip: stub,
-  setCatCompostThreshold: stub,
-  moveItem: stub,
-  upgradeStorage: stub,
+  on, load, save, start, stop, reset, advance, setVocabState,
+  pickSeed, plant, harvestPlot, sell,
+  moveToFarm, harvestFarmAll, upgradeTree, buyPlot, compost, applyFertilizer,
+  buyCatBox, placeCat, interactCat, sellCat, setCatCompostThreshold,
+  buyClothing, equip, moveItem, upgradeStorage,
 };
