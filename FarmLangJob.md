@@ -269,7 +269,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   - Chạy game qua API với chiến lược có tham số: nhặt hạt, trồng, bán hoặc đưa vào vườn, nâng cấp khi đủ tiền, mua mèo. Giả định trả lời đúng ngay lần đầu 80%.
   - In ra: xu mỗi giờ, thời gian đạt cấp 100/200/500, thời điểm có con mèo đầu tiên, tỉ lệ cây có đột biến.
   - Chạy riêng (`node tests/sim.js --hours 50`), không nằm trong `node tests/run.js`.
-- [r] C-10 Dòng giấy phép trong `data/vocab/README.md`: bộ từ vựng theo CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), ghi rõ cách ghi công (tên dự án The FarmLang, link repo). Q12 đã được trả lời · Phụ thuộc: — · Xong khi: README không còn ghi "chưa chọn"
+- [x] C-10 Dòng giấy phép trong `data/vocab/README.md`: bộ từ vựng theo CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), ghi rõ cách ghi công (tên dự án The FarmLang, link repo). Q12 đã được trả lời · Phụ thuộc: — · Xong khi: README không còn ghi "chưa chọn"
 
 ## Câu hỏi mở
 - [A] Q0 Chưa có quyền GitHub (token `gh` hết hạn, repo `farmlang` chưa có) · Trả lời: xong. Người dùng đã đăng nhập lại; A tạo repo public, push main, bật Pages (build ok, HTTP 200).
@@ -307,3 +307,4 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - 2026-12-06 [C] C-09: tests/sim.js (`node tests/sim.js --hours 50 [--seed N] [--step ms]`), 4 chiến lược: Bán ngay, Vườn (#8+), Vườn (#8+) + mèo, Chỉ nâng cây. 50 giờ chạy ~5 giây. Kết quả seed 1 và 2 (người chơi nhặt mọi hạt liên tục, đúng 80%): cấp 100 sau 0,3–0,7 giờ, cấp 200 sau 1,1–1,6 giờ, cấp 500 sau 12–16 giờ; 610–690 nghìn xu/giờ (trung bình 50 giờ); mèo đầu tiên ~0,5 giờ; 11–14% cây có đột biến. Vườn chỉ hơn bán ngay ~5–10%; đưa cây #1 vào vườn làm chậm hẳn (chiếm chỗ 50 lượt). Cho A cân nhắc ở M3: các cấp đầu rất rẻ so với thu nhập.
 - 2026-12-06 [A] Gộp agent-c (C-07, C-08, C-09), 337 test qua. Đã xem quiz trên trình duyệt: nhãn và pinyin đọc rõ. Số liệu C-09 (cấp đầu quá rẻ) để A xem khi cân bằng ở M3.
 - 2026-12-06 [C] C-10: data/vocab/README.md ghi CC BY 4.0 kèm link giấy phép, cách ghi công "Bộ từ vựng The FarmLang (link repo), CC BY 4.0", và chỉ sang LICENSE (MIT) cho mã nguồn.
+- 2026-12-06 [A] Gộp agent-c (C-10): data/vocab/README.md ghi CC BY 4.0 và cách ghi công.
