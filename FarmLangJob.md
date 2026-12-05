@@ -181,8 +181,8 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
   Phụ thuộc: — · Xong khi: `node tests/run.js` qua, mỗi bảng số trong GDD có ít nhất một test
 - [x] C-02 `src/data/` theo hợp đồng (20 cây và nông sản, 7 đột biến, 7 thời tiết, 12 mèo, 125 món trang phục), đúng tên trong GDD, kèm test khớp id và số lượng với config.js · Phụ thuộc: — · Xong khi: test qua
 - [x] C-03 `data/vocab/{a1,a2,b1,b2}.json`, mỗi cấp ít nhất 150 từ, dạng `[{ "id": "a1-001", "hanzi": "學生", "pinyin": "xuéshēng", "vi": "học sinh", "pos": "N" }]`, kèm `data/vocab/README.md` ghi nguồn và giấy phép. Test kiểm: đủ trường, không trùng id, pinyin có dấu thanh, không có chữ giản thể phổ biến · Phụ thuộc: — · Xong khi: test qua
-- [~] C-04 `src/vocab/leitner.js` (logic thuần): 5 hộp, 70% từ cũ / 30% từ mới, trọng số 5:4:3:2:1, chưa gặp đủ 10 từ thì toàn từ mới, đúng lên một hộp, sai về hộp 1 và quay lại sớm, đáp án nhiễu cùng bộ và cùng từ loại · Phụ thuộc: C-03 · Xong khi: test thống kê qua với rng gieo hạt
-- [ ] C-05 `src/vocab/quiz.js`: giao diện câu hỏi (chữ phồn thể to, pinyin bên dưới, 4 đáp án; sai thì hiện đáp án đúng 2 giây rồi đổi từ khác), `getDecks`/`setDecks`, lưu bằng `game.setVocabState`, dùng được ở 380px · Phụ thuộc: C-04 · Xong khi: `askQuiz()` trong trình duyệt chạy đúng luồng và resolve `{ firstTry }`
+- [r] C-04 `src/vocab/leitner.js` (logic thuần): 5 hộp, 70% từ cũ / 30% từ mới, trọng số 5:4:3:2:1, chưa gặp đủ 10 từ thì toàn từ mới, đúng lên một hộp, sai về hộp 1 và quay lại sớm, đáp án nhiễu cùng bộ và cùng từ loại · Phụ thuộc: C-03 · Xong khi: test thống kê qua với rng gieo hạt
+- [~] C-05 `src/vocab/quiz.js`: giao diện câu hỏi (chữ phồn thể to, pinyin bên dưới, 4 đáp án; sai thì hiện đáp án đúng 2 giây rồi đổi từ khác), `getDecks`/`setDecks`, lưu bằng `game.setVocabState`, dùng được ở 380px · Phụ thuộc: C-04 · Xong khi: `askQuiz()` trong trình duyệt chạy đúng luồng và resolve `{ firstTry }`
 - [ ] C-06 Test lõi game qua API của `game` (localStorage giả, `setSeed`, `game.advance`), gồm:
   - Băng chuyền: tối đa 10 hạt, hạt rơi sau 30 giây. Bảo hiểm: mô phỏng nhiều giờ, khoảng cách giữa hai hạt #8+ không quá 12 phút + 3 giây.
   - Xếp chồng 99, túi đầy thì tràn sang kho rồi thùng phân. `check` không đổi state. Chuỗi đúng và thưởng (Q3).
@@ -215,3 +215,4 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - 2026-12-06 [A] A-03, A-04, A-05, A-07: lõi game thật (lưu, vòng lặp, túi đồ, ô đất, trại, thùng phân, mèo, nâng cấp, trang phục, kho), tự kiểm 30 trường hợp qua. Merge agent-c (C-01, C-02) vào main. Trả lời Q10, Q11. Giao thêm C-06.
 - 2026-12-06 [C] C-03: data/vocab a1 238, a2 229, b1 188, b2 157 từ; test trường, id, pinyin, chữ giản thể qua. Bỏ 9 test dòng giữa theo Q10. Hỏi Q12 về giấy phép.
 - 2026-12-06 [A] Tạo repo public github.com/phomaitrungmuoi/farmlang, push main, bật GitHub Pages. Merge agent-c (C-03). Q0 xong, Q12 chờ người dùng.
+- 2026-12-06 [C] C-04: src/vocab/leitner.js (pickWord, recordAnswer, makeChoices, masteredCount); test thống kê 70/30, trọng số 5:4:3:2:1, từ sai quay lại sau 2 câu, đáp án nhiễu cho cả 812 từ qua.
