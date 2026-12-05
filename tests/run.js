@@ -5,5 +5,6 @@ await import('./core.test.js');
 await import('./data.test.js');
 await import('./vocab.test.js');
 await import('./leitner.test.js');
+await import('./game.test.js');
 
 process.exit(summary() ? 1 : 0);
