@@ -168,7 +168,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - Dự kiến M2: vườn (trại) có mèo đi lại và tương tác sờ/ôm/chải · bảng nâng cấp kèm bảng xác suất · thùng ủ phân và phân bón · hộp mèo · hiệu ứng đột biến, ngày/đêm, thời tiết. M3: nhà kho · nhân vật và shop trang phục · cài đặt · hoàn thiện.
 
 ### Agent C — đợt 1 (M1)
-- [ ] C-01 Bộ test đầy đủ trong `tests/run.js` (không dùng thư viện), gồm:
+- [~] C-01 Bộ test đầy đủ trong `tests/run.js` (không dùng thư viện), gồm:
   - Tổng xác suất mỗi cấp 1–500 bằng 1. Cấp 500 cho #20 = 0,1% và nhóm Thường = 1%. Mỗi bậc từ #6 trở lên không giảm qua từng cấp.
   - Bảng xác suất theo cấp trong GDD khớp sau làm tròn.
   - Giá nâng cấp và tổng đã tiêu, giá ô đất, giá cây, giá nông sản: khớp bảng GDD.
