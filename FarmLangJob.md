@@ -263,9 +263,9 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   Phụ thuộc: — · Xong khi: test qua. Test nào thấy core sai GDD thì ghi Câu hỏi mở, không sửa `src/core/`
 
 ### Agent C — đợt 2
-- [r] C-07 **Sửa ngay.** Nhãn "Chọn nghĩa đúng" và pinyin trong quiz gần như không đọc được: `quiz.css` dùng `var(--text-light)`, nhưng B định nghĩa biến này là chữ sáng #fff6e6 cho nền tối, trùng gần hết với nền `--paper`. Dùng màu nâu trầm riêng, ví dụ `var(--wood-dark, #7a4d2b)` · Phụ thuộc: — · Xong khi: độ tương phản của nhãn và pinyin với nền ≥ 4,5:1
-- [r] C-08 Màn hình thống kê từ vựng `openVocabStats()` (M3 làm sớm): số từ đã thuộc (hộp 5) theo từng bộ và tổng, phân bố 5 hộp, chuỗi đúng hiện tại; dùng được ở 380px · Phụ thuộc: — · Xong khi: mở được từ console và hiện đúng số liệu
-- [r] C-09 Công cụ mô phỏng kinh tế `tests/sim.js` để A chỉnh cân bằng ở M3 · Phụ thuộc: — · Xong khi: chạy được và in bảng kết quả cho ít nhất 2 chiến lược
+- [x] C-07 **Sửa ngay.** Nhãn "Chọn nghĩa đúng" và pinyin trong quiz gần như không đọc được: `quiz.css` dùng `var(--text-light)`, nhưng B định nghĩa biến này là chữ sáng #fff6e6 cho nền tối, trùng gần hết với nền `--paper`. Dùng màu nâu trầm riêng, ví dụ `var(--wood-dark, #7a4d2b)` · Phụ thuộc: — · Xong khi: độ tương phản của nhãn và pinyin với nền ≥ 4,5:1
+- [x] C-08 Màn hình thống kê từ vựng `openVocabStats()` (M3 làm sớm): số từ đã thuộc (hộp 5) theo từng bộ và tổng, phân bố 5 hộp, chuỗi đúng hiện tại; dùng được ở 380px · Phụ thuộc: — · Xong khi: mở được từ console và hiện đúng số liệu
+- [x] C-09 Công cụ mô phỏng kinh tế `tests/sim.js` để A chỉnh cân bằng ở M3 · Phụ thuộc: — · Xong khi: chạy được và in bảng kết quả cho ít nhất 2 chiến lược
   - Chạy game qua API với chiến lược có tham số: nhặt hạt, trồng, bán hoặc đưa vào vườn, nâng cấp khi đủ tiền, mua mèo. Giả định trả lời đúng ngay lần đầu 80%.
   - In ra: xu mỗi giờ, thời gian đạt cấp 100/200/500, thời điểm có con mèo đầu tiên, tỉ lệ cây có đột biến.
   - Chạy riêng (`node tests/sim.js --hours 50`), không nằm trong `node tests/run.js`.
@@ -305,3 +305,4 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - 2026-12-06 [C] C-08: openVocabStats() trong quiz.js (bảng đã gặp/đã thuộc theo bộ và tổng, biểu đồ 5 hộp, chuỗi đúng), đóng bằng nút, Esc hoặc bấm nền. vocabStats() thuần trong leitner.js có test. Thử ở 380px: số liệu đúng, không lỗi console. Ghi chú cho B: ở 380px trang rộng 394px, phần tràn là dãy quầy `.stall` (không phải quiz).
 - 2026-12-06 [A] Người dùng chọn giấy phép: thêm LICENSE (MIT, ngoại lệ CC BY 4.0 cho data/vocab/), mục Giấy phép trong README, giao C-10. Người dùng đổi sang nhân vật di chuyển: thêm B-13 (ưu tiên sau B-06), ghi Q14.
 - 2026-12-06 [C] C-09: tests/sim.js (`node tests/sim.js --hours 50 [--seed N] [--step ms]`), 4 chiến lược: Bán ngay, Vườn (#8+), Vườn (#8+) + mèo, Chỉ nâng cây. 50 giờ chạy ~5 giây. Kết quả seed 1 và 2 (người chơi nhặt mọi hạt liên tục, đúng 80%): cấp 100 sau 0,3–0,7 giờ, cấp 200 sau 1,1–1,6 giờ, cấp 500 sau 12–16 giờ; 610–690 nghìn xu/giờ (trung bình 50 giờ); mèo đầu tiên ~0,5 giờ; 11–14% cây có đột biến. Vườn chỉ hơn bán ngay ~5–10%; đưa cây #1 vào vườn làm chậm hẳn (chiếm chỗ 50 lượt). Cho A cân nhắc ở M3: các cấp đầu rất rẻ so với thu nhập.
+- 2026-12-06 [A] Gộp agent-c (C-07, C-08, C-09), 337 test qua. Đã xem quiz trên trình duyệt: nhãn và pinyin đọc rõ. Số liệu C-09 (cấp đầu quá rẻ) để A xem khi cân bằng ở M3.
