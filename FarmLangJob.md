@@ -248,8 +248,8 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   Phụ thuộc: — · Xong khi: test qua. Test nào thấy core sai GDD thì ghi Câu hỏi mở, không sửa `src/core/`
 
 ### Agent C — đợt 2
-- [ ] C-07 **Sửa ngay.** Nhãn "Chọn nghĩa đúng" và pinyin trong quiz gần như không đọc được: `quiz.css` dùng `var(--text-light)`, nhưng B định nghĩa biến này là chữ sáng #fff6e6 cho nền tối, trùng gần hết với nền `--paper`. Dùng màu nâu trầm riêng, ví dụ `var(--wood-dark, #7a4d2b)` · Phụ thuộc: — · Xong khi: độ tương phản của nhãn và pinyin với nền ≥ 4,5:1
-- [ ] C-08 Màn hình thống kê từ vựng `openVocabStats()` (M3 làm sớm): số từ đã thuộc (hộp 5) theo từng bộ và tổng, phân bố 5 hộp, chuỗi đúng hiện tại; dùng được ở 380px · Phụ thuộc: — · Xong khi: mở được từ console và hiện đúng số liệu
+- [r] C-07 **Sửa ngay.** Nhãn "Chọn nghĩa đúng" và pinyin trong quiz gần như không đọc được: `quiz.css` dùng `var(--text-light)`, nhưng B định nghĩa biến này là chữ sáng #fff6e6 cho nền tối, trùng gần hết với nền `--paper`. Dùng màu nâu trầm riêng, ví dụ `var(--wood-dark, #7a4d2b)` · Phụ thuộc: — · Xong khi: độ tương phản của nhãn và pinyin với nền ≥ 4,5:1
+- [~] C-08 Màn hình thống kê từ vựng `openVocabStats()` (M3 làm sớm): số từ đã thuộc (hộp 5) theo từng bộ và tổng, phân bố 5 hộp, chuỗi đúng hiện tại; dùng được ở 380px · Phụ thuộc: — · Xong khi: mở được từ console và hiện đúng số liệu
 - [ ] C-09 Công cụ mô phỏng kinh tế `tests/sim.js` để A chỉnh cân bằng ở M3 · Phụ thuộc: — · Xong khi: chạy được và in bảng kết quả cho ít nhất 2 chiến lược
   - Chạy game qua API với chiến lược có tham số: nhặt hạt, trồng, bán hoặc đưa vào vườn, nâng cấp khi đủ tiền, mua mèo. Giả định trả lời đúng ngay lần đầu 80%.
   - In ra: xu mỗi giờ, thời gian đạt cấp 100/200/500, thời điểm có con mèo đầu tiên, tỉ lệ cây có đột biến.
@@ -284,3 +284,4 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - 2026-12-06 [B] B-01..B-05 (nhánh agent-b): khung cảnh 6 khu + biến CSS, bộ hình SVG + assets/preview.html, mountUI (băng chuyền, nhặt, trồng/thu qua check → askQuiz, thanh tiến độ), HUD + túi đồ + quầy bán + toast, thông báo hạt hiếm 3 mức + Web Audio. Đã thử với game.js thật: nhặt → trồng → thu → bán (+32 xu Cỏ ba lá), 380px không tràn, không lỗi console, tests qua.
 - 2026-12-06 [C] C-06: tests/game.test.js, 61 test qua API game (localStorage giả, setSeed, advance). 30 giờ mô phỏng: khoảng cách lớn nhất giữa hai hạt #8+ đúng 12 phút. Không thấy core lệch GDD. Tổng 334 test qua.
 - 2026-12-06 [A] Merge agent-b (B-01..B-05) và agent-c (C-04..C-06), 334 test qua. A tự chơi thử trên localhost: nhặt → trồng (câu hỏi) → lớn → thu (sai 1 lần: hiện đáp án, đổi từ, chuỗi về 0) → bán +10 xu; 380px không tràn; không lỗi console. Push, Pages build ok. **M1 xong.** Lỗi tìm thấy: chữ nhãn và pinyin trong quiz gần trùng màu nền → C-07. Giao đợt 2: B-08..B-12 (sau B-06, B-07), C-07..C-09. Ghi Q13.
+- 2026-12-06 [C] C-07: nhãn, pinyin, lời giải dùng var(--wood-dark) #7a4d2b trên #fbefd5 = 6,3:1 (đo bằng computed style trên trình duyệt). Sửa luôn nút đáp án đúng/sai: chữ trắng trên #7fae4a chỉ 2,6:1, đổi sang #4a7a2c (5,1:1) và #b23f2f (5,8:1).
