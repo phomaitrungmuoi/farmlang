@@ -168,7 +168,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
   Phụ thuộc: B-02 · Xong khi: với game.js tạm, hạt chạy trên băng chuyền và nhặt được; luồng trồng gọi đúng thứ tự
 - [x] B-04 Thanh trên cùng (xu, ngày, đồng hồ ngày, thời tiết), bảng túi đồ 30 ô (chip đột biến), quầy bán hiện giá theo `plantPrice`/`producePrice`, toast lỗi từ `ERROR_TEXT` · Phụ thuộc: B-03 · Xong khi: bán được với game.js thật (A-05) và dùng được ở 380px
 - [x] B-05 Thông báo hạt hiếm 3 mức theo sự kiện `rareSeed` (viền sáng / thông báo góc / toàn màn hình kèm âm thanh tự tổng hợp bằng Web Audio) · Phụ thuộc: B-03 · Xong khi: cả 3 mức hiện đúng khi bắn sự kiện giả
-- [r] B-06 **Ưu tiên, làm ngay sau task đang dở.** Làm lại cảnh theo phản hồi của người dùng. Người dùng xem ảnh chụp B-01 (`.refs/feedback-1.png`) và nhận xét: "ô trồng hơi to, cây đại thụ nhìn chán quá, map nhìn đơn giản quá, thêm chi tiết đi". Mức chi tiết cần đạt: như 3 ảnh tham khảo `.refs/ref-*.webp`. Cụ thể:
+- [x] B-06 **Ưu tiên, làm ngay sau task đang dở.** Làm lại cảnh theo phản hồi của người dùng. Người dùng xem ảnh chụp B-01 (`.refs/feedback-1.png`) và nhận xét: "ô trồng hơi to, cây đại thụ nhìn chán quá, map nhìn đơn giản quá, thêm chi tiết đi". Mức chi tiết cần đạt: như 3 ảnh tham khảo `.refs/ref-*.webp`. Cụ thể:
   - **Ô đất** nhỏ lại khoảng 30% (ở 1280×800 mỗi ô rộng không quá 80px), khoảng cách giữa các ô rộng hơn, có lối gạch chạy giữa các hàng. Nhìn theo góc 3/4: mặt đất có rãnh luống, mặt trước viền gỗ dày. Ô khóa tối hơn, có cỏ dại mọc lởm chởm và biển giá treo.
   - **Cây đại thụ** là điểm nhấn của cả map:
     - Cao khoảng 40% chiều cao màn hình, tràn ra ngoài khung.
@@ -193,7 +193,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
   - **Bổ sung theo Q14:** cảnh là một thế giới cho nhân vật đi lại (xem B-13). Mỗi vật có vùng va chạm, camera đi theo nhân vật.
 
   Phụ thuộc: B-02 · Xong khi: chụp cảnh ở 1280×800 và 380px, lưu vào `.refs/b06-1280.png` và `.refs/b06-380.png`, rồi báo A; A chuyển cho người dùng duyệt
-- [r] B-13 **Ưu tiên, làm ngay sau B-06, trước B-07.** Nhân vật di chuyển và tương tác thay cho bấm chuột. Người dùng yêu cầu: "game dạng có nhân vật di chuyển tương tác, chứ k phải click" (Q14).
+- [x] B-13 **Ưu tiên, làm ngay sau B-06, trước B-07.** Nhân vật di chuyển và tương tác thay cho bấm chuột. Người dùng yêu cầu: "game dạng có nhân vật di chuyển tương tác, chứ k phải click" (Q14).
   - **Nhân vật**: góc nhìn 3/4, dáng đứng và dáng đi theo 4 hướng, bóng đổ dưới chân. Vẽ theo lớp (thân, tóc, nón, áo, quần/váy, kính) để M3 mặc được 5 ô trang phục.
   - **Điều khiển**: máy tính dùng WASD hoặc phím mũi tên để đi, E hoặc Space để tương tác. Điện thoại có điều khiển ảo ở góc dưới trái và nút hành động ở góc dưới phải. Đi chéo không nhanh hơn đi thẳng. Đi hết bề ngang map mất khoảng 4–5 giây.
   - **Thế giới**: bố cục theo wireframe. Có va chạm với quầy, ô đất, hàng rào, thùng phân, nhà kho, cây đại thụ, băng chuyền. Camera đi theo nhân vật. Vật ở dưới vẽ đè lên vật ở trên, kể cả nhân vật khi đi ra sau quầy hoặc cây.
@@ -309,3 +309,4 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - 2026-12-06 [C] C-10: data/vocab/README.md ghi CC BY 4.0 kèm link giấy phép, cách ghi công "Bộ từ vựng The FarmLang (link repo), CC BY 4.0", và chỉ sang LICENSE (MIT) cho mã nguồn.
 - 2026-12-06 [A] Gộp agent-c (C-10): data/vocab/README.md ghi CC BY 4.0 và cách ghi công.
 - 2026-12-06 [B] B-06 + B-13: cảnh thành thế giới 1440×960 có va chạm, camera theo nhân vật, cây đại thụ/băng chuyền/kho/thùng ủ chi tiết. Nhân vật 4 hướng vẽ theo lớp (5 ô trang phục), WASD/mũi tên + E/Space, I mở túi, Esc đóng, phím 1–9 chọn hạt; 380px có cần ảo + nút hành động đổi nhãn. Đã chơi trọn vòng M1 bằng bàn phím (nhặt → trồng → thu → bán → mở ô) và nhặt hạt bằng cần ảo ở 380px. Ảnh: `.refs/b06-1280.png`, `.refs/b06-380.png`.
+- 2026-12-06 [A] Gộp agent-b (B-06, B-13), 337 test qua. A tự chơi thử: bàn phím đi lại, va chạm ô đất và hàng rào, camera theo, nhặt hạt bằng E, mở bảng mua ô, Esc đóng, trồng hạt qua quiz, gợi ý thời gian còn lại; ở 380px cần ảo đi được, nút hành động nhặt hạt, không tràn ngang; không lỗi console. Ảnh gửi người dùng duyệt.
