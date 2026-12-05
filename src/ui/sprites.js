@@ -228,23 +228,6 @@ export function plotSVG({ state, tier, stage }) {
     ${inner}${crop}`);
 }
 
-// ---------- Cây đại thụ ----------
-export function treeSVG() {
-  const blob = (cx, cy, r, c) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" ${SW}/>`;
-  const fruit = (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="#f2c94c" ${SW}/><circle cx="${x - 2}" cy="${y - 2}" r="2" fill="#fff" opacity=".7"/>`;
-  return svg('0 0 220 230', `${shadow(110, 218, 92, 12, 0.35)}
-    <path d="M70 220 C82 206 88 190 88 160 L132 160 C132 190 138 206 152 220 C136 216 124 218 110 214 C96 218 84 216 70 220Z" fill="#7a4d2b" ${SW}/>
-    <path d="M100 168 C98 186 96 200 92 212 M120 170 C122 190 126 202 132 214" stroke="${L}" stroke-width="2" fill="none" opacity=".4"/>
-    <ellipse cx="110" cy="194" rx="9" ry="11" fill="#3a200e" ${SW}/>
-    ${blob(60, 112, 46, '#4f7a32')}${blob(160, 110, 48, '#4f7a32')}${blob(110, 128, 54, '#4f7a32')}
-    ${blob(78, 74, 48, '#5e8a3a')}${blob(146, 70, 50, '#5e8a3a')}${blob(112, 44, 44, '#6f9c42')}
-    <circle cx="96" cy="30" r="20" fill="#9cc85a" opacity=".55"/><circle cx="140" cy="52" r="16" fill="#9cc85a" opacity=".45"/>
-    <circle cx="62" cy="68" r="14" fill="#9cc85a" opacity=".4"/>
-    <path d="M40 130 q20 12 40 4 M128 140 q22 8 44 -6" stroke="${L}" stroke-width="2" fill="none" opacity=".35"/>
-    ${fruit(70, 100)}${fruit(150, 92)}${fruit(112, 120)}${fruit(178, 126)}${fruit(46, 128)}
-    <circle cx="128" cy="30" r="5" fill="#e7a3d8" ${SW}/><circle cx="58" cy="44" r="4" fill="#e7a3d8" ${SW}/>`);
-}
-
 // ---------- Quầy cửa hàng (gỗ, mái hiên sọc) ----------
 const STALL_LOOK = {
   sell: ['#c46a4a', `<rect x="32" y="62" width="32" height="16" rx="3" fill="#b07a43" ${SW}/>${dot(41, 60, 6, '#f2c94c')}${dot(54, 59, 6, '#e8473f')}${dot(48, 52, 5, '#7fae4a')}<rect x="82" y="60" width="34" height="18" rx="3" fill="#b07a43" ${SW}/>${dot(91, 58, 5, '#f49ac1')}${dot(102, 57, 5, '#fff8ec')}${dot(110, 59, 4, '#f6c33b')}`],
@@ -268,47 +251,6 @@ export function stallSVG(kind) {
     <rect x="10" y="78" width="130" height="14" rx="4" fill="#c99057" ${SW}/>
     <rect x="12" y="90" width="126" height="26" rx="4" fill="#7a4d2b" ${SW}/>
     <rect x="28" y="94" width="94" height="18" rx="5" fill="#5c3a20" ${SW}/>`);
-}
-
-// ---------- Thùng ủ phân, nhà kho, khung cảnh vườn ----------
-export function compostSVG() {
-  return svg('0 0 100 90', `${shadow(50, 84, 42, 6)}
-    <path d="M14 30 L86 30 L82 80 L18 80Z" fill="#7a4d2b" ${SW}/>
-    ${[44, 58, 70].map((y) => `<path d="M16 ${y} h68" stroke="${L}" stroke-width="2"/>`).join('')}
-    <path d="M34 32 v46 M66 32 v46" stroke="${L}" stroke-width="1.5" opacity=".4"/>
-    <ellipse cx="50" cy="30" rx="36" ry="9" fill="#5a3a22" ${SW}/>
-    <ellipse cx="50" cy="31" rx="30" ry="6" fill="#3e2615"/>
-    <circle cx="40" cy="30" r="2" fill="#a8703f"/><circle cx="62" cy="31" r="1.6" fill="#7fae4a"/>
-    <path d="M52 30 q0 -9 6 -12 q-1 7 -6 12 q-1 -6 -6 -8 q3 5 6 8" fill="#7fae4a" ${SW}/>
-    <path d="M12 26 L52 8 L60 20 L20 34Z" fill="#b07a43" ${SW}/>
-    <path d="M18 28 L54 12" stroke="#fff" stroke-width="2" opacity=".3"/>`);
-}
-
-export function shedSVG() {
-  return svg('0 0 72 160', `${shadow(40, 152, 34, 6)}
-    <rect x="8" y="40" width="58" height="110" rx="4" fill="#b07a43" ${SW}/>
-    ${[56, 72, 88, 104, 120, 136].map((y) => `<path d="M10 ${y} h54" stroke="${L}" stroke-width="1.2" opacity=".35"/>`).join('')}
-    <path d="M2 46 L37 8 L72 46Z" fill="#c46a4a" ${SW}/>
-    <path d="M12 40 L37 14 L62 40" fill="none" stroke="#fff" stroke-width="2" opacity=".25"/>
-    <rect x="20" y="84" width="36" height="62" rx="3" fill="#7a4d2b" ${SW}/>
-    <path d="M20 84 L56 146 M56 84 L20 146" stroke="${L}" stroke-width="2.5"/>
-    <circle cx="51" cy="116" r="2.5" fill="#f2c94c" ${SW}/>
-    <rect x="26" y="52" width="24" height="20" rx="3" fill="#ffe7a8" ${SW}/><path d="M38 52 v20 M26 62 h24" stroke="${L}" stroke-width="2"/>`);
-}
-
-/** Nền trang trí của vườn: hàng rào, lối lát gạch, hoa dại, gốc cây, đống rơm. */
-export function gardenSVG() {
-  const flower = (x, y, c) => petals(x, y, 5, 2.4, 3.6, 3.4, c) + `<circle cx="${x}" cy="${y}" r="2" fill="#f2c94c"/>`;
-  let fence = '';
-  for (let x = 8; x < 300; x += 22) fence += `<rect x="${x}" y="6" width="8" height="22" rx="3" fill="#b07a43" ${SW}/>`;
-  let bricks = '';
-  for (let i = 0; i < 9; i++) bricks += `<rect x="${136 + (i % 2) * 8}" y="${60 + i * 38}" width="26" height="14" rx="4" fill="#c46a4a" ${SW}/>`;
-  return `<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <rect x="0" y="14" width="300" height="6" fill="#7a4d2b" ${SW}/>${fence}${bricks}
-    ${flower(30, 360, '#f49ac1')}${flower(46, 372, '#fff8ec')}${flower(262, 350, '#c78ae8')}${flower(276, 366, '#f2c94c')}${flower(250, 44, '#fff8ec')}
-    <g transform="translate(250 300)"><ellipse cx="0" cy="12" rx="18" ry="5" fill="#3a200e" opacity=".3"/><rect x="-14" y="-6" width="28" height="18" rx="4" fill="#7a4d2b" ${SW}/><ellipse cx="0" cy="-6" rx="14" ry="6" fill="#d9b98a" ${SW}/><ellipse cx="0" cy="-6" rx="7" ry="3" fill="none" stroke="#a8703f" stroke-width="1.5"/></g>
-    <g transform="translate(62 54)"><ellipse cx="0" cy="14" rx="22" ry="6" fill="#3a200e" opacity=".3"/><path d="M-20 12 C-20 -10 20 -10 20 12Z" fill="#e8c46a" ${SW}/><path d="M-14 4 q14 -6 28 0 M-10 -2 q10 -4 20 0" stroke="#b08a3a" stroke-width="1.5" fill="none"/></g>
-  </svg>`;
 }
 
 // ---------- Món trong túi đồ và biểu tượng nhỏ ----------
