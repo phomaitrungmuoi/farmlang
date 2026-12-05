@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The FarmLang — bộ hình</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    body { padding: 16px; background: var(--grass); }
+    h1, h2 { color: var(--text-light); text-shadow: 0 2px 0 var(--line); margin: 18px 0 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; }
+    figure { margin: 0; padding: 6px; background: rgba(251, 239, 213, .9); border: 2px solid var(--line); border-radius: 12px; text-align: center; }
+    figcaption { font-size: 11px; font-weight: 800; }
+    .s40 svg { width: 56px; height: 56px; margin: auto; }
+    .s100 svg { width: 96px; height: 96px; margin: auto; }
+    .plotfig { width: 130px; position: relative; }
+    .plotfig .plot { pointer-events: none; }
+    .wide svg { width: 150px; }
+    .demo-belt { position: relative; height: 150px; max-width: 900px; }
+  </style>
+</head>
+<body>
+  <h1>Bộ hình SVG — M1</h1>
+  <h2>Cây đại thụ và băng chuyền (hạt chạy từ phải sang trái)</h2>
+  <div class="belt-zone demo-belt" id="belt"></div>
+  <h2>Hạt 20 bậc (Thường #1–5 · Quý #6–20 · #6–8 viền sáng)</h2>
+  <div class="row" id="seeds"></div>
+  <h2>Ô đất: khóa, trống, đang lớn 3 giai đoạn, chín</h2>
+  <div class="row" id="plots"></div>
+  <h2>20 cây (chín)</h2>
+  <div class="row" id="plants"></div>
+  <h2>Món trong túi đồ</h2>
+  <div class="row" id="items"></div>
+  <h2>Cửa hàng, thùng phân, nhà kho</h2>
+  <div class="row" id="misc"></div>
+  <h2>Thông báo hạt hiếm (sự kiện giả)</h2>
+  <div class="row">
+    <button class="btn" data-rare="glow">Mức 1: viền sáng (#7)</button>
+    <button class="btn" data-rare="toast">Mức 2: góc màn hình (#11)</button>
+    <button class="btn alt" data-rare="fullscreen">Mức 3: toàn màn hình (#18)</button>
+  </div>
+  <script type="module">
+    import { seedSVG, plantSVG, plotSVG, treeSVG, stallSVG, compostSVG, shedSVG, itemSVG, ICON } from '../src/ui/sprites.js';
+    import { RARE_NOTICE } from '../src/core/config.js';
+    import { PLANTS } from '../src/data/plants.js';
+    import { mountRare } from '../src/ui/rare.js';
+
+    const fig = (cls, html, cap) => `<figure class="${cls}">${html}<figcaption>${cap}</figcaption></figure>`;
+    const $ = (id) => document.getElementById(id);
+
+    // Băng chuyền thật với vài hạt đứng yên ở các vị trí khác nhau
+    const tiers = [1, 3, 6, 8, 12, 17, 20];
+    $('belt').innerHTML = `<div class="belt"><div class="belt-surface"></div><div class="belt-front"></div><div class="belt-seeds">${
+      tiers.map((t, i) => `<div class="seed${t >= RARE_NOTICE.glow ? ' glow' : ''}" style="transform:translateX(${60 + i * 95}px)">${seedSVG(t)}</div>`).join('')
+    }</div></div><div class="tree">${treeSVG()}</div>`;
+
+    $('seeds').innerHTML = Array.from({ length: 20 }, (_, i) => i + 1).map((t) =>
+      fig('s40', `<div class="${t >= 6 && t <= 8 ? 'seed glow' : ''}" style="position:static;margin:0;width:56px;height:56px">${seedSVG(t)}</div>`, `#${t}`)).join('');
+
+    $('plots').innerHTML = [
+      ['Khóa', { state: 'locked' }, '500 xu'], ['Trống', { state: 'empty' }],
+      ['Lớn 1/3', { state: 'growing', tier: 7, stage: 1 }], ['Lớn 2/3', { state: 'growing', tier: 7, stage: 2 }],
+      ['Lớn 3/3', { state: 'growing', tier: 7, stage: 3 }], ['Chín', { state: 'ripe', tier: 7 }],
+    ].map(([cap, o, price]) => fig('plotfig', `<div class="plot${o.state === 'ripe' ? ' ripe' : ''}">${plotSVG(o)}${price ? `<span class="plot-price">${price}</span>` : ''}</div>`, cap)).join('');
+
+    $('plants').innerHTML = PLANTS.map((p) => fig('s100', plantSVG(p.tier), `#${p.tier} ${p.name}`)).join('');
+
+    $('items').innerHTML = [
+      { kind: 'seed', tier: 9, mutations: [] }, { kind: 'plant', tier: 10, mutations: ['gold'] },
+      { kind: 'produce', tier: 7, mutations: [] }, { kind: 'produce', tier: 15, mutations: [] },
+      { kind: 'fertilizer', tier: null, mutations: ['nebula'] }, { kind: 'fertilizer', tier: null, mutations: ['fire'] },
+      { kind: 'withered', tier: 6, mutations: [] },
+    ].map((it) => fig('s40', itemSVG(it), it.kind)).join('') + Object.entries(ICON).map(([k, s]) => fig('s40', s, k)).join('');
+
+    $('misc').innerHTML = ['sell', 'upgrade', 'cat', 'clothes'].map((k) => fig('wide', stallSVG(k), k)).join('') +
+      fig('wide', compostSVG(), 'thùng ủ phân') + fig('s100', shedSVG(), 'nhà kho');
+
+    // Bộ phát sự kiện giả có cùng hình dạng game.on
+    const handlers = {};
+    const fake = { state: { tree: { level: 1 } }, on: (ev, h) => { (handlers[ev] ??= []).push(h); return () => {}; } };
+    const seedEls = [...document.querySelectorAll('#belt .seed')];
+    mountRare(fake, { seedEl: (id) => seedEls[id] });
+    const sample = { glow: [7, 2], toast: [11, 4], fullscreen: [18, 5] };
+    document.querySelectorAll('[data-rare]').forEach((b) => b.addEventListener('click', () => {
+      const level = b.dataset.rare; const [tier, id] = sample[level];
+      handlers.rareSeed?.forEach((h) => h({ seed: { id, tier, ageMs: 0 }, tier, level }));
+    }));
+  </script>
+</body>
+</html>

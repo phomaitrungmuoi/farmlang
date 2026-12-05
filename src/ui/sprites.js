@@ -117,8 +117,7 @@ const HEADS = {
   quynh: (p) => leaf(50, 86, -120, 34, 7, p.leaf) + leaf(50, 86, -60, 34, 7, p.leaf) + thinStem('M50 86 Q62 60 52 40', '#c9a3a3') +
     `<circle cx="52" cy="32" r="22" fill="#fffbe0" opacity=".35"/>` +
     petals(52, 32, 10, 4, 13, 10, p.flower) + petals(52, 32, 8, 3, 8, 6, p.center, 20) + dot(52, 32, 3, '#f2c94c'),
-  ginseng: (p) => stem(40, p.leaf) + [-1, 1].map((s) =>
-    [-40, -20, 0, 20, 40].map((a) => leaf(50, 44, -90 + s * 45 + a, 18 - Math.abs(a) / 8, 5, p.leaf)).join('')).join('') +
+  ginseng: (p) => stem(36, p.leaf) + [-172, -146, -120, -60, -34, -8].map((a, i) => leaf(50, 54, a, i % 3 === 1 ? 26 : 21, 7, p.leaf)).join('') +
     [[46, 32], [54, 32], [50, 27], [44, 27], [56, 27], [50, 22]].map(([x, y]) => dot(x, y, 3.5, p.flower) + `<circle cx="${x - 1}" cy="${y - 1}" r="1" fill="#fff" opacity=".7"/>`).join(''),
   slipper: (p) => leaf(50, 86, -165, 28, 8, p.leaf) + leaf(50, 86, -15, 28, 8, p.leaf) + stem(34, '#6a7a3a') +
     `<path d="M50 34 C40 22 46 12 50 12 C54 12 60 22 50 34Z" fill="${p.center}" ${SW}/>` +
