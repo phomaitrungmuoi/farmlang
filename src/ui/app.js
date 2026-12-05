@@ -1,4 +1,8 @@
-// KHUNG TẠM do A tạo để site chạy được. Agent B thay toàn bộ file này (B-03).
+// Giao diện chính (Agent B). B-01: khung cảnh 6 khu.
+import { buildScene } from './scene.js';
+import { plotSVG } from './sprites.js';
+
 export function mountUI(root, { game }) {
-  root.textContent = `The FarmLang — giao diện đang được làm. Xu: ${game.state.money}`;
+  const ui = buildScene(root);
+  game.state.plots.forEach((p, i) => { ui.plotEls[i].innerHTML = plotSVG({ state: p.unlocked ? 'empty' : 'locked' }); });
 }
