@@ -85,3 +85,29 @@ export function makeChoices(word, allWords, rnd = random) {
 
 /** Số từ đã thuộc (hộp 5) trong danh sách. */
 export const masteredCount = (words, state) => words.filter((w) => state.boxes[w.id] === MAX_BOX).length;
+
+/**
+ * Số liệu cho màn hình thống kê.
+ * @param {Record<string, Word[]>} wordsByDeck { A1: [...], ... }
+ * @param {VocabState} state
+ * @returns {{ decks: { deck: string, total: number, seen: number, mastered: number }[], boxes: number[], total: number, mastered: number }}
+ */
+export function vocabStats(wordsByDeck, state) {
+  const boxes = Array(MAX_BOX).fill(0);
+  const decks = Object.entries(wordsByDeck).map(([deck, words]) => {
+    let seen = 0;
+    for (const w of words) {
+      const box = state.boxes[w.id];
+      if (!box) continue;
+      seen += 1;
+      boxes[box - 1] += 1;
+    }
+    return { deck, total: words.length, seen, mastered: masteredCount(words, state) };
+  });
+  return {
+    decks,
+    boxes,
+    total: decks.reduce((a, d) => a + d.total, 0),
+    mastered: decks.reduce((a, d) => a + d.mastered, 0),
+  };
+}

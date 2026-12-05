@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { check, near } from './lib.js';
 import { setSeed } from '../src/core/rng.js';
-import { newVocabState, pickWord, recordAnswer, makeChoices, deckOf, masteredCount } from '../src/vocab/leitner.js';
+import { newVocabState, pickWord, recordAnswer, makeChoices, deckOf, masteredCount, vocabStats } from '../src/vocab/leitner.js';
 
 const load = (lv) => JSON.parse(readFileSync(new URL(`../data/vocab/${lv}.json`, import.meta.url), 'utf8'));
 const all = ['a1', 'a2', 'b1', 'b2'].flatMap(load);
@@ -102,4 +102,13 @@ setSeed(5);
   let firstPos = [0, 0, 0, 0];
   for (let i = 0; i < 8000; i++) firstPos[makeChoices(a1[0], all).indexOf(a1[0].vi)]++;
   check('vị trí đáp án đúng phân bố đều', firstPos.every((n) => near(n / 8000, 0.25, 0.02)), firstPos.join(','));
+}
+
+{
+  const byDeck = { A1: a1.slice(0, 3), A2: all.filter((w) => deckOf(w) === 'A2').slice(0, 2) };
+  const st = { ...newVocabState(), boxes: { [a1[0].id]: 5, [a1[1].id]: 2, [byDeck.A2[0].id]: 5, 'b1-001': 3 } };
+  const s = vocabStats(byDeck, st);
+  check('vocabStats: đã thuộc theo bộ và tổng', s.decks[0].mastered === 1 && s.decks[1].mastered === 1 && s.mastered === 2 && s.total === 5);
+  check('vocabStats: số từ đã gặp theo bộ', s.decks[0].seen === 2 && s.decks[1].seen === 1);
+  check('vocabStats: phân bố 5 hộp chỉ tính từ trong các bộ được truyền', s.boxes.join() === '0,1,0,0,2');
 }

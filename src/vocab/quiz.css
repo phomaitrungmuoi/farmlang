@@ -29,3 +29,18 @@
 .fl-quiz__choice.is-right { background: #4a7a2c; border-color: #35591f; color: #fff; } /* chữ trắng ≥ 4,5:1 */
 .fl-quiz__choice.is-wrong { background: #b23f2f; border-color: #7f2a1f; color: #fff; }
 .fl-quiz__feedback { min-height: 1.4em; margin: 10px 0 0; font-size: 0.95rem; }
+
+/* Màn hình thống kê từ vựng */
+.fl-stats__title { margin: 0 0 10px; font-size: 1.2rem; }
+.fl-stats__table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.fl-stats__table th, .fl-stats__table td { padding: 6px 4px; border-bottom: 1px solid #e3cfa8; }
+.fl-stats__table th { color: var(--wood-dark, #7a4d2b); font-weight: 600; }
+.fl-stats__table .is-active td { font-weight: 600; }
+.fl-stats__total td { font-weight: 700; border-bottom: none; }
+.fl-stats__boxes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; align-items: end; height: 120px; margin: 6px 0; }
+.fl-stats__box { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+.fl-stats__bar { width: 70%; min-height: 3px; background: var(--grass, #5e8a3a); border-radius: 4px 4px 0 0; }
+.fl-stats__count { font-size: 0.9rem; font-weight: 600; }
+.fl-stats__boxname { font-size: 0.8rem; color: var(--wood-dark, #7a4d2b); margin-top: 2px; }
+.fl-stats__streak { margin: 8px 0 12px; font-weight: 600; }
+.fl-stats__close { width: 100%; }
