@@ -1,0 +1,278 @@
+// C-06: lõi game qua API của `game` (localStorage giả, setSeed, game.advance). Không sửa src/core/.
+import { check } from './lib.js';
+import { game } from '../src/core/game.js';
+import { newState } from '../src/core/state.js';
+import { setSeed } from '../src/core/rng.js';
+import {
+  SAVE_KEY, BELT_MAX, BELT_MS, SPAWN_MS, PITY_MS, PITY_MIN_TIER, STACK_MAX, BAG_SLOTS, STORAGE, FARM,
+  OFFLINE_CAP_MS, CAT_AFFECTION, QUIZ,
+} from '../src/core/config.js';
+
+// ---------- công cụ ----------
+
+const store = new Map();
+globalThis.localStorage = {
+  getItem: (k) => (store.has(k) ? store.get(k) : null),
+  setItem: (k, v) => store.set(k, String(v)),
+  removeItem: (k) => store.delete(k),
+};
+
+/** Nạp một state qua bản lưu giả, giống như mở lại game. Không có thời tiết để đột biến không ngẫu nhiên. */
+function loadWith(patch = {}, savedAgoMs = 0) {
+  store.clear();
+  const base = newState();
+  const s = { ...base, day: { ...base.day, weather: null }, nextId: 1000, ...patch, savedAt: Date.now() - savedAgoMs };
+  store.set(SAVE_KEY, JSON.stringify(s));
+  return game.load();
+}
+
+/** Ghi lại dữ liệu của một sự kiện trong lúc chạy fn. */
+function recording(event, fn) {
+  const seen = [];
+  const off = game.on(event, (d) => seen.push(d));
+  fn();
+  off();
+  return seen;
+}
+
+const item = (id, kind, tier, count = 1, mutations = []) => ({ id, kind, tier, mutations, count });
+// n ô đầy, mỗi ô một bộ đột biến giả khác nhau nên không chồng được với gì
+const fullList = (n, startId) => Array.from({ length: n }, (_, i) => item(startId + i, 'produce', 20, STACK_MAX, [`x${i}`]));
+const snapshot = () => JSON.stringify(game.state);
+const farmPlant = (id, tier, mutations = [], cycleMs = 0, harvestsLeft = FARM.harvests) => ({ id, tier, mutations, harvestsLeft, cycleMs });
+const cat = (id, type, affection = 0) => ({ id, type, affection, cooldowns: { pet: 0, hug: 0, brush: 0 }, pickMs: 0 });
+const beltOf = (...tiers) => tiers.map((tier, i) => ({ id: i + 1, tier, ageMs: 1000 * i }));
+// spawnMs âm: cây đại thụ chưa thả hạt mới trong lúc thử mèo
+const quietTree = { level: 1, spawnMs: -60_000, pityMs: 0 };
+
+// ---------- băng chuyền ----------
+
+setSeed(11);
+loadWith();
+{
+  let maxLen = 0;
+  let maxAge = 0;
+  const expired = recording('seedExpired', () => {
+    for (let t = 0; t < 120_000; t += 100) {
+      game.advance(100);
+      maxLen = Math.max(maxLen, game.state.belt.length);
+      maxAge = Math.max(maxAge, ...game.state.belt.map((x) => x.ageMs));
+    }
+  });
+  check('băng chuyền tối đa 10 hạt', maxLen === BELT_MAX, `tối đa ${maxLen}`);
+  check('hạt rơi sau 30 giây', maxAge < BELT_MS && expired.length > 0 && expired.every((e) => e.seed.ageMs >= BELT_MS));
+  check('2 phút ra 40 hạt, 30 hạt đã rơi', expired.length === 120_000 / SPAWN_MS - BELT_MAX, `rơi ${expired.length}`);
+}
+
+// ---------- bảo hiểm 12 phút ----------
+
+setSeed(12);
+loadWith();
+{
+  const hours = 30;
+  let t = 0;
+  let lastRare = 0;
+  let maxGap = 0;
+  const off = game.on('seedSpawned', ({ seed }) => {
+    if (seed.tier < PITY_MIN_TIER) return;
+    maxGap = Math.max(maxGap, t - lastRare);
+    lastRare = t;
+  });
+  for (; t < hours * 3600_000; t += SPAWN_MS) game.advance(SPAWN_MS);
+  off();
+  check(`bảo hiểm: ${hours} giờ, hai hạt #8+ cách nhau không quá 12 phút + 3 giây`, maxGap <= PITY_MS + SPAWN_MS, `xa nhất ${maxGap / 1000}s`);
+  check('bảo hiểm thực sự kích hoạt (có lần chờ đủ 12 phút)', maxGap >= PITY_MS, `xa nhất ${maxGap / 1000}s`);
+}
+
+// ---------- túi đồ: xếp chồng, tràn ----------
+
+loadWith({ belt: [{ id: 1, tier: 1, ageMs: 0 }, { id: 2, tier: 1, ageMs: 0 }], bag: [item(10, 'seed', 1, 98)] });
+{
+  game.pickSeed(1);
+  const r = game.pickSeed(2);
+  const seeds = game.state.bag.filter((x) => x.kind === 'seed' && x.tier === 1);
+  check('xếp chồng tối đa 99, món thứ 100 sang ô mới', r.ok && seeds.length === 2 && seeds[0].count === 99 && seeds[1].count === 1);
+  check('id chồng giữ nguyên khi chồng còn', seeds[0].id === 10);
+  check('nhặt hạt đã mất → seed-gone', game.pickSeed(1).error === 'seed-gone');
+}
+
+loadWith({ belt: [{ id: 1, tier: 3, ageMs: 0 }], bag: fullList(BAG_SLOTS, 100) });
+{
+  const r = game.pickSeed(1);
+  check('túi đầy → hạt vào kho', r.to === 'storage' && game.state.storage.items.some((x) => x.kind === 'seed'));
+}
+
+loadWith({ belt: [{ id: 1, tier: 3, ageMs: 0 }], bag: fullList(BAG_SLOTS, 100), storage: { upgrades: 0, items: fullList(STORAGE.slots, 200) } });
+{
+  const events = recording('seedPicked', () => game.pickSeed(1));
+  check('túi và kho đầy → hạt vào thùng phân', events[0]?.to === 'compost' && game.state.compost.progress === 1);
+}
+
+// ---------- check không đổi state, chuỗi đúng và thưởng (Q3) ----------
+
+loadWith({ bag: [item(10, 'seed', 1, 5)] });
+{
+  const before = snapshot();
+  check('plant check: ok và không đổi state', game.plant(0, 10, { check: true }).ok && snapshot() === before);
+  check('plant check vẫn báo lỗi', game.plant(0, 999, { check: true }).error === 'not-found');
+
+  game.plant(0, 10, { firstTry: true });
+  check('đúng ngay câu đầu → +3 xu, chuỗi 1', game.state.money === 3 && game.state.quizStreak === 1);
+  game.plant(1, 10, { firstTry: true });
+  check('câu đúng thứ hai → +4 xu', game.state.money === 7 && game.state.quizStreak === 2);
+  game.plant(2, 10, { firstTry: false });
+  check('trả lời sai → chuỗi về 0, không thưởng', game.state.money === 7 && game.state.quizStreak === 0);
+  check('hành động thất bại → không thưởng', game.plant(0, 10, { firstTry: true }).error === 'plot-busy' && game.state.money === 7);
+  game.plant(3, 10, { firstTry: true });
+  check('sau khi sai, đúng lại → +3 xu', game.state.money === 10);
+
+  check('harvestPlot khi chưa chín → not-ready', game.harvestPlot(0, { check: true }).error === 'not-ready');
+  game.advance(40_000, true);
+  const before2 = snapshot();
+  check('harvestPlot check: ok và không đổi state', game.harvestPlot(0, { check: true }).ok && snapshot() === before2);
+  const h = game.harvestPlot(0, { firstTry: true });
+  check('thu hoạch → cây vào túi, ô trống', h.ok && h.item.kind === 'plant' && game.state.plots[0].crop === null &&
+    game.state.bag.some((x) => x.kind === 'plant' && x.tier === 1));
+}
+
+loadWith({ bag: [item(10, 'seed', 1, 1)], quizStreak: 30 });
+game.plant(0, 10, { firstTry: true });
+check('thưởng tối đa 20 xu', game.state.money === QUIZ.maxReward);
+
+loadWith({
+  bag: fullList(BAG_SLOTS, 100),
+  plots: newState().plots.map((p, i) => (i === 0 ? { ...p, crop: { tier: 2, grownMs: 60_000, growMs: 60_000, weather: null, mutations: [] } } : p)),
+});
+check('túi đầy → không cho thu hoạch (bag-full)', game.harvestPlot(0, { check: true }).error === 'bag-full');
+
+// ---------- bán ----------
+
+loadWith({ bag: [item(10, 'plant', 10, 2, ['gold', 'fire']), item(11, 'produce', 10, 5), item(12, 'seed', 3, 1)] });
+check('bán cây Hoàng kim + Hỏa diễm = giá gốc × 8', game.sell(10).earned === 1984 * 8);
+check('bán 5 nông sản Hạt sen = 165 xu', game.sell(11, 5).earned === 165 && !game.state.bag.some((x) => x.id === 11));
+check('không bán được hạt (Q9)', game.sell(12).error === 'wrong-kind');
+
+// ---------- thùng phân và phân bón ----------
+
+setSeed(13);
+loadWith({ bag: [item(10, 'seed', 1, 99), item(11, 'seed', 2, 1), item(12, 'withered', 5, 10), item(13, 'seed', 8, 2)] });
+{
+  game.compost(10, 99);
+  check('99 hạt → chưa ra gói', game.state.compost.progress === 99 && !game.state.bag.some((x) => x.kind === 'fertilizer'));
+  const r = game.compost(11, 1);
+  const fert = game.state.bag.find((x) => x.kind === 'fertilizer');
+  check('hạt thứ 100 → ra 1 gói, thanh về 0', r.made === 1 && game.state.compost.progress === 0 && fert?.mutations.length === 1);
+  check('10 cây tàn = 100 hạt → 1 gói', game.compost(12, 10).made === 1 && game.state.compost.progress === 0);
+  check('hạt #8 chưa xác nhận → need-confirm', game.compost(13, 1).error === 'need-confirm' && game.state.bag.find((x) => x.id === 13).count === 2);
+  check('hạt #8 đã xác nhận → vào thùng', game.compost(13, 1, { confirmed: true }).ok && game.state.compost.progress === 1);
+}
+
+loadWith({ bag: [item(10, 'plant', 5, 1, ['gold']), item(20, 'fertilizer', null, 1, ['gold']), item(21, 'fertilizer', null, 1, ['frost'])] });
+{
+  check('cây đã có đột biến của gói → has-mutation', game.applyFertilizer(20, { stackId: 10 }).error === 'has-mutation');
+  check('gói bị từ chối vẫn còn', game.state.bag.some((x) => x.id === 20 && x.count === 1));
+  const r = game.applyFertilizer(21, { stackId: 10 });
+  const plant = game.state.bag.find((x) => x.kind === 'plant');
+  check('bón Sương giá → cây có thêm frost, gói mất', r.ok && plant.mutations.join() === 'frost,gold' && !game.state.bag.some((x) => x.id === 21));
+}
+
+// ---------- trại ----------
+
+loadWith({ farm: { plants: [farmPlant(1, 10), farmPlant(2, 10, ['giant'])], cats: [] } });
+{
+  check('chưa đủ 5 phút → nothing-ready', game.harvestFarmAll({ check: true }).error === 'nothing-ready');
+  game.advance(FARM.cycleMs * 4, true); // 20 phút: nông sản không tích lũy
+  const before = snapshot();
+  check('harvestFarmAll check: ok và không đổi state', game.harvestFarmAll({ check: true }).ok && snapshot() === before);
+  const r = game.harvestFarmAll({ firstTry: true });
+  const counts = r.items.map((x) => x.count).sort();
+  check('mỗi lượt 3 nông sản, Khổng lồ 4, không tích lũy', r.ok && counts.join() === '3,4');
+  check('thu xong: đồng hồ về 0, còn 49 lượt', game.state.farm.plants.every((p) => p.cycleMs === 0 && p.harvestsLeft === FARM.harvests - 1));
+  check('Thu hoạch tất cả có thưởng câu hỏi', game.state.money === 3);
+}
+
+loadWith({ farm: { plants: [farmPlant(1, 4, [], FARM.cycleMs, 1)], cats: [] } });
+game.harvestFarmAll({});
+check('hết 50 lượt → cây tàn rời trại, vào túi', game.state.farm.plants.length === 0 &&
+  game.state.bag.some((x) => x.kind === 'withered' && x.tier === 4));
+
+loadWith({ bag: [item(10, 'plant', 3, 1)], farm: { plants: Array.from({ length: FARM.maxPlants }, (_, i) => farmPlant(i + 1, 1)), cats: [] } });
+check('trại tối đa 7 cây → farm-full', game.moveToFarm(10).error === 'farm-full');
+
+// ---------- mèo ----------
+
+loadWith({ tree: quietTree, belt: beltOf(2, 4, 6, 4), cats: [cat(50, 'calico')], farm: { plants: [], cats: [50] } });
+{
+  const none = recording('seedPicked', () => game.advance(9_900));
+  const picked = recording('seedPicked', () => game.advance(100));
+  check('mèo tam thể nhặt sau đúng 10 giây', none.length === 0 && picked.length === 1 && picked[0].by === 50);
+  check('nhặt hạt bậc cao nhất được phép (#4, không lấy #6)', picked[0].seed.tier === 4 && game.state.belt.some((x) => x.tier === 6));
+  check('cùng bậc thì nhặt hạt sắp rơi', picked[0].seed.id === 4);
+  check('hạt mèo nhặt vào túi', picked[0].to === 'bag');
+  game.setCatCompostThreshold(5);
+  const next = recording('seedPicked', () => game.advance(10_000));
+  check('hạt dưới ngưỡng đi thẳng vào thùng phân', next[0]?.to === 'compost' && game.state.compost.progress === 1);
+}
+
+loadWith({ tree: quietTree, belt: beltOf(1, 1), cats: [cat(50, 'calico'), cat(51, 'calico', CAT_AFFECTION.max)], farm: { plants: [], cats: [50, 51] } });
+{
+  const picked = recording('seedPicked', () => game.advance(7_500));
+  check('thân thiết 100 → nhặt nhanh 25% (7,5 giây thay vì 10)', picked.length === 1 && picked[0].by === 51);
+}
+
+loadWith({ tree: quietTree, belt: beltOf(1), cats: [cat(50, 'calico')], farm: { plants: [], cats: [] } });
+{
+  check('mèo trong kho không nhặt hạt', recording('seedPicked', () => game.advance(20_000)).length === 0);
+  check('sờ mèo → +5 thân thiết', game.interactCat(50, 'pet').affection === 5);
+  check('sờ lại ngay → cooldown', game.interactCat(50, 'pet').error === 'cooldown');
+  check('kiểu tương tác khác vẫn được', game.interactCat(50, 'hug').ok);
+  game.advance(10 * 60_000, true);
+  check('sau 10 phút sờ lại được', game.interactCat(50, 'pet').affection === 15);
+}
+
+// ---------- lưu và offline ----------
+
+const growing = (grownMs = 0) => newState().plots.map((p, i) =>
+  (i === 0 ? { ...p, crop: { tier: 20, grownMs, growMs: 420_000, weather: null, mutations: [] } } : p));
+
+{
+  const r = loadWith({ plots: growing(), belt: [{ id: 1, tier: 1, ageMs: 0 }], tree: { level: 1, spawnMs: 1000, pityMs: 5000 } }, 60_000);
+  check('offline 60 giây: cây trong ô lớn thêm', r.offlineMs >= 60_000 && game.state.plots[0].crop.grownMs >= 60_000);
+  check('offline: băng chuyền, cây đại thụ, bảo hiểm đứng yên',
+    game.state.belt[0].ageMs === 0 && game.state.tree.spawnMs === 1000 && game.state.tree.pityMs === 5000);
+}
+{
+  const r = loadWith({ farm: { plants: [farmPlant(1, 5)], cats: [] } }, 20 * 3600_000);
+  check('offline tối đa 12 giờ', r.offlineMs === OFFLINE_CAP_MS);
+  check('trại tích tối đa 1 lượt khi offline', game.state.farm.plants[0].cycleMs === FARM.cycleMs);
+}
+{
+  const r = loadWith({ plots: growing(1000) }, -3600_000);
+  check('giờ máy bị lùi (savedAt ở tương lai) → offline = 0', r.offlineMs === 0 && game.state.plots[0].crop.grownMs === 1000);
+}
+{
+  loadWith({ money: 4321, bag: [item(10, 'seed', 2, 7)] });
+  game.save();
+  const saved = store.get(SAVE_KEY);
+  game.reset();
+  check('reset → chơi lại từ đầu', game.state.money === 0 && game.state.bag.length === 0);
+  store.set(SAVE_KEY, saved);
+  game.load();
+  check('lưu rồi nạp lại giữ nguyên state', game.state.money === 4321 && game.state.bag[0]?.count === 7);
+}
+{
+  store.clear();
+  store.set(SAVE_KEY, '{hỏng');
+  const r = game.load();
+  const backups = [...store.keys()].filter((k) => k.startsWith(`${SAVE_KEY}-backup-`));
+  check('bản lưu hỏng → chơi mới, offline 0', r.ok && r.offlineMs === 0 && game.state.money === 0);
+  check('bản lưu hỏng được sao lưu nguyên văn', backups.length === 1 && store.get(backups[0]) === '{hỏng');
+}
+{
+  store.clear();
+  store.set(SAVE_KEY, JSON.stringify({ v: 99, savedAt: Date.now(), money: 5 }));
+  game.load();
+  const backups = [...store.keys()].filter((k) => k.startsWith(`${SAVE_KEY}-backup-`));
+  check('bản lưu khác phiên bản cũng được sao lưu', backups.length === 1 && game.state.money === 0);
+}
+store.clear();

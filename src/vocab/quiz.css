@@ -1,0 +1,31 @@
+/* Hộp câu hỏi từ vựng. Biến màu do B định nghĩa ở styles/main.css, kèm giá trị dự phòng. */
+.fl-quiz {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 12px; background: rgba(40, 24, 12, 0.55);
+  font-family: var(--font, system-ui, sans-serif);
+}
+.fl-quiz__card {
+  width: min(420px, 100%); box-sizing: border-box; padding: 20px 16px 16px;
+  background: var(--paper, #fbf3e4); color: var(--text, #3b2414);
+  border: 3px solid var(--wood-dark, #7a4d2b); border-radius: var(--radius, 14px);
+  box-shadow: var(--shadow, 0 6px 0 rgba(60, 35, 15, 0.35));
+  text-align: center;
+}
+.fl-quiz__label { margin: 0; font-size: 0.85rem; color: var(--text-light, #7a5a40); }
+.fl-quiz__hanzi {
+  margin: 4px 0 0; font-size: clamp(3rem, 18vw, 4.5rem); line-height: 1.15; font-weight: 600;
+  font-family: "Noto Serif TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", serif;
+}
+.fl-quiz__pinyin { margin: 2px 0 14px; font-size: 1.25rem; color: var(--text-light, #7a5a40); }
+.fl-quiz__choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 420px) { .fl-quiz__choices { grid-template-columns: 1fr; } }
+.fl-quiz__choice {
+  min-height: 48px; padding: 8px 10px; font: inherit; font-size: 1rem; color: inherit; cursor: pointer;
+  background: #fffaf0; border: 2px solid var(--wood, #b07a43); border-radius: var(--radius, 14px);
+}
+.fl-quiz__choice:hover:not(:disabled), .fl-quiz__choice:focus-visible { background: #fff1d6; outline: 3px solid var(--gold, #f2c94c); }
+.fl-quiz__choice:disabled { cursor: default; }
+.fl-quiz__choice.is-right { background: var(--grass-light, #7fae4a); border-color: var(--grass, #5e8a3a); color: #fff; }
+.fl-quiz__choice.is-wrong { background: #c94f3d; border-color: #8f3023; color: #fff; }
+.fl-quiz__feedback { min-height: 1.4em; margin: 10px 0 0; font-size: 0.95rem; }
