@@ -129,9 +129,10 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 
 ## Quy trình git
 - Repo git local ở `/home/phomaitrungmuoi/FarmLang`, nhánh `main`. A làm việc trực tiếp trên `main` và là người duy nhất merge. Chưa có remote GitHub (Q0). Khi có remote, A sẽ ghi lệnh push vào đây.
-- B và C mỗi người một git worktree **bên trong** thư mục repo (sandbox chỉ cho ghi trong thư mục này):
-  - B: `git worktree add .worktrees/agent-b -b agent-b main`, rồi làm trong `/home/phomaitrungmuoi/FarmLang/.worktrees/agent-b`.
-  - C: `git worktree add .worktrees/agent-c -b agent-c main`, rồi làm trong `/home/phomaitrungmuoi/FarmLang/.worktrees/agent-c`.
+- B và C mỗi người một git worktree **bên trong** thư mục repo (sandbox chỉ cho ghi trong thư mục này). A đã tạo sẵn:
+  - B: `/home/phomaitrungmuoi/FarmLang/.worktrees/agent-b` (nhánh `agent-b`).
+  - C: `/home/phomaitrungmuoi/FarmLang/.worktrees/agent-c` (nhánh `agent-c`).
+- Tên và email tác giả commit đã được cấu hình cho repo. Không chạy `git config` (sandbox chặn ghi `.git/config`).
 - Commit nhỏ trên nhánh của mình, message dạng `[B] B-03: mô tả ngắn`. Các worktree dùng chung một repo, nên A thấy nhánh ngay, không cần push.
 - Lấy code mới của main về: trong worktree của mình chạy `git merge main`.
 - **Sửa FarmLangJob.md**: chỉ sửa bản ở thư mục main (`/home/phomaitrungmuoi/FarmLang/FarmLangJob.md`), không sửa bản trong worktree. Đọc lại file ngay trước khi sửa, sửa ngắn, rồi commit ngay chỉ file này:
