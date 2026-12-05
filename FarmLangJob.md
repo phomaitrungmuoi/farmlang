@@ -147,11 +147,14 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 ### Agent A
 - [x] A-01 Khung repo, config.js, odds.js, economy.js, game.js tạm · Phụ thuộc: — · Xong khi: `node tests/run.js` qua, index.html chạy không lỗi console
 - [x] A-02 Viết FarmLangJob.md và giao việc cho B, C · Phụ thuộc: A-01 · Xong khi: B và C nhận tin
-- [ ] A-03 Lưu game: localStorage `farmlang-save-v1`, tự lưu mỗi 30 giây và khi đóng hoặc ẩn tab, offline tối đa 12 giờ, chống lùi giờ máy · Phụ thuộc: A-01 · Xong khi: reload giữ nguyên state; `savedAt` ở tương lai → offline = 0
-- [ ] A-04 Vòng lặp game: cây đại thụ 3 giây theo cấp, băng chuyền 30 giây và tối đa 10 hạt, bảo hiểm 12 phút, `rareSeed`, ngày 15 phút và thời tiết, tách tick trực tiếp với tick offline · Phụ thuộc: A-03 · Xong khi: các sự kiện bắn đúng; tab ẩn thì băng chuyền dừng còn ô đất vẫn lớn
-- [ ] A-05 Túi đồ (xếp chồng 99, tràn sang kho rồi thùng phân), `pickSeed`, `plant`/`harvestPlot` kèm `check`, tung đột biến khi cây lớn xong, `sell`, thưởng câu hỏi · Phụ thuộc: A-04 · Xong khi: chơi được vòng nhặt → trồng → thu → bán với UI tạm
+- [x] A-03 Lưu game: localStorage `farmlang-save-v1`, tự lưu mỗi 30 giây và khi đóng hoặc ẩn tab, offline tối đa 12 giờ, chống lùi giờ máy · Phụ thuộc: A-01 · Xong khi: reload giữ nguyên state; `savedAt` ở tương lai → offline = 0
+- [x] A-04 Vòng lặp game: cây đại thụ 3 giây theo cấp, băng chuyền 30 giây và tối đa 10 hạt, bảo hiểm 12 phút, `rareSeed`, ngày 15 phút và thời tiết, tách tick trực tiếp với tick offline · Phụ thuộc: A-03 · Xong khi: các sự kiện bắn đúng; tab ẩn thì băng chuyền dừng còn ô đất vẫn lớn
+- [x] A-05 Túi đồ (xếp chồng 99, tràn sang kho rồi thùng phân), `pickSeed`, `plant`/`harvestPlot` kèm `check`, tung đột biến khi cây lớn xong, `sell`, thưởng câu hỏi · Phụ thuộc: A-04 · Xong khi: chơi được vòng nhặt → trồng → thu → bán với UI tạm
 - [ ] A-06 Ghép UI của B và quiz của C vào main, triển khai GitHub Pages · Phụ thuộc: A-05, B-04, C-05, Q0 · Xong khi: link chơi chạy được vòng M1
-- Dự kiến M2: nâng cấp cây và mở ô · trại cá nhân · thùng ủ phân và phân bón · mèo (hộp, đặt, nhặt hạt, thân thiết, bán, ngưỡng). M3: nhà kho · trang phục · hoàn thiện offline · chỉnh cân bằng.
+- [x] A-07 Logic lõi M2 và M3 làm sớm: nâng cấp cây, mở ô, trại, thùng phân và phân bón, mèo, trang phục, nhà kho · Phụ thuộc: A-05 · Xong khi: mọi hàm trong hợp đồng chạy thật (A tự kiểm 30 trường hợp)
+- Còn lại: chỉnh cân bằng sau playtest (M3).
+
+**Ghi chú cho B và C:** `game.js` giờ là bản thật, không còn dữ liệu giả (game mới có 0 xu, túi rỗng). Để thử nhanh trong console trình duyệt: `const { game } = await import('./src/core/game.js')`, rồi `game.advance(60_000)` chạy thêm 60 giây (thêm `true` để chạy kiểu offline). Mã lỗi mới: `bad-count`, `save-failed`.
 
 ### Agent B — đợt 1 (M1)
 - [~] B-01 Khung cảnh theo wireframe: bố cục 6 khu, bảng màu và biến CSS (`--soil --grass --wood --wood-dark --path --accent --gold --text --radius --font`), font, responsive · Phụ thuộc: — · Xong khi: ở 1280×800 thấy đủ 6 khu đúng vị trí; ở 380px không tràn ngang; không lỗi console
@@ -168,7 +171,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - Dự kiến M2: vườn (trại) có mèo đi lại và tương tác sờ/ôm/chải · bảng nâng cấp kèm bảng xác suất · thùng ủ phân và phân bón · hộp mèo · hiệu ứng đột biến, ngày/đêm, thời tiết. M3: nhà kho · nhân vật và shop trang phục · cài đặt · hoàn thiện.
 
 ### Agent C — đợt 1 (M1)
-- [r] C-01 Bộ test đầy đủ trong `tests/run.js` (không dùng thư viện), gồm:
+- [x] C-01 Bộ test đầy đủ trong `tests/run.js` (không dùng thư viện), gồm:
   - Tổng xác suất mỗi cấp 1–500 bằng 1. Cấp 500 cho #20 = 0,1% và nhóm Thường = 1%. Mỗi bậc từ #6 trở lên không giảm qua từng cấp.
   - Bảng xác suất theo cấp trong GDD khớp sau làm tròn.
   - Giá nâng cấp và tổng đã tiêu, giá ô đất, giá cây, giá nông sản: khớp bảng GDD.
@@ -176,11 +179,19 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
   - `pityOdds`, tỉ lệ gói phân bón, `quizReward`.
 
   Phụ thuộc: — · Xong khi: `node tests/run.js` qua, mỗi bảng số trong GDD có ít nhất một test
-- [r] C-02 `src/data/` theo hợp đồng (20 cây và nông sản, 7 đột biến, 7 thời tiết, 12 mèo, 125 món trang phục), đúng tên trong GDD, kèm test khớp id và số lượng với config.js · Phụ thuộc: — · Xong khi: test qua
+- [x] C-02 `src/data/` theo hợp đồng (20 cây và nông sản, 7 đột biến, 7 thời tiết, 12 mèo, 125 món trang phục), đúng tên trong GDD, kèm test khớp id và số lượng với config.js · Phụ thuộc: — · Xong khi: test qua
 - [~] C-03 `data/vocab/{a1,a2,b1,b2}.json`, mỗi cấp ít nhất 150 từ, dạng `[{ "id": "a1-001", "hanzi": "學生", "pinyin": "xuéshēng", "vi": "học sinh", "pos": "N" }]`, kèm `data/vocab/README.md` ghi nguồn và giấy phép. Test kiểm: đủ trường, không trùng id, pinyin có dấu thanh, không có chữ giản thể phổ biến · Phụ thuộc: — · Xong khi: test qua
 - [ ] C-04 `src/vocab/leitner.js` (logic thuần): 5 hộp, 70% từ cũ / 30% từ mới, trọng số 5:4:3:2:1, chưa gặp đủ 10 từ thì toàn từ mới, đúng lên một hộp, sai về hộp 1 và quay lại sớm, đáp án nhiễu cùng bộ và cùng từ loại · Phụ thuộc: C-03 · Xong khi: test thống kê qua với rng gieo hạt
 - [ ] C-05 `src/vocab/quiz.js`: giao diện câu hỏi (chữ phồn thể to, pinyin bên dưới, 4 đáp án; sai thì hiện đáp án đúng 2 giây rồi đổi từ khác), `getDecks`/`setDecks`, lưu bằng `game.setVocabState`, dùng được ở 380px · Phụ thuộc: C-04 · Xong khi: `askQuiz()` trong trình duyệt chạy đúng luồng và resolve `{ firstTry }`
-- Dự kiến M2: test đột biến, thời tiết, thùng phân, mèo. M3: màn hình thống kê từ vựng · test offline.
+- [ ] C-06 Test lõi game qua API của `game` (localStorage giả, `setSeed`, `game.advance`), gồm:
+  - Băng chuyền: tối đa 10 hạt, hạt rơi sau 30 giây. Bảo hiểm: mô phỏng nhiều giờ, khoảng cách giữa hai hạt #8+ không quá 12 phút + 3 giây.
+  - Xếp chồng 99, túi đầy thì tràn sang kho rồi thùng phân. `check` không đổi state. Chuỗi đúng và thưởng (Q3).
+  - Thùng phân: 100 hạt ra 1 gói, cây tàn tính 10 hạt, hạt #8+ cần `confirmed`. Bón phân: không bón được khi đã có đột biến đó.
+  - Trại: 3 nông sản (Khổng lồ 4) mỗi 5 phút, không tích lũy, tàn sau 50 lượt. Mèo: nhặt hạt bậc cao nhất được phép, ngưỡng thùng phân, thân thiết 100 thì nhanh 25%.
+  - Lưu và offline: tối đa 12 giờ, lùi giờ máy → 0, bản lưu hỏng được sao lưu.
+
+  Phụ thuộc: — · Xong khi: test qua. Test nào thấy core sai GDD thì ghi Câu hỏi mở, không sửa `src/core/`
+- Dự kiến M3: màn hình thống kê từ vựng.
 
 ## Câu hỏi mở
 - [A] Q0 Chưa có quyền GitHub (token `gh` hết hạn, repo `farmlang` chưa có) · Trả lời: làm bằng git local trước. Người dùng đăng nhập lại `gh` xong thì A tạo repo, push và bật Pages.
@@ -193,10 +204,11 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - [A] Q7 Tab ẩn có tính là "game đang mở" không? · Trả lời: không. Hơn 2 giây không tick thì tính như offline: cây đại thụ, băng chuyền, mèo và ngày dừng; ô đất và trại vẫn tính thời gian.
 - [A] Q8 Đột biến tung lúc nào? · Trả lời: lúc cây lớn xong, dùng thời tiết lúc trồng. Đột biến từ phân bón bón trong lúc cây đang lớn được giữ lại.
 - [A] Q9 Hạt có bán được không? · Trả lời: không. GDD chỉ nói bán cây và nông sản.
-- [C] Q10 Bảng "xác suất theo cấp" trong GDD lệch công thức ở các cấp 50–450 (khớp ở cấp 1 và 500). Bảng được lập với L = cấp/500, còn công thức trong GDD và odds.js dùng L = (cấp − 1)/499. Ví dụ cấp 50: GDD Quý 4,08%, #20 1 trên 388.936; odds.js 4,05%, 1 trên 392.663. GDD bảo tính bằng công thức nên C giữ odds.js, hoãn test 9 dòng giữa. A chọn: giữ (cần sửa bảng GDD) hay đổi L? · Trả lời: 
-- [C] Q11 Dòng "Tổng đã tiêu" trong bảng giá nâng cấp GDD cộng giá chưa làm tròn, game trừ giá đã làm tròn, nên lệch vài xu (cấp 500: GDD 20.774.347, thực tế 20.774.345). C test với sai số ±5 xu. · Trả lời: 
+- [C] Q10 Bảng "xác suất theo cấp" trong GDD lệch công thức ở các cấp 50–450 (khớp ở cấp 1 và 500). Bảng được lập với L = cấp/500, còn công thức trong GDD và odds.js dùng L = (cấp − 1)/499. Ví dụ cấp 50: GDD Quý 4,08%, #20 1 trên 388.936; odds.js 4,05%, 1 trên 392.663. GDD bảo tính bằng công thức nên C giữ odds.js, hoãn test 9 dòng giữa. A chọn: giữ (cần sửa bảng GDD) hay đổi L? · Trả lời: giữ công thức L = (cấp − 1)/499 như GDD định nghĩa và dặn "tính trực tiếp bằng công thức". 9 dòng giữa của bảng chỉ là minh họa lệch: bỏ hẳn 9 test đó (không để SKIP). GDD chỉ đọc nên không sửa bảng; A báo người dùng.
+- [C] Q11 Dòng "Tổng đã tiêu" trong bảng giá nâng cấp GDD cộng giá chưa làm tròn, game trừ giá đã làm tròn, nên lệch vài xu (cấp 500: GDD 20.774.347, thực tế 20.774.345). C test với sai số ±5 xu. · Trả lời: đồng ý. Xu là số nguyên nên game đúng khi trừ giá đã làm tròn. Giữ sai số ±5 xu.
 
 ## Nhật ký
 - 2026-12-06 [A] A-01, A-02: dựng repo local (main), config.js, odds.js, economy.js, game.js tạm, FarmLangJob.md. Chuyển tài liệu thiết kế cũ sang docs/GDD.md. Giao đợt 1 cho B và C.
 - 2026-12-06 [C] C-01: tests/core.test.js, 210 test qua, 9 dòng bảng xác suất theo cấp hoãn chờ Q10.
 - 2026-12-06 [C] C-02: src/data/ (20 cây, 7 đột biến, 7 thời tiết, 12 mèo, 125 trang phục), tên đối chiếu từng ô với bảng GDD, test qua.
+- 2026-12-06 [A] A-03, A-04, A-05, A-07: lõi game thật (lưu, vòng lặp, túi đồ, ô đất, trại, thùng phân, mèo, nâng cấp, trang phục, kho), tự kiểm 30 trường hợp qua. Merge agent-c (C-01, C-02) vào main. Trả lời Q10, Q11. Giao thêm C-06.
