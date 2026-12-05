@@ -1,6 +1,6 @@
 # FarmLangJob
 
-Mốc hiện tại: **M1** · Link chơi: https://phomaitrungmuoi.github.io/farmlang/ · Repo: https://github.com/phomaitrungmuoi/farmlang
+Mốc hiện tại: **M2** (M1 xong 2026-12-06) · Link chơi: https://phomaitrungmuoi.github.io/farmlang/ · Repo: https://github.com/phomaitrungmuoi/farmlang
 
 Luật chơi và mọi con số: `docs/GDD.md` (chỉ đọc, không ai sửa). File này là nơi duy nhất ghi task, trạng thái và quyết định.
 
@@ -117,7 +117,7 @@ UI tự vẽ lại theo `requestAnimationFrame` từ `game.state`, ví dụ vị
 - `getDecks(): string[]`, `setDecks(decks: string[])`: B gọi từ bảng cài đặt. Giá trị thuộc `QUIZ.decks`, mặc định `['A1']`.
 - `openVocabStats()`: mở màn hình thống kê do C làm.
 - Đọc `game.state.vocab` lúc gọi `askQuiz` lần đầu, ghi bằng `game.setVocabState`.
-- CSS của quiz nằm trong `src/vocab/`, dùng biến CSS do B định nghĩa ở `styles/main.css` (kèm giá trị dự phòng).
+- CSS của quiz nằm trong `src/vocab/`, dùng biến CSS do B định nghĩa ở `styles/main.css` (kèm giá trị dự phòng). Lưu ý: `--text-light` là chữ sáng dùng trên nền tối, không phải chữ nhạt.
 
 ### Dữ liệu tĩnh (`src/data/*.js`, của C)
 Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp với dữ liệu theo id.
@@ -150,24 +150,24 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - [x] A-03 Lưu game: localStorage `farmlang-save-v1`, tự lưu mỗi 30 giây và khi đóng hoặc ẩn tab, offline tối đa 12 giờ, chống lùi giờ máy · Phụ thuộc: A-01 · Xong khi: reload giữ nguyên state; `savedAt` ở tương lai → offline = 0
 - [x] A-04 Vòng lặp game: cây đại thụ 3 giây theo cấp, băng chuyền 30 giây và tối đa 10 hạt, bảo hiểm 12 phút, `rareSeed`, ngày 15 phút và thời tiết, tách tick trực tiếp với tick offline · Phụ thuộc: A-03 · Xong khi: các sự kiện bắn đúng; tab ẩn thì băng chuyền dừng còn ô đất vẫn lớn
 - [x] A-05 Túi đồ (xếp chồng 99, tràn sang kho rồi thùng phân), `pickSeed`, `plant`/`harvestPlot` kèm `check`, tung đột biến khi cây lớn xong, `sell`, thưởng câu hỏi · Phụ thuộc: A-04 · Xong khi: chơi được vòng nhặt → trồng → thu → bán với UI tạm
-- [ ] A-06 Ghép UI của B và quiz của C vào main, triển khai GitHub Pages · Phụ thuộc: A-05, B-04, C-05, Q0 · Xong khi: link chơi chạy được vòng M1
+- [x] A-06 Ghép UI của B và quiz của C vào main, triển khai GitHub Pages · Phụ thuộc: A-05, B-04, C-05, Q0 · Xong khi: link chơi chạy được vòng M1
 - [x] A-07 Logic lõi M2 và M3 làm sớm: nâng cấp cây, mở ô, trại, thùng phân và phân bón, mèo, trang phục, nhà kho · Phụ thuộc: A-05 · Xong khi: mọi hàm trong hợp đồng chạy thật (A tự kiểm 30 trường hợp)
 - Còn lại: chỉnh cân bằng sau playtest (M3).
 
 **Ghi chú cho B và C:** `game.js` giờ là bản thật, không còn dữ liệu giả (game mới có 0 xu, túi rỗng). Để thử nhanh trong console trình duyệt: `const { game } = await import('./src/core/game.js')`, rồi `game.advance(60_000)` chạy thêm 60 giây (thêm `true` để chạy kiểu offline). Mã lỗi mới: `bad-count`, `save-failed`.
 
 ### Agent B — đợt 1 (M1)
-- [r] B-01 Khung cảnh theo wireframe: bố cục 6 khu, bảng màu và biến CSS (`--soil --grass --wood --wood-dark --path --accent --gold --text --radius --font`), font, responsive · Phụ thuộc: — · Xong khi: ở 1280×800 thấy đủ 6 khu đúng vị trí; ở 380px không tràn ngang; không lỗi console
-- [r] B-02 Bộ hình SVG cho M1: cây đại thụ, băng chuyền có chuyển động, hạt 20 bậc (nhóm Thường và Quý khác nhau rõ; #6–8 có viền sáng), ô đất 4 trạng thái (khóa kèm giá, trống, đang lớn 3 giai đoạn, chín), 20 cây (dùng chung khung, khác màu và dáng) · Phụ thuộc: B-01 · Xong khi: `assets/preview.html` hiện đủ mọi hình
-- [r] B-03 `src/ui/app.js` với `mountUI(root, { game, askQuiz })`:
+- [x] B-01 Khung cảnh theo wireframe: bố cục 6 khu, bảng màu và biến CSS (`--soil --grass --wood --wood-dark --path --accent --gold --text --radius --font`), font, responsive · Phụ thuộc: — · Xong khi: ở 1280×800 thấy đủ 6 khu đúng vị trí; ở 380px không tràn ngang; không lỗi console
+- [x] B-02 Bộ hình SVG cho M1: cây đại thụ, băng chuyền có chuyển động, hạt 20 bậc (nhóm Thường và Quý khác nhau rõ; #6–8 có viền sáng), ô đất 4 trạng thái (khóa kèm giá, trống, đang lớn 3 giai đoạn, chín), 20 cây (dùng chung khung, khác màu và dáng) · Phụ thuộc: B-01 · Xong khi: `assets/preview.html` hiện đủ mọi hình
+- [x] B-03 `src/ui/app.js` với `mountUI(root, { game, askQuiz })`:
   - Băng chuyền chạy theo `state.belt`. Bấm hạt → `pickSeed`.
   - Bấm ô trống → chọn hạt trong túi → `check` → `askQuiz` → `plant`.
   - Bấm ô chín → `check` → `askQuiz` → `harvestPlot`.
   - Thanh tiến độ lớn của từng ô.
 
   Phụ thuộc: B-02 · Xong khi: với game.js tạm, hạt chạy trên băng chuyền và nhặt được; luồng trồng gọi đúng thứ tự
-- [r] B-04 Thanh trên cùng (xu, ngày, đồng hồ ngày, thời tiết), bảng túi đồ 30 ô (chip đột biến), quầy bán hiện giá theo `plantPrice`/`producePrice`, toast lỗi từ `ERROR_TEXT` · Phụ thuộc: B-03 · Xong khi: bán được với game.js thật (A-05) và dùng được ở 380px
-- [r] B-05 Thông báo hạt hiếm 3 mức theo sự kiện `rareSeed` (viền sáng / thông báo góc / toàn màn hình kèm âm thanh tự tổng hợp bằng Web Audio) · Phụ thuộc: B-03 · Xong khi: cả 3 mức hiện đúng khi bắn sự kiện giả
+- [x] B-04 Thanh trên cùng (xu, ngày, đồng hồ ngày, thời tiết), bảng túi đồ 30 ô (chip đột biến), quầy bán hiện giá theo `plantPrice`/`producePrice`, toast lỗi từ `ERROR_TEXT` · Phụ thuộc: B-03 · Xong khi: bán được với game.js thật (A-05) và dùng được ở 380px
+- [x] B-05 Thông báo hạt hiếm 3 mức theo sự kiện `rareSeed` (viền sáng / thông báo góc / toàn màn hình kèm âm thanh tự tổng hợp bằng Web Audio) · Phụ thuộc: B-03 · Xong khi: cả 3 mức hiện đúng khi bắn sự kiện giả
 - [~] B-06 **Ưu tiên, làm ngay sau task đang dở.** Làm lại cảnh theo phản hồi của người dùng. Người dùng xem ảnh chụp B-01 (`.refs/feedback-1.png`) và nhận xét: "ô trồng hơi to, cây đại thụ nhìn chán quá, map nhìn đơn giản quá, thêm chi tiết đi". Mức chi tiết cần đạt: như 3 ảnh tham khảo `.refs/ref-*.webp`. Cụ thể:
   - **Ô đất** nhỏ lại khoảng 30% (ở 1280×800 mỗi ô rộng không quá 80px), khoảng cách giữa các ô rộng hơn, có lối gạch chạy giữa các hàng. Nhìn theo góc 3/4: mặt đất có rãnh luống, mặt trước viền gỗ dày. Ô khóa tối hơn, có cỏ dại mọc lởm chởm và biển giá treo.
   - **Cây đại thụ** là điểm nhấn của cả map:
@@ -203,7 +203,27 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
     Bản này là tư thế ngồi. Dáng đi, ngủ và được vuốt ve làm ở M2.
 
   Phụ thuộc: B-06 · Xong khi: `assets/preview.html` hiện đủ 20 hạt, 80 hình cây, 12 mèo, mỗi hình có nhãn tên
-- Dự kiến M2: vườn (trại) có mèo đi lại và tương tác sờ/ôm/chải · bảng nâng cấp kèm bảng xác suất · thùng ủ phân và phân bón · hộp mèo · hiệu ứng đột biến, ngày/đêm, thời tiết. M3: nhà kho · nhân vật và shop trang phục · cài đặt · hoàn thiện.
+
+### Agent B — đợt 2 (M2), làm sau B-06 và B-07
+Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B-07.
+- [ ] B-08 Vườn (trại cá nhân) · Phụ thuộc: B-07 · Xong khi: với game thật, đặt cây, thu tất cả và tương tác mèo đều chạy đúng; dùng được ở 380px
+  - 7 chỗ hiện cây trưởng thành, mỗi chỗ có thanh chu kỳ 5 phút và số lượt còn lại.
+  - Đặt cây từ túi vào vườn bằng `moveToFarm`. Nút "Thu hoạch tất cả": `check` → `askQuiz` → `harvestFarmAll`.
+  - Tối đa 4 mèo đi lại trong vườn. Bấm mèo mở menu sờ/ôm/chải (`interactCat`, hiện thời gian chờ) kèm thanh thân thiết.
+- [ ] B-09 Quầy bán và Nâng cấp cây: bỏ nhãn "Sắp có". Bảng nâng cấp hiện cấp, giá (`upgradeCost`), nút nâng, và bảng xác suất của cấp hiện tại cạnh cấp kế tiếp (`tierOdds`) · Phụ thuộc: B-07 · Xong khi: nâng cấp trừ đúng tiền, bảng xác suất đổi theo cấp
+- [ ] B-10 Thùng ủ phân và phân bón · Phụ thuộc: B-07 · Xong khi: ủ đủ 100 hạt ra gói, bón được cho cả 3 loại mục tiêu
+  - Bấm thùng mở bảng chọn hạt hoặc cây tàn để ủ (`compost`; gặp `need-confirm` thì hỏi xác nhận).
+  - Hiệu ứng khi có sự kiện `fertilizerMade`.
+  - Dùng phân bón: chọn gói, rồi chọn mục tiêu (ô đất / cây trong túi / cây trong vườn) → `applyFertilizer`.
+- [ ] B-11 Hộp mèo và quản lý mèo · Phụ thuộc: B-08 · Xong khi: mua, đặt, bán mèo chạy đúng; mèo nhặt hạt có hiệu ứng
+  - Quầy Hộp mèo: `buyCatBox`, hiệu ứng mở hộp hiện con mèo.
+  - Danh sách mèo (ở vườn / ở kho): `placeCat`, `sellCat` (600 xu), thanh thân thiết. Ô chỉnh ngưỡng thùng phân cho mèo (`setCatCompostThreshold`).
+  - Hiệu ứng mèo nhặt hạt trên băng chuyền (sự kiện `seedPicked` có `by` là id mèo).
+- [ ] B-12 Hiệu ứng đột biến, ngày/đêm, thời tiết · Phụ thuộc: B-07 · Xong khi: `assets/preview.html` hiện đủ 7 đột biến, Băng Hỏa và 7 thời tiết; ngày/đêm đổi theo đồng hồ
+  - 7 đột biến và Băng Hỏa lên hình cây (ở ô đất, túi, vườn). Huỳnh quang chỉ sáng rõ ban đêm.
+  - Đêm khi `elapsedMs / DAY_MS >= NIGHT_START`: phủ lớp tối, đèn lồng sáng.
+  - 7 hiệu ứng thời tiết, kèm thông báo thời tiết đầu ngày (`dayChanged`).
+- Dự kiến M3: nhà kho (`moveItem`, `upgradeStorage`, mèo trong kho) · nhân vật 5 ô trang phục và shop 125 món · cài đặt (`setDecks`, nút mở `openVocabStats`, chơi lại bằng `reset`) · hoàn thiện.
 
 ### Agent C — đợt 1 (M1)
 - [x] C-01 Bộ test đầy đủ trong `tests/run.js` (không dùng thư viện), gồm:
@@ -216,9 +236,9 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
   Phụ thuộc: — · Xong khi: `node tests/run.js` qua, mỗi bảng số trong GDD có ít nhất một test
 - [x] C-02 `src/data/` theo hợp đồng (20 cây và nông sản, 7 đột biến, 7 thời tiết, 12 mèo, 125 món trang phục), đúng tên trong GDD, kèm test khớp id và số lượng với config.js · Phụ thuộc: — · Xong khi: test qua
 - [x] C-03 `data/vocab/{a1,a2,b1,b2}.json`, mỗi cấp ít nhất 150 từ, dạng `[{ "id": "a1-001", "hanzi": "學生", "pinyin": "xuéshēng", "vi": "học sinh", "pos": "N" }]`, kèm `data/vocab/README.md` ghi nguồn và giấy phép. Test kiểm: đủ trường, không trùng id, pinyin có dấu thanh, không có chữ giản thể phổ biến · Phụ thuộc: — · Xong khi: test qua
-- [r] C-04 `src/vocab/leitner.js` (logic thuần): 5 hộp, 70% từ cũ / 30% từ mới, trọng số 5:4:3:2:1, chưa gặp đủ 10 từ thì toàn từ mới, đúng lên một hộp, sai về hộp 1 và quay lại sớm, đáp án nhiễu cùng bộ và cùng từ loại · Phụ thuộc: C-03 · Xong khi: test thống kê qua với rng gieo hạt
-- [r] C-05 `src/vocab/quiz.js`: giao diện câu hỏi (chữ phồn thể to, pinyin bên dưới, 4 đáp án; sai thì hiện đáp án đúng 2 giây rồi đổi từ khác), `getDecks`/`setDecks`, lưu bằng `game.setVocabState`, dùng được ở 380px · Phụ thuộc: C-04 · Xong khi: `askQuiz()` trong trình duyệt chạy đúng luồng và resolve `{ firstTry }`
-- [r] C-06 Test lõi game qua API của `game` (localStorage giả, `setSeed`, `game.advance`), gồm:
+- [x] C-04 `src/vocab/leitner.js` (logic thuần): 5 hộp, 70% từ cũ / 30% từ mới, trọng số 5:4:3:2:1, chưa gặp đủ 10 từ thì toàn từ mới, đúng lên một hộp, sai về hộp 1 và quay lại sớm, đáp án nhiễu cùng bộ và cùng từ loại · Phụ thuộc: C-03 · Xong khi: test thống kê qua với rng gieo hạt
+- [x] C-05 `src/vocab/quiz.js`: giao diện câu hỏi (chữ phồn thể to, pinyin bên dưới, 4 đáp án; sai thì hiện đáp án đúng 2 giây rồi đổi từ khác), `getDecks`/`setDecks`, lưu bằng `game.setVocabState`, dùng được ở 380px · Phụ thuộc: C-04 · Xong khi: `askQuiz()` trong trình duyệt chạy đúng luồng và resolve `{ firstTry }`
+- [x] C-06 Test lõi game qua API của `game` (localStorage giả, `setSeed`, `game.advance`), gồm:
   - Băng chuyền: tối đa 10 hạt, hạt rơi sau 30 giây. Bảo hiểm: mô phỏng nhiều giờ, khoảng cách giữa hai hạt #8+ không quá 12 phút + 3 giây.
   - Xếp chồng 99, túi đầy thì tràn sang kho rồi thùng phân. `check` không đổi state. Chuỗi đúng và thưởng (Q3).
   - Thùng phân: 100 hạt ra 1 gói, cây tàn tính 10 hạt, hạt #8+ cần `confirmed`. Bón phân: không bón được khi đã có đột biến đó.
@@ -226,7 +246,14 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
   - Lưu và offline: tối đa 12 giờ, lùi giờ máy → 0, bản lưu hỏng được sao lưu.
 
   Phụ thuộc: — · Xong khi: test qua. Test nào thấy core sai GDD thì ghi Câu hỏi mở, không sửa `src/core/`
-- Dự kiến M3: màn hình thống kê từ vựng.
+
+### Agent C — đợt 2
+- [ ] C-07 **Sửa ngay.** Nhãn "Chọn nghĩa đúng" và pinyin trong quiz gần như không đọc được: `quiz.css` dùng `var(--text-light)`, nhưng B định nghĩa biến này là chữ sáng #fff6e6 cho nền tối, trùng gần hết với nền `--paper`. Dùng màu nâu trầm riêng, ví dụ `var(--wood-dark, #7a4d2b)` · Phụ thuộc: — · Xong khi: độ tương phản của nhãn và pinyin với nền ≥ 4,5:1
+- [ ] C-08 Màn hình thống kê từ vựng `openVocabStats()` (M3 làm sớm): số từ đã thuộc (hộp 5) theo từng bộ và tổng, phân bố 5 hộp, chuỗi đúng hiện tại; dùng được ở 380px · Phụ thuộc: — · Xong khi: mở được từ console và hiện đúng số liệu
+- [ ] C-09 Công cụ mô phỏng kinh tế `tests/sim.js` để A chỉnh cân bằng ở M3 · Phụ thuộc: — · Xong khi: chạy được và in bảng kết quả cho ít nhất 2 chiến lược
+  - Chạy game qua API với chiến lược có tham số: nhặt hạt, trồng, bán hoặc đưa vào vườn, nâng cấp khi đủ tiền, mua mèo. Giả định trả lời đúng ngay lần đầu 80%.
+  - In ra: xu mỗi giờ, thời gian đạt cấp 100/200/500, thời điểm có con mèo đầu tiên, tỉ lệ cây có đột biến.
+  - Chạy riêng (`node tests/sim.js --hours 50`), không nằm trong `node tests/run.js`.
 
 ## Câu hỏi mở
 - [A] Q0 Chưa có quyền GitHub (token `gh` hết hạn, repo `farmlang` chưa có) · Trả lời: xong. Người dùng đã đăng nhập lại; A tạo repo public, push main, bật Pages (build ok, HTTP 200).
@@ -242,6 +269,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - [C] Q10 Bảng "xác suất theo cấp" trong GDD lệch công thức ở các cấp 50–450 (khớp ở cấp 1 và 500). Bảng được lập với L = cấp/500, còn công thức trong GDD và odds.js dùng L = (cấp − 1)/499. Ví dụ cấp 50: GDD Quý 4,08%, #20 1 trên 388.936; odds.js 4,05%, 1 trên 392.663. GDD bảo tính bằng công thức nên C giữ odds.js, hoãn test 9 dòng giữa. A chọn: giữ (cần sửa bảng GDD) hay đổi L? · Trả lời: giữ công thức L = (cấp − 1)/499 như GDD định nghĩa và dặn "tính trực tiếp bằng công thức". 9 dòng giữa của bảng chỉ là minh họa lệch: bỏ hẳn 9 test đó (không để SKIP). GDD chỉ đọc nên không sửa bảng; A báo người dùng.
 - [C] Q11 Dòng "Tổng đã tiêu" trong bảng giá nâng cấp GDD cộng giá chưa làm tròn, game trừ giá đã làm tròn, nên lệch vài xu (cấp 500: GDD 20.774.347, thực tế 20.774.345). C test với sai số ±5 xu. · Trả lời: đồng ý. Xu là số nguyên nên game đúng khi trừ giá đã làm tròn. Giữ sai số ±5 xu.
 - [C] Q12 Bộ từ vựng do C tự soạn, chia cấp tham khảo TOCFL 華語八千詞 nhưng chưa đối chiếu từng dòng với tệp TOCFL chính thức (không tải được trong sandbox). Dự án chưa có giấy phép, data/vocab/README.md đang ghi "theo giấy phép chung của dự án". Người dùng chọn giấy phép (ví dụ MIT cho code, CC BY 4.0 cho dữ liệu)? · Trả lời: chờ người dùng chọn. A đề xuất MIT cho code, CC BY 4.0 cho dữ liệu từ vựng.
+- [Người dùng] Q13 Xếp chồng hạt và cây? · Trả lời: người dùng xác nhận "hạt giống cùng loại cùng mutation hoặc không mutation có thể stack chung với nhau". Core đã làm vậy: cùng loại + bậc + bộ đột biến (không phân biệt thứ tự) thì chung một ô, tối đa 99. Theo GDD, hạt chưa có đột biến (đột biến tung khi cây lớn xong), nên mọi hạt cùng bậc đều chung ô.
 
 ## Nhật ký
 - 2026-12-06 [A] A-01, A-02: dựng repo local (main), config.js, odds.js, economy.js, game.js tạm, FarmLangJob.md. Chuyển tài liệu thiết kế cũ sang docs/GDD.md. Giao đợt 1 cho B và C.
@@ -255,3 +283,4 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - 2026-12-06 [A] Thêm B-06 (làm lại cảnh theo phản hồi người dùng: ô nhỏ lại, cây đại thụ, thêm chi tiết map) và B-07 (hình riêng cho 20 hạt, 20 cây × 4 giai đoạn, 12 mèo).
 - 2026-12-06 [B] B-01..B-05 (nhánh agent-b): khung cảnh 6 khu + biến CSS, bộ hình SVG + assets/preview.html, mountUI (băng chuyền, nhặt, trồng/thu qua check → askQuiz, thanh tiến độ), HUD + túi đồ + quầy bán + toast, thông báo hạt hiếm 3 mức + Web Audio. Đã thử với game.js thật: nhặt → trồng → thu → bán (+32 xu Cỏ ba lá), 380px không tràn, không lỗi console, tests qua.
 - 2026-12-06 [C] C-06: tests/game.test.js, 61 test qua API game (localStorage giả, setSeed, advance). 30 giờ mô phỏng: khoảng cách lớn nhất giữa hai hạt #8+ đúng 12 phút. Không thấy core lệch GDD. Tổng 334 test qua.
+- 2026-12-06 [A] Merge agent-b (B-01..B-05) và agent-c (C-04..C-06), 334 test qua. A tự chơi thử trên localhost: nhặt → trồng (câu hỏi) → lớn → thu (sai 1 lần: hiện đáp án, đổi từ, chuỗi về 0) → bán +10 xu; 380px không tràn; không lỗi console. Push, Pages build ok. **M1 xong.** Lỗi tìm thấy: chữ nhãn và pinyin trong quiz gần trùng màu nền → C-07. Giao đợt 2: B-08..B-12 (sau B-06, B-07), C-07..C-09. Ghi Q13.
