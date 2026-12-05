@@ -1,5 +1,5 @@
 // C-01: công thức trong src/core/ so với từng bảng số của docs/GDD.md.
-import { check, skip, near, sum, parseVi, matchesShown } from './lib.js';
+import { check, near, sum, parseVi, matchesShown } from './lib.js';
 import { tierOdds, pityOdds, fertilizerOdds, rollTier, rollMutations, rollWeather } from '../src/core/odds.js';
 import {
   upgradeCost, plotCost, growMs, plantBasePrice, produceBasePrice, plantPrice, producePrice,
@@ -50,27 +50,14 @@ const LEVEL1 = [
 }
 
 // --- Bảng xác suất theo cấp (%) ---
+// Chỉ cấp 1 và 500: các dòng giữa của GDD lập với L = cấp/500, lệch công thức (Q10, bỏ).
 // Cột: Thường, Quý, #6, #8, #10, #12, #15, #18, #20, "#20: 1 trên"
 const LEVEL_TABLE = {
   1: ['96,88', '3,13', '1,56', '0,391', '0,098', '0,024', '0,0031', '0,00038', '0,00019', '524.288'],
-  50: ['95,92', '4,08', '2,04', '0,512', '0,129', '0,032', '0,0041', '0,00051', '0,00026', '388.936'],
-  100: ['93,04', '6,96', '3,45', '0,878', '0,223', '0,057', '0,0073', '0,00094', '0,00048', '207.997'],
-  150: ['88,25', '11,75', '5,76', '1,50', '0,390', '0,101', '0,0134', '0,0018', '0,00095', '105.672'],
-  200: ['81,54', '18,47', '8,91', '2,39', '0,640', '0,172', '0,0238', '0,0033', '0,0018', '54.432'],
-  250: ['72,91', '27,09', '12,80', '3,56', '0,993', '0,276', '0,0406', '0,0060', '0,0035', '28.388'],
-  300: ['62,36', '37,64', '17,32', '5,05', '1,47', '0,429', '0,0676', '0,0106', '0,0067', '14.835'],
-  350: ['49,90', '50,10', '22,33', '6,86', '2,11', '0,648', '0,110', '0,0188', '0,0130', '7.704'],
-  400: ['35,52', '64,49', '27,66', '9,02', '2,94', '0,959', '0,179', '0,0333', '0,0253', '3.956'],
-  450: ['19,22', '80,78', '33,13', '11,53', '4,01', '1,40', '0,287', '0,0588', '0,0499', '2.003'],
   500: ['1,00', '99,00', '38,51', '14,38', '5,37', '2,00', '0,457', '0,104', '0,100', '1.000'],
 };
 for (const [lvText, row] of Object.entries(LEVEL_TABLE)) {
   const lv = Number(lvText);
-  if (lv !== 1 && lv !== MAX_TREE_LEVEL) {
-    // GDD lập bảng với L = cấp/500, còn công thức trong GDD (và odds.js) dùng L = (cấp−1)/499.
-    skip(`bảng xác suất cấp ${lv}`, 'chờ Q10: bảng GDD lệch công thức ở các cấp giữa');
-    continue;
-  }
   const odds = tierOdds(lv);
   const actual = [common(odds), 1 - common(odds), ...[6, 8, 10, 12, 15, 18, 20].map((t) => odds[t - 1])].map(pct);
   actual.forEach((a, i) => check(`bảng cấp ${lv}, cột ${i + 1} = ${row[i]}`, matchesShown(a, row[i]), `thực tế ${a}`));
