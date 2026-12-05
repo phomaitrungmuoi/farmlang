@@ -12,12 +12,12 @@
   box-shadow: var(--shadow, 0 6px 0 rgba(60, 35, 15, 0.35));
   text-align: center;
 }
-.fl-quiz__label { margin: 0; font-size: 0.85rem; color: var(--text-light, #7a5a40); }
+.fl-quiz__label { margin: 0; font-size: 0.85rem; color: var(--wood-dark, #7a4d2b); }
 .fl-quiz__hanzi {
   margin: 4px 0 0; font-size: clamp(3rem, 18vw, 4.5rem); line-height: 1.15; font-weight: 600;
   font-family: "Noto Serif TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", serif;
 }
-.fl-quiz__pinyin { margin: 2px 0 14px; font-size: 1.25rem; color: var(--text-light, #7a5a40); }
+.fl-quiz__pinyin { margin: 2px 0 14px; font-size: 1.25rem; color: var(--wood-dark, #7a4d2b); }
 .fl-quiz__choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (max-width: 420px) { .fl-quiz__choices { grid-template-columns: 1fr; } }
 .fl-quiz__choice {
@@ -26,6 +26,6 @@
 }
 .fl-quiz__choice:hover:not(:disabled), .fl-quiz__choice:focus-visible { background: #fff1d6; outline: 3px solid var(--gold, #f2c94c); }
 .fl-quiz__choice:disabled { cursor: default; }
-.fl-quiz__choice.is-right { background: var(--grass-light, #7fae4a); border-color: var(--grass, #5e8a3a); color: #fff; }
-.fl-quiz__choice.is-wrong { background: #c94f3d; border-color: #8f3023; color: #fff; }
+.fl-quiz__choice.is-right { background: #4a7a2c; border-color: #35591f; color: #fff; } /* chữ trắng ≥ 4,5:1 */
+.fl-quiz__choice.is-wrong { background: #b23f2f; border-color: #7f2a1f; color: #fff; }
 .fl-quiz__feedback { min-height: 1.4em; margin: 10px 0 0; font-size: 0.95rem; }
