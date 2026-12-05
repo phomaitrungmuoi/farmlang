@@ -168,7 +168,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
   Phụ thuộc: B-02 · Xong khi: với game.js tạm, hạt chạy trên băng chuyền và nhặt được; luồng trồng gọi đúng thứ tự
 - [r] B-04 Thanh trên cùng (xu, ngày, đồng hồ ngày, thời tiết), bảng túi đồ 30 ô (chip đột biến), quầy bán hiện giá theo `plantPrice`/`producePrice`, toast lỗi từ `ERROR_TEXT` · Phụ thuộc: B-03 · Xong khi: bán được với game.js thật (A-05) và dùng được ở 380px
 - [r] B-05 Thông báo hạt hiếm 3 mức theo sự kiện `rareSeed` (viền sáng / thông báo góc / toàn màn hình kèm âm thanh tự tổng hợp bằng Web Audio) · Phụ thuộc: B-03 · Xong khi: cả 3 mức hiện đúng khi bắn sự kiện giả
-- [ ] B-06 **Ưu tiên, làm ngay sau task đang dở.** Làm lại cảnh theo phản hồi của người dùng. Người dùng xem ảnh chụp B-01 (`.refs/feedback-1.png`) và nhận xét: "ô trồng hơi to, cây đại thụ nhìn chán quá, map nhìn đơn giản quá, thêm chi tiết đi". Mức chi tiết cần đạt: như 3 ảnh tham khảo `.refs/ref-*.webp`. Cụ thể:
+- [~] B-06 **Ưu tiên, làm ngay sau task đang dở.** Làm lại cảnh theo phản hồi của người dùng. Người dùng xem ảnh chụp B-01 (`.refs/feedback-1.png`) và nhận xét: "ô trồng hơi to, cây đại thụ nhìn chán quá, map nhìn đơn giản quá, thêm chi tiết đi". Mức chi tiết cần đạt: như 3 ảnh tham khảo `.refs/ref-*.webp`. Cụ thể:
   - **Ô đất** nhỏ lại khoảng 30% (ở 1280×800 mỗi ô rộng không quá 80px), khoảng cách giữa các ô rộng hơn, có lối gạch chạy giữa các hàng. Nhìn theo góc 3/4: mặt đất có rãnh luống, mặt trước viền gỗ dày. Ô khóa tối hơn, có cỏ dại mọc lởm chởm và biển giá treo.
   - **Cây đại thụ** là điểm nhấn của cả map:
     - Cao khoảng 40% chiều cao màn hình, tràn ra ngoài khung.
