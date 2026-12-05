@@ -190,7 +190,22 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
   - **Ánh sáng và chiều sâu**: mọi vật có bóng đổ mềm. Có lớp nắng chiều ấm phủ toàn cảnh và viền tối nhẹ ở mép màn hình. Vật ở phía dưới vẽ đè lên vật ở phía trên.
   - **Hiệu năng**: gom trang trí tĩnh vào một lớp SVG nền. Animation chỉ dùng `transform` và `opacity`. Ở 380px được ẩn bớt trang trí, nhưng vẫn phải dùng được.
 
+  - **Bổ sung theo Q14:** cảnh là một thế giới cho nhân vật đi lại (xem B-13). Mỗi vật có vùng va chạm, camera đi theo nhân vật.
+
   Phụ thuộc: B-02 · Xong khi: chụp cảnh ở 1280×800 và 380px, lưu vào `.refs/b06-1280.png` và `.refs/b06-380.png`, rồi báo A; A chuyển cho người dùng duyệt
+- [ ] B-13 **Ưu tiên, làm ngay sau B-06, trước B-07.** Nhân vật di chuyển và tương tác thay cho bấm chuột. Người dùng yêu cầu: "game dạng có nhân vật di chuyển tương tác, chứ k phải click" (Q14).
+  - **Nhân vật**: góc nhìn 3/4, dáng đứng và dáng đi theo 4 hướng, bóng đổ dưới chân. Vẽ theo lớp (thân, tóc, nón, áo, quần/váy, kính) để M3 mặc được 5 ô trang phục.
+  - **Điều khiển**: máy tính dùng WASD hoặc phím mũi tên để đi, E hoặc Space để tương tác. Điện thoại có điều khiển ảo ở góc dưới trái và nút hành động ở góc dưới phải. Đi chéo không nhanh hơn đi thẳng. Đi hết bề ngang map mất khoảng 4–5 giây.
+  - **Thế giới**: bố cục theo wireframe. Có va chạm với quầy, ô đất, hàng rào, thùng phân, nhà kho, cây đại thụ, băng chuyền. Camera đi theo nhân vật. Vật ở dưới vẽ đè lên vật ở trên, kể cả nhân vật khi đi ra sau quầy hoặc cây.
+  - **Tương tác theo khoảng cách**: đối tượng gần nhất trong tầm với được làm nổi và có gợi ý nổi; trên điện thoại, nhãn nút hành động đổi theo gợi ý đó. Nhấn hành động thì gọi đúng hàm core như hiện nay, vẫn theo thứ tự `check` → `askQuiz` → làm thật.
+    - Băng chuyền: nhặt hạt gần nhất trong tầm với (`pickSeed`).
+    - Ô đất: trống thì mở bảng chọn hạt; đang lớn thì hiện thời gian còn lại; chín thì thu hoạch; khóa thì hỏi mở ô (`buyPlot`).
+    - Quầy hàng, thùng ủ phân, nhà kho, cây đại thụ: mở bảng tương ứng.
+    - Vườn: đặt cây vào chỗ trống, thu tất cả. Mèo: menu sờ/ôm/chải (M2).
+  - **Không còn bấm chuột vào vật trong thế giới.** Các bảng (túi đồ, cửa hàng, câu hỏi) vẫn bấm hoặc chạm được và có phím tắt: I mở túi, Esc đóng bảng. Khi bảng hoặc câu hỏi đang mở thì nhân vật đứng yên.
+  - Core không đổi. Vị trí nhân vật là state riêng của UI, không lưu vào bản lưu.
+
+  Phụ thuộc: B-06 · Xong khi: chơi trọn vòng M1 chỉ bằng bàn phím trên máy tính, và chỉ bằng điều khiển ảo cùng nút hành động ở 380px; không lỗi console
 - [ ] B-07 **Ưu tiên, làm sau B-06.** Người dùng yêu cầu: "nhớ làm hình ảnh riêng cho từng hạt, từng cây khi lớn, từng con mèo nhé". Không dùng chung một khung rồi chỉ đổi màu. Mỗi hình phải nhận ra được là loại nào:
   - **20 hạt**, mỗi bậc một hình gắn với cây của nó: hạt hướng dương có sọc, đài sen có lỗ, bào tử dương xỉ, củ sâm tí hon, nụ quỳnh, v.v. Bậc càng hiếm thì hình càng cầu kỳ và sáng hơn.
   - **20 cây × 4 giai đoạn** (mầm → cây non → ra nụ → trưởng thành), mỗi giai đoạn là hình riêng của đúng cây đó: dáng lá, màu, hoa, quả. Ví dụ: tre vươn đốt, sen nổi trên chậu nước, xương rồng mọc tay, lan hài có túi hoa, hoa xác thối nở to đỏ đốm trắng, Ưu Đàm là chùm hoa trắng li ti phát sáng. Ô đất chọn giai đoạn theo `grownMs / growMs` (dưới 25%, dưới 60%, dưới 100%, chín). Hình trưởng thành dùng lại trong túi đồ và trong trại.
@@ -254,6 +269,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   - Chạy game qua API với chiến lược có tham số: nhặt hạt, trồng, bán hoặc đưa vào vườn, nâng cấp khi đủ tiền, mua mèo. Giả định trả lời đúng ngay lần đầu 80%.
   - In ra: xu mỗi giờ, thời gian đạt cấp 100/200/500, thời điểm có con mèo đầu tiên, tỉ lệ cây có đột biến.
   - Chạy riêng (`node tests/sim.js --hours 50`), không nằm trong `node tests/run.js`.
+- [ ] C-10 Dòng giấy phép trong `data/vocab/README.md`: bộ từ vựng theo CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), ghi rõ cách ghi công (tên dự án The FarmLang, link repo). Q12 đã được trả lời · Phụ thuộc: — · Xong khi: README không còn ghi "chưa chọn"
 
 ## Câu hỏi mở
 - [A] Q0 Chưa có quyền GitHub (token `gh` hết hạn, repo `farmlang` chưa có) · Trả lời: xong. Người dùng đã đăng nhập lại; A tạo repo public, push main, bật Pages (build ok, HTTP 200).
@@ -268,8 +284,9 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - [A] Q9 Hạt có bán được không? · Trả lời: không. GDD chỉ nói bán cây và nông sản.
 - [C] Q10 Bảng "xác suất theo cấp" trong GDD lệch công thức ở các cấp 50–450 (khớp ở cấp 1 và 500). Bảng được lập với L = cấp/500, còn công thức trong GDD và odds.js dùng L = (cấp − 1)/499. Ví dụ cấp 50: GDD Quý 4,08%, #20 1 trên 388.936; odds.js 4,05%, 1 trên 392.663. GDD bảo tính bằng công thức nên C giữ odds.js, hoãn test 9 dòng giữa. A chọn: giữ (cần sửa bảng GDD) hay đổi L? · Trả lời: giữ công thức L = (cấp − 1)/499 như GDD định nghĩa và dặn "tính trực tiếp bằng công thức". 9 dòng giữa của bảng chỉ là minh họa lệch: bỏ hẳn 9 test đó (không để SKIP). GDD chỉ đọc nên không sửa bảng; A báo người dùng.
 - [C] Q11 Dòng "Tổng đã tiêu" trong bảng giá nâng cấp GDD cộng giá chưa làm tròn, game trừ giá đã làm tròn, nên lệch vài xu (cấp 500: GDD 20.774.347, thực tế 20.774.345). C test với sai số ±5 xu. · Trả lời: đồng ý. Xu là số nguyên nên game đúng khi trừ giá đã làm tròn. Giữ sai số ±5 xu.
-- [C] Q12 Bộ từ vựng do C tự soạn, chia cấp tham khảo TOCFL 華語八千詞 nhưng chưa đối chiếu từng dòng với tệp TOCFL chính thức (không tải được trong sandbox). Dự án chưa có giấy phép, data/vocab/README.md đang ghi "theo giấy phép chung của dự án". Người dùng chọn giấy phép (ví dụ MIT cho code, CC BY 4.0 cho dữ liệu)? · Trả lời: chờ người dùng chọn. A đề xuất MIT cho code, CC BY 4.0 cho dữ liệu từ vựng.
+- [C] Q12 Bộ từ vựng do C tự soạn, chia cấp tham khảo TOCFL 華語八千詞 nhưng chưa đối chiếu từng dòng với tệp TOCFL chính thức (không tải được trong sandbox). Dự án chưa có giấy phép, data/vocab/README.md đang ghi "theo giấy phép chung của dự án". Người dùng chọn giấy phép (ví dụ MIT cho code, CC BY 4.0 cho dữ liệu)? · Trả lời: người dùng chọn MIT cho mã nguồn và hình vẽ (file LICENSE ở gốc repo), CC BY 4.0 cho bộ từ vựng trong data/vocab/. C ghi dòng giấy phép ở C-10.
 - [Người dùng] Q13 Xếp chồng hạt và cây? · Trả lời: người dùng xác nhận "hạt giống cùng loại cùng mutation hoặc không mutation có thể stack chung với nhau". Core đã làm vậy: cùng loại + bậc + bộ đột biến (không phân biệt thứ tự) thì chung một ô, tối đa 99. Theo GDD, hạt chưa có đột biến (đột biến tung khi cây lớn xong), nên mọi hạt cùng bậc đều chung ô.
+- [Người dùng] Q14 Điều khiển bằng bấm chuột hay nhân vật đi lại? · Trả lời: người dùng yêu cầu "game dạng có nhân vật di chuyển tương tác, chứ k phải click". A chọn điều khiển: máy tính dùng WASD/mũi tên + E/Space; điện thoại dùng điều khiển ảo + nút hành động. Các bảng vẫn bấm được. Task B-13.
 
 ## Nhật ký
 - 2026-12-06 [A] A-01, A-02: dựng repo local (main), config.js, odds.js, economy.js, game.js tạm, FarmLangJob.md. Chuyển tài liệu thiết kế cũ sang docs/GDD.md. Giao đợt 1 cho B và C.
@@ -286,3 +303,4 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - 2026-12-06 [A] Merge agent-b (B-01..B-05) và agent-c (C-04..C-06), 334 test qua. A tự chơi thử trên localhost: nhặt → trồng (câu hỏi) → lớn → thu (sai 1 lần: hiện đáp án, đổi từ, chuỗi về 0) → bán +10 xu; 380px không tràn; không lỗi console. Push, Pages build ok. **M1 xong.** Lỗi tìm thấy: chữ nhãn và pinyin trong quiz gần trùng màu nền → C-07. Giao đợt 2: B-08..B-12 (sau B-06, B-07), C-07..C-09. Ghi Q13.
 - 2026-12-06 [C] C-07: nhãn, pinyin, lời giải dùng var(--wood-dark) #7a4d2b trên #fbefd5 = 6,3:1 (đo bằng computed style trên trình duyệt). Sửa luôn nút đáp án đúng/sai: chữ trắng trên #7fae4a chỉ 2,6:1, đổi sang #4a7a2c (5,1:1) và #b23f2f (5,8:1).
 - 2026-12-06 [C] C-08: openVocabStats() trong quiz.js (bảng đã gặp/đã thuộc theo bộ và tổng, biểu đồ 5 hộp, chuỗi đúng), đóng bằng nút, Esc hoặc bấm nền. vocabStats() thuần trong leitner.js có test. Thử ở 380px: số liệu đúng, không lỗi console. Ghi chú cho B: ở 380px trang rộng 394px, phần tràn là dãy quầy `.stall` (không phải quiz).
+- 2026-12-06 [A] Người dùng chọn giấy phép: thêm LICENSE (MIT, ngoại lệ CC BY 4.0 cho data/vocab/), mục Giấy phép trong README, giao C-10. Người dùng đổi sang nhân vật di chuyển: thêm B-13 (ưu tiên sau B-06), ghi Q14.
