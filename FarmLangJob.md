@@ -206,7 +206,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
   - Core không đổi. Vị trí nhân vật là state riêng của UI, không lưu vào bản lưu.
 
   Phụ thuộc: B-06 · Xong khi: chơi trọn vòng M1 chỉ bằng bàn phím trên máy tính, và chỉ bằng điều khiển ảo cùng nút hành động ở 380px; không lỗi console
-- [ ] B-07 **Ưu tiên, làm sau B-06.** Người dùng yêu cầu: "nhớ làm hình ảnh riêng cho từng hạt, từng cây khi lớn, từng con mèo nhé". Không dùng chung một khung rồi chỉ đổi màu. Mỗi hình phải nhận ra được là loại nào:
+- [~] B-07 **Ưu tiên, làm sau B-06.** Người dùng yêu cầu: "nhớ làm hình ảnh riêng cho từng hạt, từng cây khi lớn, từng con mèo nhé". Không dùng chung một khung rồi chỉ đổi màu. Mỗi hình phải nhận ra được là loại nào:
   - **20 hạt**, mỗi bậc một hình gắn với cây của nó: hạt hướng dương có sọc, đài sen có lỗ, bào tử dương xỉ, củ sâm tí hon, nụ quỳnh, v.v. Bậc càng hiếm thì hình càng cầu kỳ và sáng hơn.
   - **20 cây × 4 giai đoạn** (mầm → cây non → ra nụ → trưởng thành), mỗi giai đoạn là hình riêng của đúng cây đó: dáng lá, màu, hoa, quả. Ví dụ: tre vươn đốt, sen nổi trên chậu nước, xương rồng mọc tay, lan hài có túi hoa, hoa xác thối nở to đỏ đốm trắng, Ưu Đàm là chùm hoa trắng li ti phát sáng. Ô đất chọn giai đoạn theo `grownMs / growMs` (dưới 25%, dưới 60%, dưới 100%, chín). Hình trưởng thành dùng lại trong túi đồ và trong trại.
   - **12 mèo**, mỗi giống một hình riêng đúng đặc điểm:
