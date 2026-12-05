@@ -1,9 +1,11 @@
 // Giao diện chính (Agent B). Chỉ đọc game.state; mọi thay đổi đi qua hàm hành động của game.
-import { buildScene } from './scene.js';
+// Thế giới đi lại (B-06/B-13): nhân vật đi bằng phím/cần ảo, đến gần vật rồi bấm E/Space hoặc nút hành động.
+import { buildWorld, WORLD, PLAYER_START, BELT, COMPOST, SHED, TREE, PITY_SIGN, STALLS, COLLIDERS, plotRect } from './world.js';
+import { characterSVG, createInput, step } from './player.js';
 import { plotSVG, seedSVG } from './sprites.js';
 import { mountHud, openBag, slotHTML, itemName } from './hud.js';
 import { mountRare } from './rare.js';
-import { toast, openPanel, mmss } from './widgets.js';
+import { toast, openPanel, mmss, fmt } from './widgets.js';
 import { ERROR_TEXT } from '../core/game.js';
 import { BELT_MS, PITY_MS, RARE_NOTICE } from '../core/config.js';
 import { plotCost } from '../core/economy.js';
@@ -11,6 +13,8 @@ import { tierOdds } from '../core/odds.js';
 import { PLANTS } from '../data/plants.js';
 
 const LEAVE_MS = 300;
+const SEED_PX = 40;
+const REACH = 46; // khoảng cách tối đa từ chân tới vật để tương tác
 const PICK_TO = { storage: 'Túi đầy, hạt đã vào nhà kho', compost: 'Túi và kho đầy, hạt đã vào thùng ủ phân' };
 
 /** Báo lỗi bằng toast; trả về true nếu lỗi. */
@@ -20,20 +24,28 @@ function failed(r) {
   return true;
 }
 
-/** Giai đoạn của cây trong ô: 1–3 đang lớn, 'ripe' khi chín. */
+/** Giai đoạn của cây trong ô: 1 (<25%), 2 (<60%), 3 (<100%), 'ripe' khi chín. */
 function cropStage(crop) {
   const f = crop.grownMs / crop.growMs;
   if (f >= 1) return 'ripe';
-  return f < 1 / 3 ? 1 : f < 2 / 3 ? 2 : 3;
+  return f < 0.25 ? 1 : f < 0.6 ? 2 : 3;
 }
+
+/** Khoảng cách từ điểm tới hình chữ nhật (0 nếu nằm trong). */
+const distToRect = (p, r) => Math.hypot(Math.max(r.x - p.x, 0, p.x - (r.x + r.w)), Math.max(r.y - p.y, 0, p.y - (r.y + r.h)));
+const seedX = (seed) => BELT.x + (1 - seed.ageMs / BELT_MS) * (BELT.w - SEED_PX);
+const isFrozen = () => Boolean(document.querySelector('[aria-modal="true"], .rare-full'));
 
 /**
  * @param {HTMLElement} root
  * @param {{ game: *, askQuiz: () => Promise<{ firstTry: boolean }> }} deps
  */
 export function mountUI(root, { game, askQuiz }) {
-  const ui = buildScene(root);
-  const updateHud = mountHud(ui.hud, game);
+  const ui = buildWorld(root);
+  const hud = document.createElement('header');
+  hud.className = 'hud';
+  root.append(hud);
+  const updateHud = mountHud(hud, game);
   const seedEls = new Map();
   mountRare(game, { seedEl: (id) => seedEls.get(id) });
 
@@ -55,86 +67,182 @@ export function mountUI(root, { game, askQuiz }) {
     }
   }
 
-  // ---------- Ô đất ----------
+  // ---------- Bảng chọn hạt (phím 1–9 chọn nhanh) ----------
   function choosePlantSeed(plotIndex) {
     const seeds = game.state.bag.filter((it) => it.kind === 'seed');
-    if (!seeds.length) { toast('Túi chưa có hạt. Bấm hạt trên băng chuyền để nhặt nhé!', 'error'); return; }
-    const panel = openPanel('Chọn hạt để trồng');
-    panel.body.innerHTML = `<div class="slots">${seeds.map((it) =>
-      `<button class="slot" data-id="${it.id}" aria-label="${itemName(it)} × ${it.count}" title="${itemName(it)}">${slotHTML(it)}</button>`).join('')}</div>`;
-    panel.body.addEventListener('click', async (e) => {
+    if (!seeds.length) { toast('Túi chưa có hạt. Ra băng chuyền nhặt hạt nhé!', 'error'); return; }
+    const pick = async (id) => { panel.close(); await withQuiz((opts) => game.plant(plotIndex, id, opts)); };
+    const onKey = (e) => { const n = Number(e.key); if (n >= 1 && n <= seeds.length) pick(seeds[n - 1].id); };
+    const panel = openPanel('Chọn hạt để trồng', () => document.removeEventListener('keydown', onKey));
+    document.addEventListener('keydown', onKey);
+    panel.body.innerHTML = `<div class="slots">${seeds.map((it, i) =>
+      `<button class="slot" data-id="${it.id}" aria-label="${i < 9 ? `Phím ${i + 1}: ` : ''}${itemName(it)} × ${it.count}" title="${itemName(it)}">${slotHTML(it)}${i < 9 ? `<kbd class="slot-key">${i + 1}</kbd>` : ''}</button>`).join('')}</div>`;
+    panel.body.addEventListener('click', (e) => {
       const slot = e.target.closest('.slot[data-id]');
-      if (!slot) return;
-      panel.close();
-      const id = Number(slot.dataset.id);
-      await withQuiz((opts) => game.plant(plotIndex, id, opts));
+      if (slot) pick(Number(slot.dataset.id));
     });
   }
 
-  async function onPlot(i) {
-    const { plots } = game.state;
-    const plot = plots[i];
-    if (!plot.unlocked) {
-      if (i !== plots.findIndex((p) => !p.unlocked)) { toast('Hãy mở các ô phía trước trước', 'error'); return; }
+  function confirmBuyPlot(i) {
+    const cost = plotCost(i + 1);
+    const panel = openPanel(`Mở ô đất ${i + 1}`);
+    panel.body.innerHTML = `<p>Mở thêm ô này với giá <b>${fmt(cost)} xu</b>?</p><div class="actions"><button class="btn" data-buy>Mở ô · ${fmt(cost)} xu</button></div>`;
+    panel.body.querySelector('[data-buy]').addEventListener('click', () => {
+      panel.close();
       if (!failed(game.buyPlot())) toast('Đã mở thêm một ô đất');
-      return;
-    }
-    if (!plot.crop) { choosePlantSeed(i); return; }
-    if (cropStage(plot.crop) !== 'ripe') { toast(`Cây chưa lớn xong, còn ${mmss(plot.crop.growMs - plot.crop.grownMs)}`); return; }
-    const r = await withQuiz((opts) => game.harvestPlot(i, opts));
-    if (r) toast(`Đã thu hoạch ${PLANTS[r.item.tier - 1].name}${r.item.mutations.length ? ' có đột biến!' : ''}`);
+    });
   }
-  ui.plotEls.forEach((b, i) => b.addEventListener('click', () => onPlot(i)));
 
+  function openTreePanel() {
+    const { level, pityMs } = game.state.tree;
+    const pct = (p) => (p * 100 >= 1 ? (p * 100).toFixed(2) : (p * 100).toPrecision(3)).replace('.', ',');
+    const rows = tierOdds(level).map((p, i) => `<tr class="${i >= 5 ? 'rare' : ''}"><td>#${i + 1} ${PLANTS[i].name}</td><td>${pct(p)}%</td></tr>`).join('');
+    const panel = openPanel(`Cây đại thụ · cấp ${level}`);
+    panel.body.innerHTML = `<p>Bảo hiểm: còn ${mmss(PITY_MS - pityMs)} đến hạt #8 trở lên.</p><table class="odds-table">${rows}</table>`;
+  }
+
+  // ---------- Các vật tương tác: mỗi vật cho nhãn gợi ý và hành động ----------
+  function plotTarget(i) {
+    const plot = game.state.plots[i];
+    const base = { el: ui.plots[i], rect: plotRect(i) };
+    if (!plot.unlocked) {
+      const first = game.state.plots.findIndex((p) => !p.unlocked);
+      return i === first
+        ? { ...base, label: `Mở ô · ${fmt(plotCost(i + 1))} xu`, act: () => confirmBuyPlot(i) }
+        : { ...base, label: 'Mở các ô phía trước trước', act: () => toast('Hãy mở các ô phía trước trước', 'error') };
+    }
+    if (!plot.crop) return { ...base, label: 'Trồng hạt', act: () => choosePlantSeed(i) };
+    const name = PLANTS[plot.crop.tier - 1].name;
+    if (cropStage(plot.crop) !== 'ripe') {
+      const left = mmss(plot.crop.growMs - plot.crop.grownMs);
+      return { ...base, label: `${name} · còn ${left}`, act: () => toast(`${name} chưa lớn xong, còn ${left}`) };
+    }
+    return {
+      ...base,
+      label: `Thu hoạch ${name}`,
+      act: async () => {
+        const r = await withQuiz((opts) => game.harvestPlot(i, opts));
+        if (r) toast(`Đã thu hoạch ${PLANTS[r.item.tier - 1].name}${r.item.mutations.length ? ' có đột biến!' : ''}`);
+      },
+    };
+  }
+
+  const fixedTargets = [
+    ...STALLS.map((s, i) => ({
+      el: ui.stalls[i], rect: COLLIDERS[1 + i], label: s.soon ? `${s.name} · sắp có` : s.name,
+      act: () => (s.id === 'sell' ? openBag(game, { sell: true }) : toast(ERROR_TEXT['not-implemented'])),
+    })),
+    { el: ui.compost, rect: COLLIDERS[0], label: 'Thùng ủ phân', act: () => toast(`Thùng ủ phân: ${game.state.compost.progress}/100`) },
+    { el: ui.shed, rect: { x: SHED.x + 6, y: SHED.y + 108, w: SHED.w - 14, h: 96 }, label: 'Nhà kho', act: () => toast(ERROR_TEXT['not-implemented']) },
+    { el: ui.tree, rect: { x: TREE.x + 118, y: TREE.y + 300, w: 112, h: 97 }, label: 'Cây đại thụ', act: openTreePanel },
+    { el: ui.pity, rect: { x: PITY_SIGN.x - 50, y: PITY_SIGN.y - 14, w: 100, h: 14 }, label: 'Cây đại thụ', act: openTreePanel },
+  ];
+
+  function nearestTarget(p) {
+    let best = null;
+    let bestD = REACH;
+    const consider = (make, rect, reach = REACH) => {
+      const d = distToRect(p, rect);
+      if (d < bestD && d <= reach) { bestD = d; best = make; }
+    };
+    for (const seed of game.state.belt) {
+      const el = seedEls.get(seed.id);
+      if (!el || el.classList.contains('picked')) continue;
+      consider(() => ({
+        el, rect: { x: seedX(seed), y: BELT.y, w: SEED_PX, h: 40 }, label: `Nhặt hạt ${PLANTS[seed.tier - 1].name}`,
+        act: () => {
+          const r = game.pickSeed(seed.id);
+          if (failed(r)) return;
+          el.classList.add('picked');
+          el.style.transform += ' translateY(-60px) scale(1.3)';
+          if (PICK_TO[r.to]) toast(PICK_TO[r.to]);
+        },
+      }), { x: seedX(seed), y: BELT.y, w: SEED_PX, h: 40 }, REACH + 10);
+    }
+    game.state.plots.forEach((_, i) => consider(() => plotTarget(i), plotRect(i)));
+    for (const t of fixedTargets) consider(() => t, t.rect);
+    return best && best();
+  }
+
+  // ---------- Nhân vật, điều khiển, camera ----------
+  let pos = { ...PLAYER_START };
+  let facing = 'down';
+  let flip = false;
+  let lookKey = '';
+  let target = null;
+  const input = createInput({
+    isFrozen: () => busy || isFrozen(),
+    onAction: () => target?.act(),
+    onBag: () => openBag(game),
+  });
+
+  function renderPlayer(move) {
+    if (move.x || move.y) {
+      if (Math.abs(move.x) > Math.abs(move.y)) { facing = 'side'; flip = move.x > 0; } else facing = move.y < 0 ? 'up' : 'down';
+    }
+    const eq = game.state.clothing.equipped;
+    const key = `${facing}|${Object.values(eq).join(',')}`;
+    if (key !== lookKey) { lookKey = key; ui.player.innerHTML = characterSVG(facing, eq); }
+    ui.player.classList.toggle('flip', facing === 'side' && flip);
+    ui.player.classList.toggle('walking', Boolean(move.x || move.y));
+    Object.assign(ui.player.style, { transform: `translate(${pos.x - 24}px, ${pos.y - 62}px)`, zIndex: String(Math.round(pos.y)) });
+    // Đứng sau tán cây thì tán mờ đi để thấy nhân vật
+    ui.tree.classList.toggle('behind', pos.x > TREE.x + 40 && pos.x < TREE.x + TREE.w - 20 && pos.y < TREE.y + 300);
+  }
+
+  function renderCamera() {
+    const z = Math.min(1, Math.max(0.6, Math.min(innerWidth / 760, innerHeight / 620)));
+    const vw = innerWidth / z;
+    const vh = innerHeight / z;
+    const cam = (p, view, size) => (view >= size ? (size - view) / 2 : Math.min(size - view, Math.max(0, p - view / 2)));
+    ui.world.style.transform = `scale(${z}) translate(${-cam(pos.x, vw, WORLD.w)}px, ${-cam(pos.y - 30, vh, WORLD.h)}px)`;
+  }
+
+  function renderTarget(next) {
+    if (target?.el !== next?.el) target?.el.classList.remove('is-target');
+    target = next;
+    input.setActionLabel(target?.label ?? '');
+    if (!target || isFrozen()) { ui.prompt.hidden = true; return; }
+    target.el.classList.add('is-target');
+    const html = `<kbd>E</kbd> ${target.label}`;
+    if (ui.prompt.innerHTML !== html) ui.prompt.innerHTML = html;
+    ui.prompt.hidden = false;
+    ui.prompt.style.transform = `translate(${target.rect.x + target.rect.w / 2}px, ${target.rect.y - 8}px) translate(-50%, -100%)`;
+  }
+
+  // ---------- Ô đất ----------
   const plotKeys = [];
   function renderPlots() {
     game.state.plots.forEach((p, i) => {
-      const b = ui.plotEls[i];
+      const b = ui.plots[i];
       const stage = p.crop ? cropStage(p.crop) : null;
       const key = !p.unlocked ? 'locked' : !p.crop ? 'empty' : `${p.crop.tier}:${stage}`;
       if (plotKeys[i] !== key) {
         plotKeys[i] = key;
         const state = !p.unlocked ? 'locked' : !p.crop ? 'empty' : stage === 'ripe' ? 'ripe' : 'growing';
-        b.className = `plot ${state}`;
+        b.className = `prop plot ${state}${b.classList.contains('is-target') ? ' is-target' : ''}`;
         b.innerHTML = plotSVG({ state, tier: p.crop?.tier, stage }) +
-          (state === 'locked' ? `<span class="plot-price">${plotCost(i + 1).toLocaleString('vi-VN')} xu</span>` : '') +
+          (state === 'locked' ? `<span class="plot-price">${fmt(plotCost(i + 1))} xu</span>` : '') +
           (p.crop ? '<span class="plot-bar"><i></i></span>' : '');
-        const name = p.crop ? PLANTS[p.crop.tier - 1].name : '';
-        b.setAttribute('aria-label', `Ô ${i + 1}: ${{ locked: 'chưa mở', empty: 'trống, bấm để trồng', ripe: `${name} đã chín, bấm để thu`, growing: `${name} đang lớn` }[state]}`);
       }
       if (p.crop) b.querySelector('.plot-bar > i').style.transform = `scaleX(${Math.min(1, p.crop.grownMs / p.crop.growMs)})`;
     });
   }
 
   // ---------- Băng chuyền: hạt chạy từ cây (phải) sang trái ----------
-  let beltWidth = ui.seeds.clientWidth;
-  new ResizeObserver(() => { beltWidth = ui.seeds.clientWidth; }).observe(ui.seeds);
-
-  ui.seeds.addEventListener('click', (e) => {
-    const el = e.target.closest('.seed');
-    if (!el || el.classList.contains('picked')) return;
-    const r = game.pickSeed(Number(el.dataset.id));
-    if (failed(r)) return;
-    el.classList.add('picked');
-    el.style.transform += ' translateY(-60px) scale(1.3)';
-    if (PICK_TO[r.to]) toast(PICK_TO[r.to]);
-  });
-
   function renderBelt() {
     const alive = new Set();
     for (const seed of game.state.belt) {
       alive.add(seed.id);
       let el = seedEls.get(seed.id);
       if (!el) {
-        el = document.createElement('button');
+        el = document.createElement('div');
         el.className = `seed${seed.tier >= RARE_NOTICE.glow ? ' glow' : ''}`;
-        el.dataset.id = seed.id;
-        el.setAttribute('aria-label', `Nhặt hạt ${PLANTS[seed.tier - 1].name}`);
         el.innerHTML = seedSVG(seed.tier);
         seedEls.set(seed.id, el);
         ui.seeds.append(el);
       }
-      if (!el.classList.contains('picked')) el.style.transform = `translateX(${(1 - seed.ageMs / BELT_MS) * beltWidth}px)`;
+      if (!el.classList.contains('picked')) el.style.transform = `translateX(${seedX(seed) - BELT.x}px)`;
     }
     for (const [id, el] of seedEls) {
       if (alive.has(id)) continue;
@@ -144,55 +252,32 @@ export function mountUI(root, { game, askQuiz }) {
     }
   }
 
-  // ---------- Cây đại thụ: thanh bảo hiểm 12 phút và bảng xác suất ----------
-  ui.treePanel.innerHTML = `<div class="pity" title="Thời gian còn lại đến hạt bảo hiểm (#8 trở lên)">Bảo hiểm <span class="meter"><i></i></span><span class="pity-time"></span></div>
-    <div class="odds-wrap"><button class="btn odds-btn" aria-expanded="false"></button></div>`;
-  const pityFill = ui.treePanel.querySelector('.pity .meter > i');
-  const pityTime = ui.treePanel.querySelector('.pity-time');
-  const oddsBtn = ui.treePanel.querySelector('.odds-btn');
-  oddsBtn.addEventListener('click', () => {
-    const wrap = oddsBtn.parentElement;
-    const open = wrap.querySelector('.odds-pop');
-    oddsBtn.setAttribute('aria-expanded', String(!open));
-    if (open) { open.remove(); return; }
-    const { level } = game.state.tree;
-    const pct = (p) => (p * 100 >= 1 ? (p * 100).toFixed(2) : (p * 100).toPrecision(3)).replace('.', ',');
-    const rows = tierOdds(level).map((p, i) => `<tr class="${i >= 5 ? 'rare' : ''}"><td>#${i + 1} ${PLANTS[i].name}</td><td>${pct(p)}%</td></tr>`).join('');
-    wrap.insertAdjacentHTML('beforeend', `<div class="odds-pop"><h4>Xác suất ở cấp ${level}</h4><table>${rows}</table></div>`);
-  });
-
-  function renderTree() {
-    const { tree } = game.state;
+  // ---------- Biển bảo hiểm, thùng ủ phân ----------
+  const pityFill = ui.pity.querySelector('.meter > i');
+  const pityTime = ui.pity.querySelector('.pity-time');
+  const compostFill = ui.compost.querySelector('.compost-meter > i');
+  function renderSigns() {
+    const { tree, compost } = game.state;
     pityFill.style.transform = `scaleX(${Math.min(1, tree.pityMs / PITY_MS)})`;
     const left = mmss(PITY_MS - tree.pityMs);
     if (pityTime.textContent !== left) pityTime.textContent = left;
-    const label = `Cấp ${tree.level} · Xác suất`;
-    if (oddsBtn.textContent !== label) oddsBtn.textContent = label;
+    compostFill.style.transform = `scaleX(${compost.progress / 100})`;
   }
-
-  // ---------- Thùng ủ phân, cửa hàng, nhà kho ----------
-  const compostFill = ui.compost.querySelector('.meter > i');
-  const compostNum = ui.compost.querySelector('.compost-num');
-  function renderCompost() {
-    const p = game.state.compost.progress;
-    compostFill.style.transform = `scaleX(${p / 100})`;
-    if (compostNum.textContent !== `${p}/100`) compostNum.textContent = `${p}/100`;
-  }
-  ui.shops.addEventListener('click', (e) => {
-    const stall = e.target.closest('.stall');
-    if (!stall) return;
-    if (stall.dataset.stall === 'sell') openBag(game, { sell: true });
-    else toast(ERROR_TEXT['not-implemented']);
-  });
-  ui.shed.addEventListener('click', () => toast(ERROR_TEXT['not-implemented']));
 
   // ---------- Vẽ lại theo requestAnimationFrame ----------
-  (function frame() {
+  let last = performance.now();
+  (function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0);
+    last = now;
+    const move = input.move();
+    if (move.x || move.y) pos = step(pos, move, dt);
     updateHud();
     renderBelt();
     renderPlots();
-    renderTree();
-    renderCompost();
+    renderSigns();
+    renderPlayer(move);
+    renderCamera();
+    renderTarget(nearestTarget(pos));
     requestAnimationFrame(frame);
-  })();
+  })(last);
 }

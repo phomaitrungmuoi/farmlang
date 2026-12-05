@@ -27,44 +27,86 @@ body {
   font-family: var(--font);
   color: var(--text);
   background: var(--grass);
-  overflow-x: hidden;
+  overflow: hidden;
   -webkit-tap-highlight-color: transparent;
 }
 button { font: inherit; color: inherit; cursor: pointer; }
 svg { display: block; }
 
-/* ---------- Khung cảnh: 6 khu theo docs/layout-wireframe.png ---------- */
-.scene {
-  position: relative;
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: minmax(240px, 28%) 1fr;
-  grid-template-rows: auto auto 1fr auto;
-  grid-template-areas:
-    "hud     hud"
-    "compost shops"
-    "garden  plots"
-    "belt    belt";
-  gap: var(--gap);
-  padding: var(--gap);
-  /* đất cỏ nhìn từ trên, ánh chiều muộn */
+/* ---------- Thế giới đi lại: khung nhìn cố định, camera dịch .world theo nhân vật ---------- */
+.viewport { position: fixed; inset: 0; overflow: hidden; background: #4f7a32; touch-action: none; }
+/* nắng chiều muộn + tối dần ở rìa */
+.viewport::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
   background:
-    radial-gradient(ellipse at 20% 0%, rgba(255, 214, 140, .28), transparent 60%),
-    radial-gradient(circle at 70% 40%, var(--grass-light) 0 2px, transparent 3px) 0 0 / 46px 46px,
-    radial-gradient(circle at 30% 80%, #6f9c42 0 3px, transparent 4px) 0 0 / 62px 62px,
-    var(--grass);
+    radial-gradient(ellipse at 75% 0%, rgba(255, 196, 110, .22), transparent 55%),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(40, 18, 6, .38) 100%);
 }
-.zone { position: relative; min-width: 0; }
+.world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.world > .ground { position: absolute; inset: 0; width: 100%; height: 100%; }
+.prop { position: absolute; }
+.prop > svg { width: 100%; height: 100%; overflow: visible; }
+.deco > svg, .fence > svg { filter: drop-shadow(0 4px 2px var(--shadow)); }
 
-.hud { grid-area: hud; }
-.compost { grid-area: compost; }
-.shops { grid-area: shops; }
-.garden { grid-area: garden; }
-.plots { grid-area: plots; }
-.belt-zone { grid-area: belt; }
+/* vật đang được chọn để tương tác */
+.is-target { filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px var(--gold)) brightness(1.08) !important; }
+.prompt {
+  position: absolute; left: 0; top: 0; z-index: 5000; pointer-events: none;
+  padding: 4px 10px; border-radius: 10px; white-space: nowrap;
+  background: var(--paper); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--line);
+  font-weight: 800; font-size: 14px; animation: fade .15s;
+}
+.prompt::after {
+  content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -6px;
+  border: 6px solid transparent; border-top-color: var(--line); border-bottom: 0;
+}
+.prompt kbd {
+  display: inline-block; min-width: 20px; padding: 0 5px; margin-right: 4px; text-align: center;
+  border: 2px solid var(--line); border-radius: 6px; background: #fff; font: inherit; font-size: 12px;
+  box-shadow: 0 2px 0 var(--line);
+}
+
+/* ---------- Nhân vật ---------- */
+.player { position: absolute; left: 0; top: 0; width: 48px; height: 64px; pointer-events: none; }
+.player svg { width: 100%; height: 100%; overflow: visible; }
+.player.flip svg { transform: scaleX(-1); }
+.player .leg, .player .arm, .player .body { transform-box: fill-box; }
+.player .leg, .player .arm { transform-origin: 50% 0; }
+.player.walking .body { animation: walk-bob .36s ease-in-out infinite; }
+.player.walking .leg-l, .player.walking .leg-f, .player.walking .arm-r { animation: swing .36s ease-in-out infinite alternate; }
+.player.walking .leg-r, .player.walking .leg-b, .player.walking .arm-l, .player.walking .arm-f { animation: swing .36s ease-in-out infinite alternate-reverse; }
+@keyframes walk-bob { 50% { transform: translateY(-2px); } }
+@keyframes swing { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+
+/* ---------- Cần điều khiển ảo + nút hành động (chỉ màn cảm ứng / hẹp) ---------- */
+.touch-controls { display: none; }
+@media (pointer: coarse), (max-width: 760px) {
+  .touch-controls { display: block; }
+  .stick, .act-btn { position: fixed; z-index: 30; bottom: calc(18px + env(safe-area-inset-bottom)); touch-action: none; }
+  .stick {
+    left: 18px; width: 116px; height: 116px; border-radius: 50%;
+    background: rgba(251, 239, 213, .35); border: 3px solid rgba(74, 44, 23, .6);
+  }
+  .stick > i {
+    position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px;
+    border-radius: 50%; background: var(--paper); border: 3px solid var(--line); box-shadow: 0 3px 0 var(--line);
+  }
+  .act-btn {
+    right: 18px; width: 92px; height: 92px; border-radius: 50%; padding: 6px;
+    background: var(--gold); border: 3px solid var(--line); box-shadow: 0 5px 0 var(--line);
+    font-weight: 900; font-size: 12px; line-height: 1.15; overflow: hidden;
+  }
+  .act-btn.idle { background: #d9c79e; opacity: .7; }
+  .prompt kbd { display: none; }
+  .act-btn span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+}
 
 /* ---------- Thanh trên cùng (HUD) ---------- */
-.hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hud {
+  position: fixed; z-index: 20; left: 0; right: 0; top: 0; padding: 10px 12px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; pointer-events: none;
+}
+.hud > * { pointer-events: auto; }
 .hud-chip {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 4px 12px; border-radius: 999px;
@@ -91,105 +133,40 @@ svg { display: block; }
 .btn.alt { background: var(--teal); }
 .btn[disabled] { filter: grayscale(.6); opacity: .6; cursor: default; }
 
-/* ---------- Cửa hàng ---------- */
-.shops {
-  display: flex; gap: 10px; align-items: flex-end;
-  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-  padding-top: 4px;
-}
-.shops::-webkit-scrollbar { display: none; }
-.stall {
-  flex: 0 0 auto; position: relative;
-  width: 150px; padding: 0; border: 0; background: none;
-  filter: drop-shadow(0 6px 3px var(--shadow));
-  transition: transform .12s;
-}
-.stall:hover { transform: translateY(-3px); }
-.stall:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 10px; }
-.stall svg { width: 100%; height: auto; }
+/* ---------- Quầy hàng ---------- */
+.stall { filter: drop-shadow(0 8px 4px var(--shadow)); }
 .stall-name {
   position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%);
-  white-space: nowrap; font-size: 12px; font-weight: 800; color: var(--text-light);
+  white-space: nowrap; font-size: 13px; font-weight: 800; color: var(--text-light);
   text-shadow: 0 1px 0 var(--line), 0 0 3px var(--line);
 }
-.stall.soon { filter: saturate(.55) drop-shadow(0 6px 3px var(--shadow)); }
+.stall.soon { filter: saturate(.55) drop-shadow(0 8px 4px var(--shadow)); }
 .stall-soon {
   position: absolute; top: 2px; right: 2px; font-size: 10px; font-weight: 800;
   background: var(--gold); border: 2px solid var(--line); border-radius: 6px; padding: 0 4px;
 }
 
-/* ---------- Thùng ủ phân (góc trái trên) ---------- */
-.compost { display: flex; align-items: center; gap: 10px; }
-.compost svg { width: 92px; height: auto; filter: drop-shadow(0 5px 3px var(--shadow)); }
-.compost-info { font-weight: 800; font-size: 13px; }
-.meter {
-  width: 110px; height: 10px; margin-top: 4px;
-  border: 2px solid var(--line); border-radius: 999px; background: #4a2c17; overflow: hidden;
+/* ---------- Thùng ủ phân, nhà kho ---------- */
+.compost > svg, .shed > svg { filter: drop-shadow(0 6px 3px var(--shadow)); }
+.compost-meter, .meter {
+  height: 10px; border: 2px solid var(--line); border-radius: 999px; background: #4a2c17; overflow: hidden;
 }
-.meter > i { display: block; height: 100%; width: 100%; background: var(--gold); border-radius: inherit;
+.compost-meter { position: absolute; left: 14%; right: 14%; bottom: -6px; }
+.compost-meter > i, .meter > i { display: block; height: 100%; width: 100%; background: var(--gold); border-radius: inherit;
   transform-origin: left; transform: scaleX(0); }
+.steam, .smoke { animation: rise 3.2s ease-in-out infinite; transform-box: fill-box; }
+@keyframes rise { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: .8; } 100% { opacity: 0; transform: translateY(-10px); } }
+.lamp-glow { animation: pulse 2.4s ease-in-out infinite; }
 
-/* ---------- Vườn, mép trái là nhà kho ---------- */
-.garden { display: flex; min-height: 300px; }
-.garden-shed {
-  flex: 0 0 72px; position: relative; z-index: 1; margin-right: -10px;
-  border: 0; padding: 0; background: none; align-self: center; height: 70%;
-  filter: drop-shadow(3px 6px 3px var(--shadow));
-}
-.garden-shed svg { width: 100%; height: 100%; }
-.garden-field {
-  flex: 1; position: relative; border-radius: var(--radius);
-  border: 3px solid var(--line);
-  background: linear-gradient(#77a447, #5e8a3a);
-  box-shadow: inset 0 -8px 0 rgba(0,0,0,.12), 0 6px 0 var(--wood-dark);
-  overflow: hidden;
-}
-.garden-field > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.garden-spots {
-  position: absolute; inset: 0;
-  display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr;
-  padding: 26px 20px 20px 26px; gap: 8px;
-}
-.garden-spot {
-  align-self: center; justify-self: center; width: 64%; aspect-ratio: 1.7; border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 35%, var(--soil-light), var(--soil) 70%);
-  border: 2px solid var(--line);
-  box-shadow: inset 0 4px 0 rgba(0,0,0,.2), 0 2px 0 rgba(255,255,255,.15);
-}
-.garden-spot:nth-child(7) { grid-column: 1 / -1; width: 32%; }
-.zone-tag {
-  position: absolute; z-index: 2; left: 10px; top: 8px;
-  padding: 1px 10px; border-radius: 999px;
-  background: var(--paper); border: 2px solid var(--line);
-  font-size: 12px; font-weight: 800;
-}
-
-/* ---------- 12 ô đất, 4 cột × 3 hàng ---------- */
-.plots {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(8px, 1.6vw, 22px);
-  align-content: start;
-  padding: 6px 6px 0;
-  /* 3 hàng ô đất phải vừa chiều cao còn lại giữa cửa hàng và băng chuyền */
-  max-width: min(760px, calc((100vh - 370px) * 1.42)); width: 100%; justify-self: center;
-}
-.plot {
-  position: relative; padding: 0; border: 0; background: none;
-  aspect-ratio: 10 / 9; width: 100%;
-  filter: drop-shadow(0 6px 3px var(--shadow));
-  transition: transform .12s;
-}
-.plot:hover { transform: translateY(-2px); }
-.plot:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 12px; }
-.plot > svg { width: 100%; height: 100%; overflow: visible; }
+/* ---------- Ô đất ---------- */
+.plot { filter: drop-shadow(0 6px 3px var(--shadow)); }
 .plot-price {
   position: absolute; left: 50%; bottom: 26%; transform: translateX(-50%);
-  padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 800;
+  padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 800;
   background: var(--paper); border: 2px solid var(--line); white-space: nowrap;
 }
 .plot-bar {
-  position: absolute; left: 14%; right: 14%; bottom: 3%; height: 8px;
+  position: absolute; left: 14%; right: 14%; bottom: -4px; height: 8px;
   border: 2px solid var(--line); border-radius: 999px; background: #4a2c17; overflow: hidden;
 }
 .plot-bar > i { display: block; height: 100%; width: 100%; background: var(--grass-light);
@@ -198,79 +175,92 @@ svg { display: block; }
 .plot.ripe .plant { animation: bob 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
 @keyframes bob { 50% { transform: translateY(-3px) scale(1.03); } }
 
-/* ---------- Băng chuyền và cây đại thụ ---------- */
-.belt-zone { position: relative; height: 150px; }
+/* ---------- Băng chuyền: khung gỗ, mặt băng có rãnh, con lăn, bánh răng hai đầu ---------- */
 .belt {
-  position: absolute; left: 0; right: 120px; bottom: 6px; height: 92px;
-  border: 3px solid var(--line); border-radius: 18px;
-  background: var(--wood-dark);
-  box-shadow: 0 6px 0 #4a2c17, 0 10px 8px var(--shadow);
-  overflow: hidden;
+  border: 3px solid var(--line); border-radius: 18px; background: var(--wood-dark);
+  box-shadow: inset 0 0 0 4px #9a6a3a, 0 6px 0 #4a2c17, 0 12px 10px var(--shadow);
+}
+.belt::before { /* đinh tán trên khung */
+  content: ""; position: absolute; inset: 3px 26px auto; height: 6px;
+  background: radial-gradient(circle, #e6c48a 0 2px, var(--line) 2px 3px, transparent 3.5px) 0 0 / 46px 6px;
 }
 .belt-surface {
-  position: absolute; inset: 7px 0 18px;
+  position: absolute; inset: 10px 22px 22px; border-radius: 6px; border: 2px solid var(--line);
   background:
-    repeating-linear-gradient(90deg, rgba(0,0,0,.25) 0 4px, transparent 4px 36px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 4px, transparent 4px 36px),
     linear-gradient(#7a6754, #5d4d3e);
   animation: belt-run 1.08s linear infinite;
 }
 .belt-front {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 18px;
-  background:
-    radial-gradient(circle, #d9b98a 0 3px, var(--line) 3px 4px, transparent 5px) 0 50% / 40px 18px,
-    #6a4224;
+  position: absolute; left: 8px; right: 8px; bottom: 3px; height: 16px; border-radius: 0 0 12px 12px;
+  background: radial-gradient(circle, #d9b98a 0 3px, var(--line) 3px 4px, transparent 5px) 0 50% / 40px 16px, #6a4224;
   border-top: 2px solid var(--line);
   animation: belt-wheels 1.08s linear infinite;
 }
-/* băng chạy từ phải sang trái: 36px mỗi 1,08 giây ≈ tốc độ hạt trên băng ở màn rộng */
+/* băng chạy từ phải sang trái */
 @keyframes belt-run { to { background-position: -36px 0, 0 0; } }
 @keyframes belt-wheels { to { background-position: -40px 50%, 0 0; } }
-.belt-seeds { position: absolute; inset: 0 0 18px; }
+.gear { position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -26px; animation: spin 2.4s linear infinite reverse; }
+.gear svg { width: 100%; height: 100%; }
+.gear-l { left: -18px; }
+.gear-r { right: -18px; }
+.belt-seeds { position: absolute; left: 0; right: 0; top: 10px; bottom: 22px; }
 .seed {
-  position: absolute; top: 50%; left: 0; width: 44px; height: 44px; margin: -24px 0 0 -22px;
-  padding: 0; border: 0; background: none;
-  transition: transform .1s linear;
-  filter: drop-shadow(0 3px 1px rgba(0,0,0,.4));
-  touch-action: manipulation;
+  position: absolute; top: 50%; left: 0; width: 40px; height: 40px; margin-top: -21px;
+  transition: transform .1s linear; filter: drop-shadow(0 3px 1px rgba(0,0,0,.4));
 }
-.seed::before { content: ""; position: absolute; inset: -8px; } /* vùng bấm rộng hơn hình */
 .seed svg { width: 100%; height: 100%; }
-.seed:focus-visible { outline: 3px solid var(--gold); border-radius: 50%; }
 .seed.glow { animation: seed-glow 1.4s ease-in-out infinite; }
 @keyframes seed-glow {
   0%, 100% { filter: drop-shadow(0 0 3px #fff6b0) drop-shadow(0 0 6px var(--gold)); }
   50% { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px var(--gold)); }
 }
-.seed.picked { transition: transform .25s ease-in, opacity .25s; opacity: 0; pointer-events: none; }
+.seed.picked { transition: transform .25s ease-in, opacity .25s; opacity: 0; }
+.seed.is-target { transform-origin: center; outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 50%; }
 
-.tree {
-  position: absolute; right: -8px; bottom: -4px; width: 220px; z-index: 3;
-  pointer-events: none;
+/* ---------- Cây đại thụ ---------- */
+.tree { pointer-events: none; }
+.tree > svg { filter: drop-shadow(0 14px 8px var(--shadow)); }
+.tree .canopy { transition: opacity .25s; animation: sway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.tree.behind .canopy { opacity: .45; }
+@keyframes sway { 50% { transform: rotate(1.2deg); } }
+.hollow-glow, .hang-glow { animation: pulse 2.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
+.leaf-fall { position: absolute; top: 22%; width: 18px; opacity: 0; animation: leaf-fall 7s ease-in infinite; }
+.leaf-fall svg { width: 100%; height: auto; }
+.leaf-0 { left: 26%; }
+.leaf-1 { left: 58%; animation-delay: 2.4s; }
+.leaf-2 { left: 76%; animation-delay: 4.8s; }
+@keyframes leaf-fall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-40px, 180px) rotate(260deg); }
 }
-.tree svg { width: 100%; height: auto; filter: drop-shadow(0 8px 4px var(--shadow)); }
-.tree-panel {
-  position: absolute; right: 216px; bottom: 108px; z-index: 4;
-  display: flex; align-items: center; gap: 6px;
+
+/* ---------- Biển gỗ bảo hiểm cạnh cây ---------- */
+.pity-sign {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 4px 8px 10px; border: 3px solid var(--line); border-radius: 8px;
+  background: repeating-linear-gradient(0deg, #c08a52 0 10px, #b07a43 10px 12px);
+  box-shadow: 0 4px 0 var(--wood-dark), 0 8px 6px var(--shadow);
+  color: var(--text-light); font-size: 12px; font-weight: 800; text-shadow: 0 1px 0 var(--line);
 }
-.pity {
-  display: flex; align-items: center; gap: 6px;
-  padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: 800;
-  background: var(--paper); border: 2px solid var(--line); white-space: nowrap;
+.pity-sign::after { /* cọc biển */
+  content: ""; position: absolute; left: 50%; bottom: -16px; width: 10px; height: 14px; margin-left: -5px;
+  background: var(--wood-dark); border: 2px solid var(--line); border-top: 0; z-index: -1;
 }
-.pity .meter { width: 70px; margin: 0; height: 8px; }
-.pity .meter > i { background: var(--accent); }
-.odds-btn { font-size: 11px; padding: 2px 10px; }
-.odds-wrap { position: relative; }
-.odds-pop {
-  position: absolute; right: 0; bottom: calc(100% + 8px); width: 220px; max-height: 280px; overflow: auto;
-  background: var(--paper); border: 2px solid var(--line); border-radius: 10px; padding: 6px 8px;
-  font-size: 12px; box-shadow: 0 4px 0 var(--line);
+.pity-sign .meter { width: 92px; height: 9px; }
+.pity-sign .meter > i { background: var(--accent); }
+.pity-time { font-variant-numeric: tabular-nums; font-size: 11px; }
+.odds-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.odds-table td { padding: 2px 4px; border-bottom: 1px solid rgba(74, 44, 23, .15); }
+.odds-table td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.odds-table tr.rare td { color: #5b2fa8; }
+.slot-key {
+  position: absolute; left: 3px; top: 2px; font: inherit; font-size: 10px; font-weight: 900;
+  padding: 0 4px; border-radius: 5px; background: var(--paper); border: 1.5px solid var(--line);
 }
-.odds-pop h4 { margin: 0 0 4px; font-size: 13px; }
-.odds-pop table { width: 100%; border-collapse: collapse; }
-.odds-pop td { padding: 1px 2px; }
-.odds-pop td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-.odds-pop tr.rare td { color: #5b2fa8; }
+@keyframes spin { to { transform: rotate(1turn); } }
 
 /* ---------- Bảng nổi (túi đồ, quầy bán, chọn hạt) ---------- */
 .overlay {
@@ -324,7 +314,7 @@ svg { display: block; }
 
 /* ---------- Thông báo ---------- */
 .toasts {
-  position: fixed; z-index: 60; right: 12px; top: 12px;
+  position: fixed; z-index: 60; right: 12px; top: 60px;
   display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
   pointer-events: none; max-width: calc(100vw - 24px);
 }
@@ -358,36 +348,17 @@ svg { display: block; }
 .rare-full p { position: relative; margin: 0; font-weight: 700; opacity: .9; }
 .rare-full.out { opacity: 0; transition: opacity .4s; }
 @keyframes full-in { from { opacity: 0; transform: scale(1.08); } }
-@keyframes spin { to { transform: rotate(1turn); } }
 @keyframes pop { 50% { transform: scale(1.08) rotate(-4deg); } }
 
-/* ---------- Màn hình hẹp (đến 380px): cuộn dọc, băng chuyền + cây ghim đáy ---------- */
+/* ---------- Màn hình hẹp (đến 380px) ---------- */
 @media (max-width: 760px) {
-  .scene {
-    grid-template-columns: 1fr;
-    grid-template-rows: none;
-    grid-template-areas: "hud" "shops" "compost" "plots" "garden" "belt";
-    padding: 8px 8px 0; gap: 10px;
-  }
-  .stall { width: 108px; }
-  .stall-name { font-size: 11px; }
-  .compost svg { width: 64px; }
-  .plots { gap: 8px; padding: 4px 0 0; max-width: none; }
-  .plot-price { font-size: 10px; padding: 0 5px; }
-  .garden { min-height: 220px; }
-  .garden-shed { flex-basis: 54px; }
-  .belt-zone {
-    position: sticky; bottom: 0; z-index: 20; height: 112px;
-    margin: 0 -8px; padding: 0 8px;
-    background: linear-gradient(rgba(58, 32, 14, 0), rgba(58, 32, 14, .4) 45%);
-  }
-  .belt { height: 72px; right: 70px; left: 8px; }
-  .tree { width: 132px; right: -14px; }
-  .tree-panel { right: 8px; bottom: auto; top: -2px; }
-  .seed { width: 38px; height: 38px; margin: -21px 0 0 -19px; }
+  .hud { padding: 8px; gap: 6px; }
   .hud-chip { font-size: 13px; padding: 3px 9px; }
   .hud .btn { padding: 3px 10px; }
   .slots { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .toasts { top: 92px; }
+  .prompt { font-size: 13px; }
+  .deco.lite { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
