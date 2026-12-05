@@ -1,0 +1,145 @@
+// Thanh trên cùng (xu, ngày, đồng hồ, thời tiết), bảng túi đồ 30 ô và quầy bán.
+import { ICON, itemSVG, MUT_COLOR } from './sprites.js';
+import { toast, openPanel, fmt } from './widgets.js';
+import { ERROR_TEXT } from '../core/game.js';
+import { BAG_SLOTS, DAY_MS, NIGHT_START } from '../core/config.js';
+import { plantPrice, producePrice, hasFrostFire } from '../core/economy.js';
+import { PLANTS } from '../data/plants.js';
+import { MUTATION_INFO, FROSTFIRE_LABEL } from '../data/mutations.js';
+import { WEATHER_INFO } from '../data/weathers.js';
+
+/** Tên hiển thị của một món. */
+export function itemName(item) {
+  const p = PLANTS[item.tier - 1];
+  switch (item.kind) {
+    case 'seed': return `Hạt ${p.name}`;
+    case 'plant': return p.name;
+    case 'produce': return p.produce;
+    case 'withered': return `${p.name} (đã tàn)`;
+    case 'fertilizer': return `Phân bón ${MUTATION_INFO[item.mutations[0]]?.name ?? ''}`.trim();
+    default: return item.kind;
+  }
+}
+
+/** Giá bán một món, hoặc null nếu không bán được. */
+export function unitPrice(item) {
+  if (item.kind === 'plant') return plantPrice(item.tier, item.mutations);
+  if (item.kind === 'produce') return producePrice(item.tier, item.mutations);
+  return null;
+}
+
+const KIND_LABEL = { seed: 'Hạt giống', plant: 'Cây', produce: 'Nông sản', withered: 'Cây tàn', fertilizer: 'Phân bón' };
+const chip = (id) => `<i class="chip" style="background:${MUT_COLOR[id]}"></i>`;
+
+/** Ô hiển thị một món (dùng cho túi đồ và bảng chọn hạt). */
+export function slotHTML(item) {
+  const chips = item.kind === 'fertilizer' ? '' : item.mutations.map(chip).join('');
+  return `${itemSVG(item)}${chips ? `<span class="chips">${chips}</span>` : ''}${item.count > 1 ? `<span class="slot-count">${item.count}</span>` : ''}`;
+}
+
+function mutationTags(item) {
+  if (item.kind === 'fertilizer' || !item.mutations.length) return '';
+  const tags = item.mutations.map((m) => `<span class="mut-tag" title="${MUTATION_INFO[m].desc}">${chip(m)}${MUTATION_INFO[m].name}</span>`);
+  if (hasFrostFire(item.mutations)) tags.push(`<span class="mut-tag">${chip('frost')}${chip('fire')}${FROSTFIRE_LABEL}</span>`);
+  return `<div class="muts">${tags.join('')}</div>`;
+}
+
+/**
+ * Bảng túi đồ. Ở chế độ quầy bán, món không bán được bị làm mờ và món bán được chọn sẵn.
+ * @param {*} game
+ * @param {{ sell?: boolean }} [opts]
+ */
+export function openBag(game, { sell = false } = {}) {
+  let selected = null;
+  const off = game.on('inventoryChanged', render);
+  const panel = openPanel(sell ? 'Quầy bán' : 'Túi đồ', () => off());
+  panel.body.addEventListener('click', onClick);
+  render();
+
+  function render() {
+    const bag = game.state.bag;
+    if (!bag.some((it) => it.id === selected)) selected = sell ? (bag.find((it) => unitPrice(it) !== null)?.id ?? null) : null;
+    let html = `<p class="empty-note" style="margin:0 0 8px">${bag.length}/${BAG_SLOTS} ô${sell ? ' · chọn cây hoặc nông sản để bán' : ''}</p><div class="slots">`;
+    for (let i = 0; i < BAG_SLOTS; i++) {
+      const it = bag[i];
+      if (!it) { html += '<div class="slot empty"></div>'; continue; }
+      const dim = sell && unitPrice(it) === null ? ' dim' : '';
+      html += `<button class="slot${it.id === selected ? ' selected' : ''}${dim}" data-id="${it.id}" aria-label="${itemName(it)} × ${it.count}">${slotHTML(it)}</button>`;
+    }
+    html += `</div><div class="detail">${detailHTML(bag.find((it) => it.id === selected))}</div>`;
+    panel.body.innerHTML = html;
+  }
+
+  function detailHTML(it) {
+    if (!it) return `<p class="empty-note" style="margin:0">${game.state.bag.length ? 'Chọn một món để xem.' : 'Túi đồ trống. Nhặt hạt trên băng chuyền nhé!'}</p>`;
+    const tierText = it.tier ? ` · bậc #${it.tier}` : '';
+    let html = `<h3>${itemName(it)}</h3><p>${KIND_LABEL[it.kind]}${tierText} · có ${it.count}</p>${mutationTags(it)}`;
+    const price = unitPrice(it);
+    if (price !== null) {
+      html += `<div class="actions"><button class="btn" data-sell="1">Bán 1 · +${fmt(price)} xu</button>`;
+      if (it.count > 1) html += `<button class="btn alt" data-sell="${it.count}">Bán hết ${it.count} · +${fmt(price * it.count)} xu</button>`;
+      html += '</div>';
+    } else if (it.kind === 'seed') {
+      html += '<p class="empty-note" style="margin:0">Bấm một ô đất trống để trồng.</p>';
+    }
+    return html;
+  }
+
+  function onClick(e) {
+    const sellBtn = e.target.closest('[data-sell]');
+    if (sellBtn) {
+      const r = game.sell(selected, Number(sellBtn.dataset.sell));
+      if (r.ok) toast(`+${fmt(r.earned)} xu`);
+      else toast(ERROR_TEXT[r.error] ?? r.error, 'error');
+      return;
+    }
+    const slot = e.target.closest('.slot[data-id]');
+    if (slot) { selected = Number(slot.dataset.id); render(); }
+  }
+}
+
+/**
+ * Dựng thanh trên cùng. Trả về hàm cập nhật gọi mỗi khung hình.
+ * @param {HTMLElement} el
+ * @param {*} game
+ */
+export function mountHud(el, game) {
+  el.innerHTML = `
+    <span class="hud-chip hud-money" title="Xu">${ICON.coin}<b>0</b></span>
+    <span class="hud-chip hud-day"><span class="hud-ico"></span><b></b></span>
+    <span class="hud-chip hud-weather" title="Thời tiết hôm nay">${ICON.cloud}<b></b></span>
+    <span class="hud-spacer"></span>
+    <button class="btn hud-bag">Túi đồ <b></b></button>`;
+  const money = el.querySelector('.hud-money');
+  const moneyText = money.querySelector('b');
+  const day = el.querySelector('.hud-day');
+  const dayIco = day.querySelector('.hud-ico');
+  const dayText = day.querySelector('b');
+  const weatherText = el.querySelector('.hud-weather b');
+  const bagText = el.querySelector('.hud-bag b');
+  el.querySelector('.hud-bag').addEventListener('click', () => openBag(game));
+  game.on('moneyChanged', ({ delta }) => {
+    if (!delta) return;
+    money.classList.remove('bump');
+    void money.offsetWidth; // chạy lại hiệu ứng
+    money.classList.add('bump');
+  });
+
+  const set = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+  let night = null;
+  return function update() {
+    const s = game.state;
+    set(moneyText, fmt(s.money));
+    const t = s.day.elapsedMs / DAY_MS;
+    const mins = Math.floor((6 * 60 + t * 24 * 60) % (24 * 60)); // ngày game bắt đầu 6:00, NIGHT_START 0,75 ứng với 0:00
+    set(dayText, `Ngày ${s.day.index} · ${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`);
+    const isNight = t >= NIGHT_START;
+    if (isNight !== night) {
+      night = isNight;
+      dayIco.innerHTML = isNight ? ICON.moon : ICON.sun;
+      day.classList.toggle('hud-night', isNight);
+    }
+    set(weatherText, s.day.weather ? WEATHER_INFO[s.day.weather].name : 'Trời quang');
+    set(bagText, `${s.bag.length}/${BAG_SLOTS}`);
+  };
+}
