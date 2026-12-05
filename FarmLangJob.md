@@ -1,0 +1,197 @@
+# FarmLangJob
+
+Mốc hiện tại: **M1** · Link chơi: https://phomaitrungmuoi.github.io/farmlang/ (chưa có, chờ GitHub — xem Câu hỏi mở Q0)
+
+Luật chơi và mọi con số: `docs/GDD.md` (chỉ đọc, không ai sửa). File này là nơi duy nhất ghi task, trạng thái và quyết định.
+
+## Trạng thái
+[ ] chưa làm · [~] đang làm · [r] chờ merge · [x] xong · [!] bị chặn (ghi lý do)
+
+## Vùng sở hữu
+| Đường dẫn | Phụ trách |
+| --- | --- |
+| index.html, src/main.js, src/core/, .nojekyll, .gitignore, README.md | A |
+| src/ui/, assets/, styles/ | B |
+| src/vocab/, src/data/, data/vocab/, tests/ | C |
+| docs/ | Chỉ đọc, không ai sửa |
+| FarmLangJob.md | Cả ba, theo Quy trình git |
+
+`src/ui/app.js`, `src/vocab/quiz.js`, `styles/main.css` và `tests/run.js` hiện là khung tạm do A tạo để site chạy được. Chủ vùng cứ thay toàn bộ.
+
+## Hướng đồ họa và bố cục
+
+**Bố cục**: theo `docs/layout-wireframe.png` (bản vẽ của người dùng).
+- Trên cùng: một dãy cửa hàng chạy ngang (quầy bán, nâng cấp cây đại thụ, hộp mèo, trang phục), vẽ như các quầy gỗ có mái hiên.
+- Góc trái trên: thùng ủ phân.
+- Bên trái: khu **vườn**, tức trại cá nhân, có 7 chỗ đặt cây và mèo đi lại. Mép trái của vườn là **nhà kho**.
+- Giữa và bên phải: lưới **12 ô đất**, 4 cột × 3 hàng. Ô chưa mở hiện ổ khóa kèm giá mở.
+- Dưới cùng: **băng chuyền** chạy ngang hết chiều rộng. Hạt chạy từ phải sang trái. **Cây đại thụ** ở góc phải dưới, đè lên đầu băng chuyền, cạnh cây có thanh bảo hiểm 12 phút và bảng xác suất.
+- Màn hình hẹp (380px): giữ thứ tự từ trên xuống (cửa hàng → thùng phân và ô đất → vườn và kho → băng chuyền và cây đại thụ). B tự chọn cách thu gọn, ví dụ cảnh cuộn dọc với băng chuyền và cây đại thụ ghim ở đáy.
+
+**Phong cách**: người dùng gửi 3 ảnh tham khảo, để ở `.refs/` (chỉ có trên máy, gitignore, không commit vì là ảnh có bản quyền). B mở bằng công cụ đọc ảnh.
+- Góc nhìn 3/4 từ trên xuống (camera nghiêng khoảng 45–60°). Mặt đất nhìn từ trên. Vật thể (cây, thùng, quầy, hàng rào) thấy cả đỉnh lẫn mặt trước, bóng đổ mềm phía dưới. Lưới thẳng hàng với màn hình, không phải isometric xoay 45°.
+- Ấm cúng, khối bo tròn mập mạp, màu ấm bão hòa vừa phải, ánh sáng chiều muộn. Viền tối mềm (nâu đậm, không đen tuyệt đối), chi tiết nhỏ rải rác (hoa dại, chậu cây, đống rơm, gốc cây làm ghế, lối lát gạch, hàng rào gỗ, luống đất có viền gỗ).
+- Bảng màu gợi ý: đất #8a5a3b / #a8703f · cỏ #5e8a3a / #7fae4a · gạch lối đi #c46a4a · gỗ #b07a43 / #7a4d2b · nhấn tím #8e5fd6 · vàng #f2c94c · ngọc #3fb7a8.
+- Chỉ lấy cảm giác chung (góc nhìn, độ ấm, độ mập). Tự vẽ toàn bộ bằng SVG/CSS. Không sao chép nhân vật, công trình hay chi tiết đặc trưng của game nào.
+
+## Hợp đồng module
+
+### Quy tắc chung
+- UI (B) và từ vựng (C) **chỉ đọc** `game.state`, không bao giờ ghi. Mọi thay đổi đi qua hàm hành động.
+- Mọi hàm hành động trả về `{ ok: true, ...kết quả }` hoặc `{ ok: false, error: '<mã>' }`. Thông báo tiếng Việt của từng mã có trong `ERROR_TEXT` (export từ `src/core/game.js`).
+- Được import hàm thuần: `src/core/config.js` (hằng số), `src/core/odds.js` (`tierOdds`, `pityOdds`, `fertilizerOdds`), `src/core/economy.js` (`plantPrice`, `producePrice`, `upgradeCost`, `plotCost`, `growMs`, `storageUpgradeCost`, `priceMultiplier`, `hasFrostFire`, `quizReward`).
+- Id dùng chung: đột biến `giant frost gold glow fire crystal nebula`; thời tiết `silt-rain hoarfrost golden-sun aurora drought hail meteor`; mèo `tabby black calico british persian siamese ragdoll mainecoon scottish bengal sphynx savannah`; ô trang phục `hair hat top bottom glasses`, món trang phục có id `${slot}-${hàng}` (ví dụ `hat-2` = Nón lá); cây và nông sản theo bậc 1–20. Thứ tự và số liệu xem `config.js`.
+
+### Cấu trúc `game.state`
+```js
+{
+  v: 1, savedAt: 1765000000000, nextId: 1,   // savedAt = epoch ms
+  money: 0, quizStreak: 0,
+  tree: { level: 1, spawnMs: 0, pityMs: 0 }, // pityMs: thời gian từ hạt #8+ gần nhất; còn lại = PITY_MS - pityMs
+  belt: [{ id, tier, ageMs }],               // vị trí trên băng chuyền = ageMs / BELT_MS (0 = ở cây, 1 = rơi)
+  plots: [{ unlocked, crop: null | { tier, grownMs, growMs, weather, mutations } }],  // luôn 12 phần tử; chín khi grownMs >= growMs
+  bag: [Item],                               // tối đa BAG_SLOTS ô
+  storage: { upgrades: 0, items: [Item] },   // sức chứa = STORAGE.slots + upgrades·STORAGE.step, mỗi mèo trong kho chiếm 1 ô
+  farm: { plants: [{ id, tier, mutations, harvestsLeft, cycleMs }], cats: [catId] },  // đầy khi cycleMs >= FARM.cycleMs
+  cats: [{ id, type, affection, cooldowns: { pet, hug, brush }, pickMs }],  // mọi mèo đang có; con không nằm trong farm.cats là đang ở kho
+  compost: { progress: 0 },                  // 0–99
+  catCompostThreshold: 1,                    // hạt mèo nhặt có bậc < ngưỡng đi thẳng vào thùng phân
+  day: { index: 1, elapsedMs: 0, weather: null },  // đêm khi elapsedMs / DAY_MS >= NIGHT_START
+  clothing: { owned: ['hat-2'], equipped: { hair: null, hat: 'hat-2', top: null, bottom: null, glasses: null } },
+  vocab: null,                               // của C, core chỉ lưu và nạp
+}
+// Item = { id, kind: 'seed'|'plant'|'produce'|'withered'|'fertilizer', tier (null với fertilizer), mutations: [id], count }
+// Phân bón: mutations = [id đột biến của gói]. Món cùng kind + tier + bộ đột biến xếp chồng, tối đa STACK_MAX.
+// Id của một chồng đồ giữ nguyên chừng nào chồng còn tồn tại.
+```
+
+### Hàm của `game` (`import { game, ERROR_TEXT } from './core/game.js'`)
+| Hàm | Kết quả khi ok | Ghi chú |
+| --- | --- | --- |
+| `load()` | `{ offlineMs }` | Gọi một lần trong main.js trước khi mount UI |
+| `start()` / `stop()` | | Chạy hoặc dừng vòng lặp |
+| `save()` / `reset()` | | `reset` = chơi lại từ đầu (dùng trong cài đặt) |
+| `on(event, handler)` | trả hàm hủy đăng ký | |
+| `setVocabState(obj)` | | Đường ghi duy nhất của C vào `state.vocab` |
+| `pickSeed(seedId)` | `{ to }` | Vào túi, túi đầy thì vào kho, kho đầy thì vào thùng phân |
+| `plant(plotIndex, stackId, opts)` | | `opts = { check?, firstTry? }` |
+| `harvestPlot(plotIndex, opts)` | `{ item }` | Túi đầy → `bag-full` |
+| `sell(stackId, count = 1)` | `{ earned }` | Bán cây hoặc nông sản |
+| `moveToFarm(stackId)` | | Đặt 1 cây từ túi vào trại |
+| `harvestFarmAll(opts)` | `{ items }` | Thu mọi cây đã đầy |
+| `upgradeTree()` / `buyPlot()` | | `buyPlot` mở ô khóa đầu tiên |
+| `compost(stackId, count, { confirmed })` | `{ made }` | Có hạt #8+ mà chưa `confirmed` → `need-confirm` |
+| `applyFertilizer(fertStackId, target)` | | `target = { plot } \| { stackId } \| { farmPlantId }` |
+| `buyCatBox()` | `{ cat }` | |
+| `placeCat(catId, inFarm)` / `interactCat(catId, kind)` / `sellCat(catId)` | | `kind = 'pet' \| 'hug' \| 'brush'` |
+| `buyClothing(itemId)` / `equip(slot, itemId \| null)` | | |
+| `setCatCompostThreshold(tier)` | | |
+| `moveItem(stackId, to, count?)` / `upgradeStorage()` | | `to = 'bag' \| 'storage'` |
+
+**Câu hỏi từ vựng.** `plant`, `harvestPlot` và `harvestFarmAll` nhận `opts`:
+1. UI gọi hàm với `{ check: true }`. Hàm chỉ kiểm tra, không làm gì cả, trả `{ ok }` hoặc lỗi.
+2. Nếu ok, UI gọi `await askQuiz()`.
+3. UI gọi lại hàm với `{ firstTry }`.
+
+Core tính chuỗi đúng và cộng xu thưởng (`quizReward`), chỉ khi hành động thành công.
+
+### Sự kiện (`game.on`)
+| Sự kiện | Dữ liệu |
+| --- | --- |
+| `seedSpawned` | `{ seed }` |
+| `seedExpired` | `{ seed }` |
+| `seedPicked` | `{ seed, by: 'player' \| catId, to: 'bag' \| 'storage' \| 'compost' }` |
+| `rareSeed` | `{ seed, tier, level: 'glow' \| 'toast' \| 'fullscreen' }` |
+| `plotReady` | `{ plot }` (chỉ số ô) |
+| `farmReady` | `{ plantId }` |
+| `weatherChanged` | `{ weather }` (id hoặc null) |
+| `dayChanged` | `{ day, weather }` |
+| `moneyChanged` | `{ money, delta }` |
+| `inventoryChanged` | `{}` (túi, kho, trại hoặc mèo đổi) |
+| `fertilizerMade` | `{ item }` |
+
+UI tự vẽ lại theo `requestAnimationFrame` từ `game.state`, ví dụ vị trí hạt trên băng chuyền. Sự kiện dùng cho thông báo và hiệu ứng.
+
+### Từ vựng (`src/vocab/quiz.js`, của C)
+- `askQuiz(): Promise<{ firstTry: boolean }>`: tự hiện câu hỏi, chỉ resolve khi trả lời đúng.
+- `getDecks(): string[]`, `setDecks(decks: string[])`: B gọi từ bảng cài đặt. Giá trị thuộc `QUIZ.decks`, mặc định `['A1']`.
+- `openVocabStats()`: mở màn hình thống kê do C làm.
+- Đọc `game.state.vocab` lúc gọi `askQuiz` lần đầu, ghi bằng `game.setVocabState`.
+- CSS của quiz nằm trong `src/vocab/`, dùng biến CSS do B định nghĩa ở `styles/main.css` (kèm giá trị dự phòng).
+
+### Dữ liệu tĩnh (`src/data/*.js`, của C)
+Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp với dữ liệu theo id.
+- `plants.js`: `PLANTS = [{ tier, name, group: 'common' | 'rare', produce }]` (20 phần tử).
+- `mutations.js`: `MUTATION_INFO = { giant: { name, desc }, … }` và `FROSTFIRE_LABEL = 'Băng Hỏa'`.
+- `weathers.js`: `WEATHER_INFO = { 'silt-rain': { name }, … }`.
+- `cats.js`: `CAT_INFO = { tabby: { name }, … }`.
+- `clothing.js`: `CLOTHING = [{ id, slot, row, name }]` (125 phần tử).
+
+## Quy trình git
+- Repo git local ở `/home/phomaitrungmuoi/FarmLang`, nhánh `main`. A làm việc trực tiếp trên `main` và là người duy nhất merge. Chưa có remote GitHub (Q0). Khi có remote, A sẽ ghi lệnh push vào đây.
+- B và C mỗi người một git worktree **bên trong** thư mục repo (sandbox chỉ cho ghi trong thư mục này):
+  - B: `git worktree add .worktrees/agent-b -b agent-b main`, rồi làm trong `/home/phomaitrungmuoi/FarmLang/.worktrees/agent-b`.
+  - C: `git worktree add .worktrees/agent-c -b agent-c main`, rồi làm trong `/home/phomaitrungmuoi/FarmLang/.worktrees/agent-c`.
+- Commit nhỏ trên nhánh của mình, message dạng `[B] B-03: mô tả ngắn`. Các worktree dùng chung một repo, nên A thấy nhánh ngay, không cần push.
+- Lấy code mới của main về: trong worktree của mình chạy `git merge main`.
+- **Sửa FarmLangJob.md**: chỉ sửa bản ở thư mục main (`/home/phomaitrungmuoi/FarmLang/FarmLangJob.md`), không sửa bản trong worktree. Đọc lại file ngay trước khi sửa, sửa ngắn, rồi commit ngay chỉ file này:
+  `git -C /home/phomaitrungmuoi/FarmLang commit -m "[B] FarmLangJob: B-03 [r]" -- FarmLangJob.md`
+  Không đụng file nào khác trong thư mục main. Nếu gặp `index.lock`, chờ vài giây rồi thử lại.
+- A merge nhánh `agent-x` vào main khi: `node tests/run.js` qua, `index.html` chạy không lỗi console, và chỉ có file trong vùng của người đó thay đổi.
+- Server local để thử: A dùng cổng 8000 (thư mục main), B dùng 8001 (`.worktrees/agent-b`), C dùng 8002 (`.worktrees/agent-c`).
+- Báo cáo cho A: gửi tin cho session tên **A**.
+
+## Task
+
+### Agent A
+- [x] A-01 Khung repo, config.js, odds.js, economy.js, game.js tạm · Phụ thuộc: — · Xong khi: `node tests/run.js` qua, index.html chạy không lỗi console
+- [x] A-02 Viết FarmLangJob.md và giao việc cho B, C · Phụ thuộc: A-01 · Xong khi: B và C nhận tin
+- [ ] A-03 Lưu game: localStorage `farmlang-save-v1`, tự lưu mỗi 30 giây và khi đóng hoặc ẩn tab, offline tối đa 12 giờ, chống lùi giờ máy · Phụ thuộc: A-01 · Xong khi: reload giữ nguyên state; `savedAt` ở tương lai → offline = 0
+- [ ] A-04 Vòng lặp game: cây đại thụ 3 giây theo cấp, băng chuyền 30 giây và tối đa 10 hạt, bảo hiểm 12 phút, `rareSeed`, ngày 15 phút và thời tiết, tách tick trực tiếp với tick offline · Phụ thuộc: A-03 · Xong khi: các sự kiện bắn đúng; tab ẩn thì băng chuyền dừng còn ô đất vẫn lớn
+- [ ] A-05 Túi đồ (xếp chồng 99, tràn sang kho rồi thùng phân), `pickSeed`, `plant`/`harvestPlot` kèm `check`, tung đột biến khi cây lớn xong, `sell`, thưởng câu hỏi · Phụ thuộc: A-04 · Xong khi: chơi được vòng nhặt → trồng → thu → bán với UI tạm
+- [ ] A-06 Ghép UI của B và quiz của C vào main, triển khai GitHub Pages · Phụ thuộc: A-05, B-04, C-05, Q0 · Xong khi: link chơi chạy được vòng M1
+- Dự kiến M2: nâng cấp cây và mở ô · trại cá nhân · thùng ủ phân và phân bón · mèo (hộp, đặt, nhặt hạt, thân thiết, bán, ngưỡng). M3: nhà kho · trang phục · hoàn thiện offline · chỉnh cân bằng.
+
+### Agent B — đợt 1 (M1)
+- [ ] B-01 Khung cảnh theo wireframe: bố cục 6 khu, bảng màu và biến CSS (`--soil --grass --wood --wood-dark --path --accent --gold --text --radius --font`), font, responsive · Phụ thuộc: — · Xong khi: ở 1280×800 thấy đủ 6 khu đúng vị trí; ở 380px không tràn ngang; không lỗi console
+- [ ] B-02 Bộ hình SVG cho M1: cây đại thụ, băng chuyền có chuyển động, hạt 20 bậc (nhóm Thường và Quý khác nhau rõ; #6–8 có viền sáng), ô đất 4 trạng thái (khóa kèm giá, trống, đang lớn 3 giai đoạn, chín), 20 cây (dùng chung khung, khác màu và dáng) · Phụ thuộc: B-01 · Xong khi: `assets/preview.html` hiện đủ mọi hình
+- [ ] B-03 `src/ui/app.js` với `mountUI(root, { game, askQuiz })`:
+  - Băng chuyền chạy theo `state.belt`. Bấm hạt → `pickSeed`.
+  - Bấm ô trống → chọn hạt trong túi → `check` → `askQuiz` → `plant`.
+  - Bấm ô chín → `check` → `askQuiz` → `harvestPlot`.
+  - Thanh tiến độ lớn của từng ô.
+
+  Phụ thuộc: B-02 · Xong khi: với game.js tạm, hạt chạy trên băng chuyền và nhặt được; luồng trồng gọi đúng thứ tự
+- [ ] B-04 Thanh trên cùng (xu, ngày, đồng hồ ngày, thời tiết), bảng túi đồ 30 ô (chip đột biến), quầy bán hiện giá theo `plantPrice`/`producePrice`, toast lỗi từ `ERROR_TEXT` · Phụ thuộc: B-03 · Xong khi: bán được với game.js thật (A-05) và dùng được ở 380px
+- [ ] B-05 Thông báo hạt hiếm 3 mức theo sự kiện `rareSeed` (viền sáng / thông báo góc / toàn màn hình kèm âm thanh tự tổng hợp bằng Web Audio) · Phụ thuộc: B-03 · Xong khi: cả 3 mức hiện đúng khi bắn sự kiện giả
+- Dự kiến M2: vườn (trại) có mèo đi lại và tương tác sờ/ôm/chải · bảng nâng cấp kèm bảng xác suất · thùng ủ phân và phân bón · hộp mèo · hiệu ứng đột biến, ngày/đêm, thời tiết. M3: nhà kho · nhân vật và shop trang phục · cài đặt · hoàn thiện.
+
+### Agent C — đợt 1 (M1)
+- [ ] C-01 Bộ test đầy đủ trong `tests/run.js` (không dùng thư viện), gồm:
+  - Tổng xác suất mỗi cấp 1–500 bằng 1. Cấp 500 cho #20 = 0,1% và nhóm Thường = 1%. Mỗi bậc từ #6 trở lên không giảm qua từng cấp.
+  - Bảng xác suất theo cấp trong GDD khớp sau làm tròn.
+  - Giá nâng cấp và tổng đã tiêu, giá ô đất, giá cây, giá nông sản: khớp bảng GDD.
+  - `priceMultiplier`: Hoàng kim + Hỏa diễm = ×8; Băng Hỏa cộng thêm 5.
+  - `pityOdds`, tỉ lệ gói phân bón, `quizReward`.
+
+  Phụ thuộc: — · Xong khi: `node tests/run.js` qua, mỗi bảng số trong GDD có ít nhất một test
+- [ ] C-02 `src/data/` theo hợp đồng (20 cây và nông sản, 7 đột biến, 7 thời tiết, 12 mèo, 125 món trang phục), đúng tên trong GDD, kèm test khớp id và số lượng với config.js · Phụ thuộc: — · Xong khi: test qua
+- [ ] C-03 `data/vocab/{a1,a2,b1,b2}.json`, mỗi cấp ít nhất 150 từ, dạng `[{ "id": "a1-001", "hanzi": "學生", "pinyin": "xuéshēng", "vi": "học sinh", "pos": "N" }]`, kèm `data/vocab/README.md` ghi nguồn và giấy phép. Test kiểm: đủ trường, không trùng id, pinyin có dấu thanh, không có chữ giản thể phổ biến · Phụ thuộc: — · Xong khi: test qua
+- [ ] C-04 `src/vocab/leitner.js` (logic thuần): 5 hộp, 70% từ cũ / 30% từ mới, trọng số 5:4:3:2:1, chưa gặp đủ 10 từ thì toàn từ mới, đúng lên một hộp, sai về hộp 1 và quay lại sớm, đáp án nhiễu cùng bộ và cùng từ loại · Phụ thuộc: C-03 · Xong khi: test thống kê qua với rng gieo hạt
+- [ ] C-05 `src/vocab/quiz.js`: giao diện câu hỏi (chữ phồn thể to, pinyin bên dưới, 4 đáp án; sai thì hiện đáp án đúng 2 giây rồi đổi từ khác), `getDecks`/`setDecks`, lưu bằng `game.setVocabState`, dùng được ở 380px · Phụ thuộc: C-04 · Xong khi: `askQuiz()` trong trình duyệt chạy đúng luồng và resolve `{ firstTry }`
+- Dự kiến M2: test đột biến, thời tiết, thùng phân, mèo. M3: màn hình thống kê từ vựng · test offline.
+
+## Câu hỏi mở
+- [A] Q0 Chưa có quyền GitHub (token `gh` hết hạn, repo `farmlang` chưa có) · Trả lời: làm bằng git local trước. Người dùng đăng nhập lại `gh` xong thì A tạo repo, push và bật Pages.
+- [A] Q1 GDD không nói lúc nào là đêm (Huỳnh quang chỉ thấy rõ vào ban đêm) · Trả lời: 25% cuối mỗi ngày game là đêm (`NIGHT_START = 0.75`).
+- [A] Q2 Tiền ban đầu? · Trả lời: 0 xu. Hạt đầu tiên lấy từ băng chuyền.
+- [A] Q3 "2 + số câu đúng liên tiếp" có tính câu hiện tại không? · Trả lời: có. Câu đúng ngay đầu tiên được 3 xu, tối đa 20. `firstTry = false` → chuỗi về 0, không thưởng.
+- [A] Q4 Mèo trong kho có chiếm chỗ không? · Trả lời: mỗi con chiếm 1 ô kho.
+- [A] Q5 "Thu hoạch tất cả" khi túi đầy? · Trả lời: nông sản vào túi, tràn sang kho. Nếu cả hai đầy thì cây đó giữ nguyên trạng thái đầy.
+- [A] Q6 Cây tàn trong trại đi đâu? · Trả lời: thành món `withered` vào túi (tràn sang kho, rồi vào thùng phân), giải phóng chỗ trong trại.
+- [A] Q7 Tab ẩn có tính là "game đang mở" không? · Trả lời: không. Hơn 2 giây không tick thì tính như offline: cây đại thụ, băng chuyền, mèo và ngày dừng; ô đất và trại vẫn tính thời gian.
+- [A] Q8 Đột biến tung lúc nào? · Trả lời: lúc cây lớn xong, dùng thời tiết lúc trồng. Đột biến từ phân bón bón trong lúc cây đang lớn được giữ lại.
+- [A] Q9 Hạt có bán được không? · Trả lời: không. GDD chỉ nói bán cây và nông sản.
+
+## Nhật ký
+- 2026-12-06 [A] A-01, A-02: dựng repo local (main), config.js, odds.js, economy.js, game.js tạm, FarmLangJob.md. Chuyển tài liệu thiết kế cũ sang docs/GDD.md. Giao đợt 1 cho B và C.
