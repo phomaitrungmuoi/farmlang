@@ -16,4 +16,5 @@ Bốn bộ `a1.json`, `a2.json`, `b1.json`, `b2.json`, mỗi phần tử:
 
 - Danh sách do dự án tự soạn. Cách chia cấp tham khảo danh sách từ vựng TOCFL 華語八千詞 (國家華語測驗推動工作委員會): từ thông dụng của cấp đó, không sao chép tệp gốc. Cấp của từng từ là ước lượng, chưa đối chiếu từng dòng với bản TOCFL chính thức.
 - Pinyin và nghĩa tiếng Việt do dự án viết.
-- Giấy phép: theo giấy phép chung của dự án (chưa chọn, xem Câu hỏi mở Q12 trong FarmLangJob.md).
+- Giấy phép: bộ từ vựng trong `data/vocab/` phát hành theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mã nguồn và hình vẽ của dự án theo MIT (file `LICENSE` ở gốc repo).
+- Ghi công khi dùng lại: "Bộ từ vựng The FarmLang (https://github.com/phomaitrungmuoi/farmlang), CC BY 4.0", kèm ghi chú nếu có chỉnh sửa.
