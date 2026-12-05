@@ -218,8 +218,37 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
     Bản này là tư thế ngồi. Dáng đi, ngủ và được vuốt ve làm ở M2.
 
   Phụ thuộc: B-06 · Xong khi: `assets/preview.html` hiện đủ 20 hạt, 80 hình cây, 12 mèo, mỗi hình có nhãn tên
+  - **Bổ sung 2026-12-06:** người dùng nhắc lại: "render từng hình ảnh riêng cho từng loại hạt". Làm 20 hạt trước. Xong phần hạt thì chụp `.refs/b07-seeds.png` (preview, có nhãn tên) và báo A để chuyển người dùng duyệt, rồi mới làm cây và mèo. Ở 380px, hạt trên băng chuyền và trong túi to tối thiểu 28px để nhận ra loại. Hiệu ứng đột biến chồng lên trên (ánh màu, hạt sáng), không che mất hình hạt.
 
-### Agent B — đợt 2 (M2), làm sau B-06 và B-07
+- [ ] B-14 **Ưu tiên, làm ngay sau B-07, trước B-08.** Người dùng xem ảnh B-06 và yêu cầu: "làm cho các chi tiết tự nhiên hơn, game làm chi tiết hơn". Cảnh hiện còn nhiều đường thẳng, hình chữ nhật và mảng màu phẳng, nhìn giống sân gạch hơn nông trại. Mức cần đạt như 3 ảnh `.refs/ref-*.webp`. Cụ thể:
+  - **Bớt gạch, bớt đường thẳng:**
+    - Khu ô đất bỏ nền gạch đỏ kín, thay bằng nền đất và cỏ. Gạch chỉ dùng cho vài lối ngắn.
+    - Lối chính là đường đất hoặc đá lát rời, mép cong và không đều, cỏ lấn ra mép lối.
+    - Không còn đường thẳng dài cắt ngang map.
+  - **Mặt đất có chất liệu:**
+    - Cỏ có nhiều sắc xanh loang, có chỗ trụi lộ đất.
+    - Đất ô trồng có hòn đất, rãnh luống không đều.
+    - Gỗ hàng rào, quầy và viền ô có vân và mấu.
+    - Chân mọi vật có bóng tối mềm.
+  - **Sắp đặt tự nhiên:**
+    - Đồ trang trí không xếp thẳng hàng. Mỗi món lệch vị trí, to nhỏ và nghiêng khác nhau một chút.
+    - Cỏ, hoa, đá mọc thành cụm dày ở chân hàng rào, gốc cây, mép lối, thưa dần ra giữa bãi.
+  - **Thêm chi tiết nhỏ:**
+    - Cỏ ba lá, sỏi, vũng nước, cành khô, lá rụng, nấm, tổ chim, dây leo trên hàng rào, bướm đêm quanh đèn.
+    - Một ao nhỏ hoặc con suối có bèo, đá và lau sậy.
+  - **Viền map:** rừng cây dày, nhiều lớp đậm dần vào trong, không có mép cắt cứng.
+  - **Có sự sống:**
+    - Cỏ và hoa đung đưa lệch nhịp nhau. Bướm bay, chim sà xuống rồi bay đi, lá rơi từ cây đại thụ, mặt nước gợn.
+    - Chỉ thỉnh thoảng mới có, không lấp lánh liên tục.
+  - **Ánh sáng:**
+    - Nắng chiếu từ một hướng cố định, mọi bóng đổ cùng hướng.
+    - Ban ngày ấm. Ban đêm xanh tối, đèn lồng sáng. Ngày/đêm đầy đủ vẫn làm ở B-12.
+  - **Giữ bố cục:** giữ nguyên lối đi, va chạm và vị trí các khu. Nếu buộc phải dời, nhân vật vẫn phải tới được mọi chỗ (test C-11 phải qua).
+  - **Hiệu năng như B-06:** trang trí tĩnh gom vào lớp nền, animation chỉ dùng transform và opacity, 380px vẫn mượt.
+
+  Phụ thuộc: B-07 · Xong khi: chụp `.refs/b14-1280.png` và `.refs/b14-380.png`, báo A để chuyển người dùng duyệt
+
+### Agent B — đợt 2 (M2), làm sau B-07 và B-14
 Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B-07.
 - [ ] B-08 Vườn (trại cá nhân) · Phụ thuộc: B-07 · Xong khi: với game thật, đặt cây, thu tất cả và tương tác mèo đều chạy đúng; dùng được ở 380px
   - 7 chỗ hiện cây trưởng thành, mỗi chỗ có thanh chu kỳ 5 phút và số lượt còn lại.
@@ -270,6 +299,15 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   - In ra: xu mỗi giờ, thời gian đạt cấp 100/200/500, thời điểm có con mèo đầu tiên, tỉ lệ cây có đột biến.
   - Chạy riêng (`node tests/sim.js --hours 50`), không nằm trong `node tests/run.js`.
 - [x] C-10 Dòng giấy phép trong `data/vocab/README.md`: bộ từ vựng theo CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), ghi rõ cách ghi công (tên dự án The FarmLang, link repo). Q12 đã được trả lời · Phụ thuộc: — · Xong khi: README không còn ghi "chưa chọn"
+- [ ] C-11 Test cho thế giới đi lại của B-13. Import `blocked`, `step`, `SPEED` từ `src/ui/player.js` và vị trí các khu từ `src/ui/world.js`; chỉ đọc, không sửa file của B. Cần test:
+  - Đi chéo không nhanh hơn đi thẳng.
+  - Không đi xuyên hàng rào, ô đất hay đồ vật có va chạm.
+  - `PLAYER_START` không nằm trong vật cản.
+  - Tìm đường (BFS trên lưới khoảng 8px, dùng `blocked`) từ `PLAYER_START` tới vùng tương tác của mọi chỗ: 12 ô đất, các quầy, băng chuyền, thùng ủ, kho, cây đại thụ, vườn. Khoảng cách tương tác lấy theo code của B trong `src/ui/app.js`.
+
+  Nếu module UI cần DOM khi import thì báo A, không sửa `src/ui`. Test này giúp B-14 sửa bản đồ mà không chặn mất lối.
+
+  Xong khi: test chạy trong `node tests/run.js`, báo A số test
 
 ## Câu hỏi mở
 - [A] Q0 Chưa có quyền GitHub (token `gh` hết hạn, repo `farmlang` chưa có) · Trả lời: xong. Người dùng đã đăng nhập lại; A tạo repo public, push main, bật Pages (build ok, HTTP 200).
@@ -310,3 +348,4 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - 2026-12-06 [A] Gộp agent-c (C-10): data/vocab/README.md ghi CC BY 4.0 và cách ghi công.
 - 2026-12-06 [B] B-06 + B-13: cảnh thành thế giới 1440×960 có va chạm, camera theo nhân vật, cây đại thụ/băng chuyền/kho/thùng ủ chi tiết. Nhân vật 4 hướng vẽ theo lớp (5 ô trang phục), WASD/mũi tên + E/Space, I mở túi, Esc đóng, phím 1–9 chọn hạt; 380px có cần ảo + nút hành động đổi nhãn. Đã chơi trọn vòng M1 bằng bàn phím (nhặt → trồng → thu → bán → mở ô) và nhặt hạt bằng cần ảo ở 380px. Ảnh: `.refs/b06-1280.png`, `.refs/b06-380.png`.
 - 2026-12-06 [A] Gộp agent-b (B-06, B-13), 337 test qua. A tự chơi thử: bàn phím đi lại, va chạm ô đất và hàng rào, camera theo, nhặt hạt bằng E, mở bảng mua ô, Esc đóng, trồng hạt qua quiz, gợi ý thời gian còn lại; ở 380px cần ảo đi được, nút hành động nhặt hạt, không tràn ngang; không lỗi console. Ảnh gửi người dùng duyệt.
+- 2026-12-06 [A] Người dùng duyệt ảnh B-06, yêu cầu "làm cho các chi tiết tự nhiên hơn, game làm chi tiết hơn, render từng hình ảnh riêng cho từng loại hạt". B-07: làm 20 hạt trước, gửi ảnh duyệt. Thêm B-14 (cảnh tự nhiên hơn, trước M2) và C-11 (test đi tới được mọi chỗ).
