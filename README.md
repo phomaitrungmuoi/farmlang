@@ -20,3 +20,8 @@ Rồi mở http://localhost:8000/
 ```bash
 node tests/run.js
 ```
+
+## Giấy phép
+
+- Mã nguồn và hình vẽ: [MIT](LICENSE).
+- Bộ từ vựng trong `data/vocab/`: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Nguồn và cách soạn: [data/vocab/README.md](data/vocab/README.md).
