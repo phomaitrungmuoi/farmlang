@@ -168,6 +168,41 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
   Phụ thuộc: B-02 · Xong khi: với game.js tạm, hạt chạy trên băng chuyền và nhặt được; luồng trồng gọi đúng thứ tự
 - [ ] B-04 Thanh trên cùng (xu, ngày, đồng hồ ngày, thời tiết), bảng túi đồ 30 ô (chip đột biến), quầy bán hiện giá theo `plantPrice`/`producePrice`, toast lỗi từ `ERROR_TEXT` · Phụ thuộc: B-03 · Xong khi: bán được với game.js thật (A-05) và dùng được ở 380px
 - [ ] B-05 Thông báo hạt hiếm 3 mức theo sự kiện `rareSeed` (viền sáng / thông báo góc / toàn màn hình kèm âm thanh tự tổng hợp bằng Web Audio) · Phụ thuộc: B-03 · Xong khi: cả 3 mức hiện đúng khi bắn sự kiện giả
+- [ ] B-06 **Ưu tiên, làm ngay sau task đang dở.** Làm lại cảnh theo phản hồi của người dùng. Người dùng xem ảnh chụp B-01 (`.refs/feedback-1.png`) và nhận xét: "ô trồng hơi to, cây đại thụ nhìn chán quá, map nhìn đơn giản quá, thêm chi tiết đi". Mức chi tiết cần đạt: như 3 ảnh tham khảo `.refs/ref-*.webp`. Cụ thể:
+  - **Ô đất** nhỏ lại khoảng 30% (ở 1280×800 mỗi ô rộng không quá 80px), khoảng cách giữa các ô rộng hơn, có lối gạch chạy giữa các hàng. Nhìn theo góc 3/4: mặt đất có rãnh luống, mặt trước viền gỗ dày. Ô khóa tối hơn, có cỏ dại mọc lởm chởm và biển giá treo.
+  - **Cây đại thụ** là điểm nhấn của cả map:
+    - Cao khoảng 40% chiều cao màn hình, tràn ra ngoài khung.
+    - Tán gồm nhiều cụm lá chồng nhau: ít nhất 3 sắc xanh, rìa trên có mảng nắng vàng, phía dưới tối hơn.
+    - Thân to, hơi xoắn, có vân vỏ, rễ trồi bò ra mặt đất. Hốc cây phát sáng ấm.
+    - Hạt phát sáng treo trên cành. Lá đung đưa nhẹ, thỉnh thoảng rơi một chiếc lá.
+    - Bóng đổ lớn dưới gốc. Một máng gỗ nối từ cây xuống đầu băng chuyền để hạt rơi ra đó.
+    - Thanh bảo hiểm là một tấm bảng gỗ treo cạnh cây.
+  - **Nền map**:
+    - Cỏ không phẳng: có mảng sáng tối, bụi cỏ cao, cụm hoa dại nhiều màu, đá cuội, nấm.
+    - Lối lát gạch nối các khu: cửa hàng ↔ ô đất ↔ vườn ↔ băng chuyền. Hàng rào gỗ có cổng bao quanh khu ô đất.
+    - Đồ trang trí rải rác: đống rơm, thùng gỗ, bao tải hạt, xô tưới, gốc cây, chậu hoa, đèn lồng, bù nhìn.
+    - Cây bụi và cây nhỏ ở viền map để đóng khung.
+  - **Các khu**:
+    - Vườn: bên trong có lối đá, hoa, mép cỏ.
+    - Nhà kho: to hơn, mái ngói, cửa sổ, ống khói.
+    - Băng chuyền: khung gỗ, con lăn có rãnh chuyển động, bánh răng ở hai đầu, đinh tán.
+    - Thùng ủ phân: có nắp, hơi bốc nhẹ.
+  - **Ánh sáng và chiều sâu**: mọi vật có bóng đổ mềm. Có lớp nắng chiều ấm phủ toàn cảnh và viền tối nhẹ ở mép màn hình. Vật ở phía dưới vẽ đè lên vật ở phía trên.
+  - **Hiệu năng**: gom trang trí tĩnh vào một lớp SVG nền. Animation chỉ dùng `transform` và `opacity`. Ở 380px được ẩn bớt trang trí, nhưng vẫn phải dùng được.
+
+  Phụ thuộc: B-02 · Xong khi: chụp cảnh ở 1280×800 và 380px, lưu vào `.refs/b06-1280.png` và `.refs/b06-380.png`, rồi báo A; A chuyển cho người dùng duyệt
+- [ ] B-07 **Ưu tiên, làm sau B-06.** Người dùng yêu cầu: "nhớ làm hình ảnh riêng cho từng hạt, từng cây khi lớn, từng con mèo nhé". Không dùng chung một khung rồi chỉ đổi màu. Mỗi hình phải nhận ra được là loại nào:
+  - **20 hạt**, mỗi bậc một hình gắn với cây của nó: hạt hướng dương có sọc, đài sen có lỗ, bào tử dương xỉ, củ sâm tí hon, nụ quỳnh, v.v. Bậc càng hiếm thì hình càng cầu kỳ và sáng hơn.
+  - **20 cây × 4 giai đoạn** (mầm → cây non → ra nụ → trưởng thành), mỗi giai đoạn là hình riêng của đúng cây đó: dáng lá, màu, hoa, quả. Ví dụ: tre vươn đốt, sen nổi trên chậu nước, xương rồng mọc tay, lan hài có túi hoa, hoa xác thối nở to đỏ đốm trắng, Ưu Đàm là chùm hoa trắng li ti phát sáng. Ô đất chọn giai đoạn theo `grownMs / growMs` (dưới 25%, dưới 60%, dưới 100%, chín). Hình trưởng thành dùng lại trong túi đồ và trong trại.
+  - **12 mèo**, mỗi giống một hình riêng đúng đặc điểm:
+    - Mướp: sọc vằn. Mun: đen tuyền, mắt vàng. Tam thể: ba màu loang.
+    - Anh lông ngắn: xám xanh, mặt tròn. Ba Tư: lông xù, mặt tịt. Xiêm: thân kem, mặt và tai sẫm.
+    - Ragdoll: lông dài, mắt xanh. Maine Coon: to, tai có chỏm lông. Scottish Fold: tai cụp.
+    - Bengal: đốm báo. Sphynx: không lông, da nhăn. Savannah: chân dài, tai to, đốm.
+
+    Bản này là tư thế ngồi. Dáng đi, ngủ và được vuốt ve làm ở M2.
+
+  Phụ thuộc: B-06 · Xong khi: `assets/preview.html` hiện đủ 20 hạt, 80 hình cây, 12 mèo, mỗi hình có nhãn tên
 - Dự kiến M2: vườn (trại) có mèo đi lại và tương tác sờ/ôm/chải · bảng nâng cấp kèm bảng xác suất · thùng ủ phân và phân bón · hộp mèo · hiệu ứng đột biến, ngày/đêm, thời tiết. M3: nhà kho · nhân vật và shop trang phục · cài đặt · hoàn thiện.
 
 ### Agent C — đợt 1 (M1)
@@ -217,3 +252,4 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - 2026-12-06 [A] Tạo repo public github.com/phomaitrungmuoi/farmlang, push main, bật GitHub Pages. Merge agent-c (C-03). Q0 xong, Q12 chờ người dùng.
 - 2026-12-06 [C] C-04: src/vocab/leitner.js (pickWord, recordAnswer, makeChoices, masteredCount); test thống kê 70/30, trọng số 5:4:3:2:1, từ sai quay lại sau 2 câu, đáp án nhiễu cho cả 812 từ qua.
 - 2026-12-06 [C] C-05: src/vocab/quiz.js + quiz.css. Thử trên trình duyệt (8002): sai → hiện đáp án 2 giây rồi đổi từ, đúng → resolve { firstTry }, phím 1–4, setDecks lọc giá trị lạ, 380px không tràn, không lỗi console. Chưa làm openVocabStats (M3).
+- 2026-12-06 [A] Thêm B-06 (làm lại cảnh theo phản hồi người dùng: ô nhỏ lại, cây đại thụ, thêm chi tiết map) và B-07 (hình riêng cho 20 hạt, 20 cây × 4 giai đoạn, 12 mèo).
