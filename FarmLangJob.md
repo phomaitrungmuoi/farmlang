@@ -154,7 +154,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - Dự kiến M2: nâng cấp cây và mở ô · trại cá nhân · thùng ủ phân và phân bón · mèo (hộp, đặt, nhặt hạt, thân thiết, bán, ngưỡng). M3: nhà kho · trang phục · hoàn thiện offline · chỉnh cân bằng.
 
 ### Agent B — đợt 1 (M1)
-- [ ] B-01 Khung cảnh theo wireframe: bố cục 6 khu, bảng màu và biến CSS (`--soil --grass --wood --wood-dark --path --accent --gold --text --radius --font`), font, responsive · Phụ thuộc: — · Xong khi: ở 1280×800 thấy đủ 6 khu đúng vị trí; ở 380px không tràn ngang; không lỗi console
+- [~] B-01 Khung cảnh theo wireframe: bố cục 6 khu, bảng màu và biến CSS (`--soil --grass --wood --wood-dark --path --accent --gold --text --radius --font`), font, responsive · Phụ thuộc: — · Xong khi: ở 1280×800 thấy đủ 6 khu đúng vị trí; ở 380px không tràn ngang; không lỗi console
 - [ ] B-02 Bộ hình SVG cho M1: cây đại thụ, băng chuyền có chuyển động, hạt 20 bậc (nhóm Thường và Quý khác nhau rõ; #6–8 có viền sáng), ô đất 4 trạng thái (khóa kèm giá, trống, đang lớn 3 giai đoạn, chín), 20 cây (dùng chung khung, khác màu và dáng) · Phụ thuộc: B-01 · Xong khi: `assets/preview.html` hiện đủ mọi hình
 - [ ] B-03 `src/ui/app.js` với `mountUI(root, { game, askQuiz })`:
   - Băng chuyền chạy theo `state.belt`. Bấm hạt → `pickSeed`.
