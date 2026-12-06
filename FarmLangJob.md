@@ -382,7 +382,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - Kiểm tra lại `src/data/clothing.js` đủ 125 tên khớp GDD.
 
   Xong khi: test chạy trong `node tests/run.js`, báo A số test và lỗi core nếu có (không sửa src/core).
-- [ ] C-14 **Làm ngay.** Dữ liệu nhóm độ hiếm và test theo Q18:
+- [r] C-14 **Làm ngay.** Dữ liệu nhóm độ hiếm và test theo Q18:
   - **Tạo `src/data/rarity.js`:**
     - `RARITIES`: 5 nhóm, mỗi nhóm có `id`, `name`, `from`, `to`, `aura`:
       - `common` Thường #1–4, trắng.
@@ -476,3 +476,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [A] Gộp agent-b (B-19 cài đặt, thống kê, tóm tắt khi vắng), 433 test qua. Ghi nhận: quiz.js giữ `vocab` trong module, nên sau `game.reset()` phải tải lại trang (B đã làm vậy).
 - 2026-12-06 [A] B xong cả 3 task M3. A chạy mô phỏng cân bằng (Q17), hỏi người dùng mục tiêu nhịp lên cấp 500.
 - 2026-12-06 [A] Người dùng đổi luật (Q18): vườn thu vô hạn và nhổ được cây, 5 nhóm độ hiếm chỉ để hiển thị, bỏ khúc cây; chọn nhịp cấp 500 khoảng 30–40 giờ (Q17). Core: bỏ `FARM.harvests` và luật cây tàn, thêm `uprootFarm`, save cũ tự bỏ `harvestsLeft`. Commit ở main local, chưa push cho tới khi C-14 sửa 5 test cũ. Giao B-20, C-14, A-09.
+- 2026-12-06 [C] C-14 xong (branch agent-c): `src/data/rarity.js` (RARITIES, rarityOf) và 8 test; bỏ test 50 lượt và cây tàn, thêm test thu vô hạn, save cũ có `harvestsLeft`, `uprootFarm` (bậc, đột biến, túi rồi kho, bag-full, not-found, dùng lại chỗ); sim.js nhổ cây kém nhất khi vườn đầy. 451 test qua. Sim 80 giờ: Vườn (#8+) đạt cấp 500 sau 9,0 giờ, 6,35 triệu xu/giờ.
