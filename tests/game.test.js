@@ -317,4 +317,92 @@ check('cây tàn rời vườn, cây khác giữ nguyên spot', spots() === '1:0
   game.moveToFarm(10);
   check('chỗ của cây tàn dùng lại được (vào chỗ 1)', res.ok && game.state.farm.plants.at(-1).spot === 1);
 }
+// ---------- nhà kho (M3) ----------
+
+const total = (kind, tier) => [...game.state.bag, ...game.state.storage.items]
+  .filter((x) => x.kind === kind && x.tier === tier).reduce((a, x) => a + x.count, 0);
+
+loadWith({
+  bag: [item(10, 'seed', 3, 60), item(11, 'plant', 5, 2, ['gold'])],
+  storage: { upgrades: 0, items: [item(20, 'seed', 3, 50), item(21, 'plant', 5, 1, ['frost'])] },
+});
+{
+  const r = game.moveItem(10, 'storage');
+  const seeds = game.state.storage.items.filter((x) => x.kind === 'seed' && x.tier === 3);
+  check('moveItem túi → kho: dồn vào chồng cùng loại, tối đa 99 mỗi ô', r.ok && r.moved === 60 &&
+    seeds.map((x) => x.count).join() === '99,11' && !game.state.bag.some((x) => x.id === 10));
+  check('id chồng ở đích giữ nguyên', seeds[0].id === 20);
+  const g = game.moveItem(11, 'storage', 1);
+  const plants = game.state.storage.items.filter((x) => x.kind === 'plant');
+  check('chuyển một phần (count = 1), còn lại ở túi', g.moved === 1 && game.state.bag.find((x) => x.id === 11)?.count === 1);
+  check('khác bộ đột biến thì không chồng chung', plants.length === 2 && plants.every((x) => x.count === 1));
+  const back = game.moveItem(20, 'bag', 30);
+  check('moveItem kho → túi chạy chiều ngược lại', back.ok && back.moved === 30 && game.state.bag.some((x) => x.kind === 'seed' && x.count === 30));
+  check('tổng số hạt không đổi sau các lần chuyển', total('seed', 3) === 110);
+  check('chuyển sang chính chỗ đang đứng → moved 0', game.moveItem(20, 'storage').moved === 0);
+  check('count không hợp lệ → bad-count', game.moveItem(20, 'bag', 0).error === 'bad-count' && game.moveItem(20, 'bag', 1.5).error === 'bad-count');
+  check('đích lạ → wrong-kind', game.moveItem(20, 'farm').error === 'wrong-kind');
+  check('id lạ → not-found', game.moveItem(999, 'bag').error === 'not-found');
+}
+
+loadWith({ bag: [item(10, 'seed', 3, 50)], storage: { upgrades: 0, items: fullList(STORAGE.slots, 200) } });
+{
+  const r = game.moveItem(10, 'storage');
+  check('kho đầy → storage-full, túi không mất đồ', r.error === 'storage-full' && game.state.bag[0].count === 50);
+}
+loadWith({ bag: fullList(BAG_SLOTS, 100), storage: { upgrades: 0, items: [item(10, 'seed', 3, 7)] } });
+{
+  const r = game.moveItem(10, 'bag');
+  check('túi đầy → bag-full, kho không mất đồ', r.error === 'bag-full' && game.state.storage.items[0].count === 7);
+}
+loadWith({
+  bag: fullList(BAG_SLOTS - 1, 100).concat([item(150, 'seed', 3, 90)]),
+  storage: { upgrades: 0, items: [item(10, 'seed', 3, 40)] },
+});
+{
+  // Túi đầy ô nhưng chồng hạt #3 còn 9 chỗ: chuyển được 9, 31 hạt ở lại kho
+  const r = game.moveItem(10, 'bag');
+  check('đích còn ít chỗ → chuyển phần vừa đủ, phần dư ở lại', r.moved === 9 && game.state.storage.items[0].count === 31 && total('seed', 3) === 130);
+}
+
+loadWith({
+  cats: [cat(50, 'tabby'), cat(51, 'black')], farm: { plants: [], cats: [50] },
+  storage: { upgrades: 0, items: fullList(STORAGE.slots - 1, 200) }, bag: [item(10, 'seed', 3, 5)],
+});
+{
+  check('mèo trong kho chiếm 1 ô: 99 ô đồ + 1 mèo = đầy', game.moveItem(10, 'storage').error === 'storage-full');
+  check('kho đầy → không cất thêm mèo được', game.placeCat(50, false).error === 'storage-full');
+  game.placeCat(51, true);
+  check('đưa mèo ra vườn → trả lại 1 ô kho', game.moveItem(10, 'storage').ok);
+}
+
+loadWith({ money: 5_000 + 10_000 + 3 });
+{
+  check('nâng kho lần 1: trừ 5.000 xu, +50 ô', game.upgradeStorage().ok && game.state.money === 10_003 && game.state.storage.upgrades === 1);
+  check('nâng kho lần 2: trừ 10.000 xu', game.upgradeStorage().ok && game.state.money === 3 && game.state.storage.upgrades === 2);
+  check('thiếu tiền (cần 20.000) → no-money, không đổi', game.upgradeStorage().error === 'no-money' && game.state.money === 3 && game.state.storage.upgrades === 2);
+}
+loadWith({ storage: { upgrades: 1, items: fullList(STORAGE.slots + STORAGE.step - 1, 200) }, bag: [item(10, 'seed', 3, 1), item(11, 'seed', 4, 1)] });
+check('sau 1 lần nâng: chứa đúng 150 ô', game.moveItem(10, 'storage').ok && game.moveItem(11, 'storage').error === 'storage-full');
+
+// ---------- trang phục (M3) ----------
+
+loadWith({ money: 100 + 150 + 250_000 });
+{
+  check('mua hair-1 (hàng 1) trừ 100 xu', game.buyClothing('hair-1').ok && game.state.money === 150 + 250_000);
+  check('mua hat-2 (hàng 2) trừ 150 xu', game.buyClothing('hat-2').ok && game.state.money === 250_000);
+  check('mua glasses-25 (hàng 25) trừ 250.000 xu', game.buyClothing('glasses-25').ok && game.state.money === 0);
+  check('đã mua thì vào danh sách owned', ['hair-1', 'hat-2', 'glasses-25'].every((id) => game.state.clothing.owned.includes(id)));
+  check('mua lại → owned', game.buyClothing('hair-1').error === 'owned');
+  check('thiếu tiền → no-money, không thêm món', game.buyClothing('top-1').error === 'no-money' && !game.state.clothing.owned.includes('top-1'));
+  for (const bad of ['hair-0', 'hair-26', 'hair-03', 'shoes-1', 'hair', '', 'hat-2-x']) {
+    check(`id lạ "${bad}" → not-found`, game.buyClothing(bad).error === 'not-found');
+  }
+
+  check('equip món đã có', game.equip('hair', 'hair-1').ok && game.state.clothing.equipped.hair === 'hair-1');
+  check('equip món chưa có → not-owned', game.equip('top', 'top-1').error === 'not-owned' && game.state.clothing.equipped.top === null);
+  check('equip món sai ô → not-owned', game.equip('hat', 'hair-1').error === 'not-owned' && game.state.clothing.equipped.hat !== 'hair-1');
+  check('equip(slot, null) tháo được', game.equip('hair', null).ok && game.state.clothing.equipped.hair === null);
+  check('ô lạ → not-found', game.equip('shoes', null).error === 'not-found');
+}
 store.clear();

@@ -1,4 +1,5 @@
 // C-02: src/data/ khớp id và số lượng với config.js, đúng tên trong GDD.
+import { readFileSync } from 'node:fs';
 import { check } from './lib.js';
 import { TIER_COUNT, COMMON_TIERS, MUTATIONS, WEATHERS, CATS, CLOTHING_SLOTS, CLOTHING_PRICES } from '../src/core/config.js';
 import { PLANTS } from '../src/data/plants.js';
@@ -42,3 +43,19 @@ check('CLOTHING: hat-2 = Nón lá (mặc định)', byId['hat-2'] === 'Nón lá'
 check('CLOTHING: tên khớp GDD (góc bảng)', byId['hair-1'] === 'Tóc ngắn gọn' && byId['glasses-1'] === 'Kính gọng tròn' &&
   byId['hair-25'] === 'Tóc tinh vân' && byId['glasses-25'] === 'Kính tinh vân' && byId['top-17'] === 'Áo dài' &&
   byId['bottom-14'] === 'Quần ủng làm vườn');
+
+// Đối chiếu từng ô bảng "Shop trang phục" trong docs/GDD.md: 25 hàng × 5 ô tên, cùng giá theo hàng.
+{
+  const gdd = readFileSync(new URL('../docs/GDD.md', import.meta.url), 'utf8').split('\n');
+  const head = gdd.findIndex((l) => l.startsWith('| # | Giá (xu) | Tóc'));
+  const rows = [];
+  for (let i = head + 2; gdd[i]?.startsWith('|'); i++) rows.push(gdd[i].split('|').slice(1, -1).map((c) => c.trim()));
+  const wrong = [];
+  rows.forEach((r, i) => CLOTHING_SLOTS.forEach((slot, k) => {
+    if (byId[`${slot}-${i + 1}`] !== r[2 + k]) wrong.push(`${slot}-${i + 1}: "${byId[`${slot}-${i + 1}`]}" ≠ "${r[2 + k]}"`);
+  }));
+  check('bảng trang phục GDD có 25 hàng', rows.length === 25);
+  check('CLOTHING: đủ 125 tên khớp từng ô bảng GDD', wrong.length === 0, wrong.join('; '));
+  check('giá trang phục theo hàng khớp cột Giá của GDD',
+    rows.every((r, i) => Number(r[1].replace(/\./g, '')) === CLOTHING_PRICES[i]));
+}
