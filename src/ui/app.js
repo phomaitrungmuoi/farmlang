@@ -13,7 +13,7 @@ import { tierOdds } from '../core/odds.js';
 import { PLANTS } from '../data/plants.js';
 
 const LEAVE_MS = 300;
-const SEED_PX = 40;
+const SEED_PX = 48; // ≥ 28px trên màn 380px (camera thu còn 0,6)
 const REACH = 46; // khoảng cách tối đa từ chân tới vật để tương tác
 const PICK_TO = { storage: 'Túi đầy, hạt đã vào nhà kho', compost: 'Túi và kho đầy, hạt đã vào thùng ủ phân' };
 

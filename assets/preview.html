@@ -13,22 +13,33 @@
     figcaption { font-size: 11px; font-weight: 800; }
     .s40 svg { width: 56px; height: 56px; margin: auto; }
     .s100 svg { width: 96px; height: 96px; margin: auto; }
+    .s64 svg { width: 72px; height: 72px; margin: auto; }
+    .s64 { width: 104px; }
+    .tiny figure svg { width: 28px; height: 28px; margin: auto; }
+    .plant-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .plant-row > b { width: 150px; color: var(--text-light); text-shadow: 0 1px 0 var(--line); font-size: 13px; }
     .plotfig { width: 130px; position: relative; }
     .plotfig .plot { pointer-events: none; }
     .wide svg { width: 150px; }
-    .demo-belt { position: relative; height: 150px; max-width: 900px; }
+    .demo-belt { position: relative; display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+    .demo-belt .belt { position: relative; width: min(800px, 100%); height: 92px; }
+    .demo-belt .tree { position: relative; width: 260px; height: 295px; }
   </style>
 </head>
 <body>
   <h1>Bộ hình SVG — M1</h1>
   <h2>Cây đại thụ và băng chuyền (hạt chạy từ phải sang trái)</h2>
   <div class="belt-zone demo-belt" id="belt"></div>
-  <h2>Hạt 20 bậc (Thường #1–5 · Quý #6–20 · #6–8 viền sáng)</h2>
+  <h2>20 hạt — mỗi hạt gắn với cây của nó (Thường #1–5 · Quý #6–20)</h2>
   <div class="row" id="seeds"></div>
-  <h2>Ô đất: khóa, trống, đang lớn 3 giai đoạn, chín</h2>
+  <h2>Hạt ở cỡ nhỏ nhất (28px, như trên băng chuyền ở màn 380px)</h2>
+  <div class="row tiny" id="seeds-small"></div>
+  <h2>Ô đất: khóa, trống, mầm, cây non, ra nụ, chín</h2>
   <div class="row" id="plots"></div>
-  <h2>20 cây (chín)</h2>
-  <div class="row" id="plants"></div>
+  <h2>20 cây × 4 giai đoạn (mầm · cây non · ra nụ · trưởng thành)</h2>
+  <div id="plants"></div>
+  <h2>12 mèo (tư thế ngồi)</h2>
+  <div class="row" id="cats"></div>
   <h2>Món trong túi đồ</h2>
   <div class="row" id="items"></div>
   <h2>Cửa hàng, thùng phân, nhà kho</h2>
@@ -55,16 +66,18 @@
       tiers.map((t, i) => `<div class="seed${t >= RARE_NOTICE.glow ? ' glow' : ''}" style="transform:translateX(${60 + i * 95}px)">${seedSVG(t)}</div>`).join('')
     }</div></div><div class="tree">${treeSVG()}</div>`;
 
-    $('seeds').innerHTML = Array.from({ length: 20 }, (_, i) => i + 1).map((t) =>
-      fig('s40', `<div class="${t >= 6 && t <= 8 ? 'seed glow' : ''}" style="position:static;margin:0;width:56px;height:56px">${seedSVG(t)}</div>`, `#${t}`)).join('');
+    $('seeds').innerHTML = PLANTS.map((p) => fig('s64', seedSVG(p.tier), `#${p.tier} ${p.name}`)).join('');
+    $('seeds-small').innerHTML = PLANTS.map((p) => fig('', seedSVG(p.tier), `#${p.tier}`)).join('');
 
     $('plots').innerHTML = [
       ['Khóa', { state: 'locked' }, '500 xu'], ['Trống', { state: 'empty' }],
-      ['Lớn 1/3', { state: 'growing', tier: 7, stage: 1 }], ['Lớn 2/3', { state: 'growing', tier: 7, stage: 2 }],
-      ['Lớn 3/3', { state: 'growing', tier: 7, stage: 3 }], ['Chín', { state: 'ripe', tier: 7 }],
+      ['Mầm (<25%)', { state: 'growing', tier: 7, stage: 1 }], ['Cây non (<60%)', { state: 'growing', tier: 7, stage: 2 }],
+      ['Ra nụ (<100%)', { state: 'growing', tier: 7, stage: 3 }], ['Chín', { state: 'ripe', tier: 7 }],
     ].map(([cap, o, price]) => fig('plotfig', `<div class="plot${o.state === 'ripe' ? ' ripe' : ''}">${plotSVG(o)}${price ? `<span class="plot-price">${price}</span>` : ''}</div>`, cap)).join('');
 
-    $('plants').innerHTML = PLANTS.map((p) => fig('s100', plantSVG(p.tier), `#${p.tier} ${p.name}`)).join('');
+    const STAGE_NAMES = ['Mầm', 'Cây non', 'Ra nụ', 'Trưởng thành'];
+    $('plants').innerHTML = PLANTS.map((p) => `<div class="plant-row"><b>#${p.tier} ${p.name}</b>${
+      STAGE_NAMES.map((n, i) => fig('s100', plantSVG(p.tier, i + 1), `${p.name} · ${n}`)).join('')}</div>`).join('');
 
     $('items').innerHTML = [
       { kind: 'seed', tier: 9, mutations: [] }, { kind: 'plant', tier: 10, mutations: ['gold'] },
