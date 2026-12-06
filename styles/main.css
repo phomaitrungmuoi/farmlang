@@ -326,6 +326,14 @@ svg { display: block; }
 .odds-table td { padding: 2px 4px; border-bottom: 1px solid rgba(74, 44, 23, .15); }
 .odds-table td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .odds-table tr.rare td { color: #5b2fa8; }
+.odds-table th { text-align: right; font-size: 12px; padding: 2px 4px; }
+.odds-table th:first-child { text-align: left; }
+.odds-compare td:nth-child(2) { text-align: right; opacity: .75; }
+.odds-compare td:not(:first-child) { white-space: nowrap; }
+.odds-compare td.up { color: #2f7a2a; font-weight: 800; }
+.odds-compare td.up::before { content: '▲ '; font-size: 9px; }
+.odds-compare td.down { color: #a8442f; }
+.odds-compare td.down::before { content: '▼ '; font-size: 9px; }
 .slot-key {
   position: absolute; left: 3px; top: 2px; font: inherit; font-size: 10px; font-weight: 900;
   padding: 0 4px; border-radius: 5px; background: var(--paper); border: 1.5px solid var(--line);

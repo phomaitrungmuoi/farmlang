@@ -17,7 +17,7 @@ export const PLAYER_START = { x: 790, y: 730 };
 export const COMPOST = { x: 60, y: 60, w: 112, h: 112 };
 export const STALLS = [
   { id: 'sell', name: 'Quầy bán' },
-  { id: 'upgrade', name: 'Nâng cấp cây', soon: true },
+  { id: 'upgrade', name: 'Nâng cấp cây' },
   { id: 'cat', name: 'Hộp mèo', soon: true },
   { id: 'clothes', name: 'Trang phục', soon: true },
 ].map((s, i) => ({ ...s, x: 420 + i * 186, y: 30, w: 160, h: 133 }));

@@ -8,8 +8,8 @@ import { mountRare } from './rare.js';
 import { mountGarden } from './garden.js';
 import { toast, openPanel, mmss, fmt } from './widgets.js';
 import { ERROR_TEXT } from '../core/game.js';
-import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START } from '../core/config.js';
-import { plotCost } from '../core/economy.js';
+import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START, MAX_TREE_LEVEL } from '../core/config.js';
+import { plotCost, upgradeCost } from '../core/economy.js';
 import { tierOdds } from '../core/odds.js';
 import { PLANTS } from '../data/plants.js';
 
@@ -35,6 +35,8 @@ function cropStage(crop) {
 /** Khoảng cách từ điểm tới hình chữ nhật (0 nếu nằm trong). */
 const distToRect = (p, r) => Math.hypot(Math.max(r.x - p.x, 0, p.x - (r.x + r.w)), Math.max(r.y - p.y, 0, p.y - (r.y + r.h)));
 const seedX = (seed) => BELT.x + (1 - seed.ageMs / BELT_MS) * (BELT.w - SEED_PX);
+/** Phần trăm kiểu Việt: 2 chữ số thập phân, số rất nhỏ giữ 3 chữ số có nghĩa. */
+const pct = (p) => (p * 100 >= 1 ? (p * 100).toFixed(2) : (p * 100).toPrecision(3)).replace('.', ',');
 const isFrozen = () => Boolean(document.querySelector('[aria-modal="true"], .rare-full'));
 
 /**
@@ -98,10 +100,35 @@ export function mountUI(root, { game, askQuiz }) {
 
   function openTreePanel() {
     const { level, pityMs } = game.state.tree;
-    const pct = (p) => (p * 100 >= 1 ? (p * 100).toFixed(2) : (p * 100).toPrecision(3)).replace('.', ',');
     const rows = tierOdds(level).map((p, i) => `<tr class="${i >= 5 ? 'rare' : ''}"><td>#${i + 1} ${PLANTS[i].name}</td><td>${pct(p)}%</td></tr>`).join('');
     const panel = openPanel(`Cây đại thụ · cấp ${level}`);
     panel.body.innerHTML = `<p>Bảo hiểm: còn ${mmss(PITY_MS - pityMs)} đến hạt #8 trở lên.</p><table class="odds-table">${rows}</table>`;
+  }
+
+  // ---------- Quầy nâng cấp cây (B-09): cấp, giá, nút nâng, xác suất cấp này cạnh cấp sau ----------
+  function openUpgradePanel() {
+    const panel = openPanel('Nâng cấp cây đại thụ');
+    const draw = () => {
+      const { level } = game.state.tree;
+      const maxed = level >= MAX_TREE_LEVEL;
+      const cost = maxed ? 0 : upgradeCost(level);
+      const now = tierOdds(level);
+      const next = maxed ? now : tierOdds(level + 1);
+      const rows = now.map((p, i) => {
+        const cls = pct(next[i]) === pct(p) ? '' : next[i] > p ? 'up' : 'down'; // chỉ đánh dấu khi số hiện ra đổi
+        return `<tr class="${i >= 5 ? 'rare' : ''}"><td>#${i + 1} ${PLANTS[i].name}</td><td>${pct(p)}%</td><td class="${cls}">${pct(next[i])}%</td></tr>`;
+      }).join('');
+      panel.body.innerHTML = `<p>Cấp hiện tại <b>${level}</b>${maxed ? ' · đã tối đa' : ` → <b>${level + 1}</b> · giá <b>${fmt(cost)} xu</b> (bạn có ${fmt(game.state.money)} xu)`}</p>
+        <div class="actions"><button class="btn" data-up${maxed || game.state.money < cost ? ' disabled' : ''}>${maxed ? 'Đã tối đa' : `Nâng lên cấp ${level + 1} · ${fmt(cost)} xu`}</button></div>
+        <table class="odds-table odds-compare"><thead><tr><th>Hạt</th><th>Cấp ${level}</th><th>Cấp ${maxed ? level : level + 1}</th></tr></thead><tbody>${rows}</tbody></table>`;
+      panel.body.querySelector('[data-up]').addEventListener('click', () => {
+        const r = game.upgradeTree();
+        if (failed(r)) return;
+        toast(`Cây đại thụ lên cấp ${r.level}!`);
+        draw();
+      });
+    };
+    draw();
   }
 
   // ---------- Các vật tương tác: mỗi vật cho nhãn gợi ý và hành động ----------
@@ -133,7 +160,7 @@ export function mountUI(root, { game, askQuiz }) {
   const fixedTargets = [
     ...STALLS.map((s, i) => ({
       el: ui.stalls[i], rect: COLLIDERS[1 + i], label: s.soon ? `${s.name} · sắp có` : s.name,
-      act: () => (s.id === 'sell' ? openBag(game, { sell: true }) : toast(ERROR_TEXT['not-implemented'])),
+      act: () => (s.id === 'sell' ? openBag(game, { sell: true }) : s.id === 'upgrade' ? openUpgradePanel() : toast(ERROR_TEXT['not-implemented'])),
     })),
     { el: ui.compost, rect: COLLIDERS[0], label: 'Thùng ủ phân', act: () => toast(`Thùng ủ phân: ${game.state.compost.progress}/100`) },
     { el: ui.shed, rect: { x: SHED.x + 6, y: SHED.y + 108, w: SHED.w - 14, h: 96 }, label: 'Nhà kho', act: () => toast(ERROR_TEXT['not-implemented']) },
