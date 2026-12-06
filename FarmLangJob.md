@@ -296,7 +296,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: `assets/preview.html` hiện đủ 125 món mặc trên nhân vật (hướng trước, có nhãn tên); mua, mặc, tháo chạy đúng với game thật. Chụp `.refs/b18-clothes.png` (preview) và `.refs/b18-game.png` (nhân vật mặc đồ ngoài map), báo A để chuyển người dùng duyệt.
 
-- [ ] B-19 Cài đặt, thống kê, quay lại sau khi vắng · Phụ thuộc: B-18
+- [~] B-19 Cài đặt, thống kê, quay lại sau khi vắng · Phụ thuộc: B-18
   - Nút bánh răng trên HUD mở bảng cài đặt:
     - Chọn bộ từ A1, A2, B1, B2 (`getDecks` / `setDecks`), luôn còn ít nhất 1 bộ.
     - Nút "Thống kê từ vựng" gọi `openVocabStats()`.
