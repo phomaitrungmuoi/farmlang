@@ -52,7 +52,7 @@ Luật chơi và mọi con số: `docs/GDD.md` (chỉ đọc, không ai sửa). 
   plots: [{ unlocked, crop: null | { tier, grownMs, growMs, weather, mutations } }],  // luôn 12 phần tử; chín khi grownMs >= growMs
   bag: [Item],                               // tối đa BAG_SLOTS ô
   storage: { upgrades: 0, items: [Item] },   // sức chứa = STORAGE.slots + upgrades·STORAGE.step, mỗi mèo trong kho chiếm 1 ô
-  farm: { plants: [{ id, spot, tier, mutations, harvestsLeft, cycleMs }], cats: [catId] },  // đầy khi cycleMs >= FARM.cycleMs; spot 0..6 là chỗ trong vườn, cây giữ chỗ đến khi tàn
+  farm: { plants: [{ id, spot, tier, mutations, cycleMs }], cats: [catId] },  // đầy khi cycleMs >= FARM.cycleMs; spot 0..6 là chỗ trong vườn; cây thu vô hạn, rời vườn khi bị nhổ (Q18)
   cats: [{ id, type, affection, cooldowns: { pet, hug, brush }, pickMs }],  // mọi mèo đang có; con không nằm trong farm.cats là đang ở kho
   compost: { progress: 0 },                  // 0–99
   catCompostThreshold: 1,                    // hạt mèo nhặt có bậc < ngưỡng đi thẳng vào thùng phân
@@ -78,6 +78,7 @@ Luật chơi và mọi con số: `docs/GDD.md` (chỉ đọc, không ai sửa). 
 | `harvestPlot(plotIndex, opts)` | `{ item }` | Túi đầy → `bag-full` |
 | `sell(stackId, count = 1)` | `{ earned }` | Bán cây hoặc nông sản |
 | `moveToFarm(stackId, { spot? })` | `spot-busy`, `bad-spot` | Đặt 1 cây từ túi vào chỗ `spot` (0..6) của vườn; bỏ `spot` thì vào chỗ trống đầu tiên |
+| `uprootFarm(farmPlantId)` → `{ ok, item }` | `not-found`, `bag-full` | Nhổ cây trong vườn về túi (túi đầy thì vào kho), giữ bậc và đột biến; chỗ đó trống lại. Không hỏi từ vựng |
 | `harvestFarmAll(opts)` | `{ items }` | Thu mọi cây đã đầy |
 | `upgradeTree()` / `buyPlot()` | | `buyPlot` mở ô khóa đầu tiên |
 | `compost(stackId, count, { confirmed })` | `{ made }` | Có hạt #8+ mà chưa `confirmed` → `need-confirm` |
@@ -152,7 +153,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - [x] A-05 Túi đồ (xếp chồng 99, tràn sang kho rồi thùng phân), `pickSeed`, `plant`/`harvestPlot` kèm `check`, tung đột biến khi cây lớn xong, `sell`, thưởng câu hỏi · Phụ thuộc: A-04 · Xong khi: chơi được vòng nhặt → trồng → thu → bán với UI tạm
 - [x] A-06 Ghép UI của B và quiz của C vào main, triển khai GitHub Pages · Phụ thuộc: A-05, B-04, C-05, Q0 · Xong khi: link chơi chạy được vòng M1
 - [x] A-07 Logic lõi M2 và M3 làm sớm: nâng cấp cây, mở ô, trại, thùng phân và phân bón, mèo, trang phục, nhà kho · Phụ thuộc: A-05 · Xong khi: mọi hàm trong hợp đồng chạy thật (A tự kiểm 30 trường hợp)
-- Còn lại: chỉnh cân bằng sau playtest (M3).
+- [ ] A-09 Chỉnh giá nâng cấp (`UPGRADE` trong config.js) để cây đại thụ đạt cấp 500 sau khoảng 30–40 giờ chơi liên tục, theo chiến lược tốt nhất của `tests/sim.js` (người dùng chọn, Q17) · Phụ thuộc: C-14
 
 **Ghi chú cho B và C:** `game.js` giờ là bản thật, không còn dữ liệu giả (game mới có 0 xu, túi rỗng). Để thử nhanh trong console trình duyệt: `const { game } = await import('./src/core/game.js')`, rồi `game.advance(60_000)` chạy thêm 60 giây (thêm `true` để chạy kiểu offline). Mã lỗi mới: `bad-count`, `save-failed`.
 
@@ -305,6 +306,24 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: đổi bộ từ thì câu hỏi sau dùng bộ mới; chơi lại về save mới; đóng tab hơn 1 phút rồi mở lại thì thấy bảng tóm tắt.
 
+### Agent B — đợt 4 (M3, theo phản hồi người dùng 2026-12-06)
+- [ ] B-20 Phản hồi của người dùng: "bỏ khúc cây giữa lối đi, phân loại hạt giống cứ 4 hạt gom thành 1 loại độ hiếm cho dễ nhìn (common aura trắng, rare aura xanh nước, epic aura tím, legend aura vàng, mythical aura đỏ), cây giờ cho số lần thu hoạch là vô hạn, có thể nhổ cây để bán và trồng cây mới". Xem Q18. · Phụ thuộc: C-14 (file `src/data/rarity.js`)
+  - **Bỏ khúc cây** (gốc cây) nằm giữa lối đất bên phải vườn. Chạy lại test C-11 để chắc lối đi vẫn thông.
+  - **Aura theo nhóm độ hiếm**, dùng `RARITIES` và `rarityOf(tier)` trong `src/data/rarity.js`:
+    - Có ở mọi chỗ hiện hạt: băng chuyền, túi, kho, bảng chọn hạt để trồng, thùng ủ phân, hạt treo trên cây đại thụ, thông báo hạt hiếm.
+    - Aura là quầng mờ sau hạt. Nhóm càng cao thì quầng càng đậm và rộng, Huyền thoại và Thần thoại có nhịp sáng nhẹ (chỉ dùng transform và opacity). Nhóm Thường dùng trắng nhạt để không rối mắt.
+  - **Tên nhóm** (Thường, Hiếm, Sử thi, Huyền thoại, Thần thoại):
+    - Hiện cạnh tên hạt trong túi và trong các bảng.
+    - Bảng tỉ lệ ở quầy nâng cấp chia theo 5 nhóm, thay cho cách chia "Thường #1–5 · Quý #6–20" đang hiện. Có dòng tổng của từng nhóm.
+    - Chỉ đổi phần hiển thị. Công thức tỉ lệ và các ngưỡng (bảo hiểm #8+, hỏi lại khi ủ #8+, thông báo #6/#9/#15) giữ nguyên.
+  - **Vườn thu vô hạn và nhổ cây:**
+    - Bỏ nhãn số lượt và chữ "được 50 lượt".
+    - Đứng gần một cây bấm E, mở menu nhỏ gồm: "Thu hoạch tất cả" (chỉ hiện khi có cây chín), "Nhổ cây" (gọi `uprootFarm`, báo tên cây vừa về túi), "Đóng".
+    - Chỗ vừa nhổ trống lại để đặt cây mới.
+  - Lưu ý: trước khi C-14 xong, main có 5 test cũ hỏng (luật 50 lượt đã bỏ). Ngoài 5 test đó không được thêm test hỏng nào.
+
+  Xong khi: với game thật, aura đúng màu ở băng chuyền, túi và bảng tỉ lệ; nhổ cây về túi rồi đặt cây khác vào đúng chỗ đó. Chụp `.refs/b20-belt.png`, `.refs/b20-odds-380.png`, `.refs/b20-garden.png`, báo A.
+
 ### Agent C — đợt 1 (M1)
 - [x] C-01 Bộ test đầy đủ trong `tests/run.js` (không dùng thư viện), gồm:
   - Tổng xác suất mỗi cấp 1–500 bằng 1. Cấp 500 cho #20 = 0,1% và nhóm Thường = 1%. Mỗi bậc từ #6 trở lên không giảm qua từng cấp.
@@ -363,6 +382,23 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - Kiểm tra lại `src/data/clothing.js` đủ 125 tên khớp GDD.
 
   Xong khi: test chạy trong `node tests/run.js`, báo A số test và lỗi core nếu có (không sửa src/core).
+- [ ] C-14 **Làm ngay.** Dữ liệu nhóm độ hiếm và test theo Q18:
+  - **Tạo `src/data/rarity.js`:**
+    - `RARITIES`: 5 nhóm, mỗi nhóm có `id`, `name`, `from`, `to`, `aura`:
+      - `common` Thường #1–4, trắng.
+      - `rare` Hiếm #5–8, xanh nước.
+      - `epic` Sử thi #9–12, tím.
+      - `legend` Huyền thoại #13–16, vàng.
+      - `mythic` Thần thoại #17–20, đỏ.
+    - `rarityOf(tier)` trả nhóm của bậc đó.
+    - Test: đủ 20 bậc, mỗi nhóm 4 bậc, các nhóm không chồng nhau.
+  - **Sửa test theo luật mới:** cây trong vườn thu vô hạn, `FARM.harvests` đã bỏ, cây có thêm `uprootFarm`.
+    - Bỏ các test 50 lượt và cây tàn: core.test.js quanh dòng 185–187; game.test.js gồm helper `farmPlant` và các test cây tàn. Test spot "cây tàn rời vườn" đổi thành "nhổ cây rời vườn, cây khác giữ spot".
+    - Thêm test `uprootFarm`: trả đúng bậc và đột biến; vào túi trước rồi mới vào kho; túi và kho đầy trả `bag-full` mà không mất cây; id lạ trả `not-found`; chỗ vừa nhổ dùng lại được.
+    - Thêm test: thu nhiều lần cây không tàn; save cũ còn `harvestsLeft` vẫn load được và field bị bỏ.
+  - **Sửa `tests/sim.js`:** vườn đầy mà nhặt được cây bậc cao hơn cây kém nhất trong vườn thì nhổ cây kém nhất, bán đi, đặt cây mới vào chỗ đó.
+
+  Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A số test và bảng `node tests/sim.js --hours 80` mới, để A chỉnh giá nâng cấp (A-09).
 
 ## Câu hỏi mở
 - [A] Q0 Chưa có quyền GitHub (token `gh` hết hạn, repo `farmlang` chưa có) · Trả lời: xong. Người dùng đã đăng nhập lại; A tạo repo public, push main, bật Pages (build ok, HTTP 200).
@@ -382,7 +418,8 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - [Người dùng] Q14 Điều khiển bằng bấm chuột hay nhân vật đi lại? · Trả lời: người dùng yêu cầu "game dạng có nhân vật di chuyển tương tác, chứ k phải click". A chọn điều khiển: máy tính dùng WASD/mũi tên + E/Space; điện thoại dùng điều khiển ảo + nút hành động. Các bảng vẫn bấm được. Task B-13.
 - [C] Q15 Đi xuyên đèn lồng khi máy giật: `step` trong src/ui/player.js nhảy thẳng tới vị trí mới, mà app.js cho một bước dài tới 0,05 giây (16px). Hộp chân cao 10px, nên vật mỏng hơn 6px bị đi xuyên theo chiều dọc: 3 đèn lồng (va chạm 8×6) ở (1062,294), (1268,144), (466,764). Ở 60 khung hình/giây thì không xuyên. Gợi ý cho B: chia bước trong `step` thành các đoạn ≤ 8px, hoặc cho va chạm đèn lồng sâu ít nhất 8px. Test C-11 đang hoãn đúng trường hợp này; B sửa xong test tự chuyển sang qua. · Trả lời:  · Trả lời (A): lỗi thật, B sửa trong lúc làm B-14 (chia nhỏ bước trong `step`, mỗi đoạn ≤ 8px). Sửa xong thì test hoãn trong tests/world.test.js phải tự chuyển sang qua. · Đã sửa (B, 2026-12-06): `step` chia đoạn ≤ 8px, test hết hoãn.
 - [B] Q16 Ở cấp 201, #20 Hoa Ưu Đàm (0,00185%) dễ ra hơn #19 Tuyết liên (0,00172%), có phải lỗi? · Trả lời (A): không phải lỗi, đúng GDD. #20 = P_Quý·r^14 gom cả phần đuôi, #19 = P_Quý·(1−r)·r^13, nên #20 ≥ #19 khi r ≥ 0,5. GDD ghi rõ: ở cấp 1 hai bậc bằng nhau, ở cấp 500 #20 đạt 0,1% (khi đó #19 là 0,064%). Giữ nguyên, đã báo người dùng.
-- [A] Q17 Nhịp lên cấp cây đại thụ (A-08 cân bằng). Mô phỏng C-09 (`node tests/sim.js --hours 80`, người chơi nhặt mọi hạt liên tục): với giá nâng hiện tại 50 × 1,018^n, cây đạt cấp 500 sau khoảng 12–16 giờ, thu 600–700 nghìn xu/giờ. Thử các giá khác: tăng hệ số lên 1,019 thì mất 17–21 giờ; lên 1,02 thì sau 80 giờ mới cấp 497; base 150 thì sau 80 giờ mới cấp khoảng 487. Thời gian nhạy với giá vì thu nhập tăng theo cấp. · Chờ người dùng chọn mục tiêu, A đề xuất khoảng 30–40 giờ.
+- [A] Q17 Nhịp lên cấp cây đại thụ (A-08 cân bằng). Mô phỏng C-09 (`node tests/sim.js --hours 80`, người chơi nhặt mọi hạt liên tục): với giá nâng hiện tại 50 × 1,018^n, cây đạt cấp 500 sau khoảng 12–16 giờ, thu 600–700 nghìn xu/giờ. Thử các giá khác: tăng hệ số lên 1,019 thì mất 17–21 giờ; lên 1,02 thì sau 80 giờ mới cấp 497; base 150 thì sau 80 giờ mới cấp khoảng 487. Thời gian nhạy với giá vì thu nhập tăng theo cấp. · Trả lời: người dùng chọn khoảng 30–40 giờ → A-09.
+- [Người dùng] Q18 Đổi luật so với GDD (GDD chỉ đọc nên ghi ở đây, phần này thắng GDD): (1) cây trong vườn thu hoạch vô hạn, không tàn; đứng gần cây có thể nhổ về túi để bán hoặc đặt cây khác. 12 ô đất giữ như cũ. (2) Hạt chia 5 nhóm độ hiếm, mỗi nhóm 4 bậc: Thường #1–4 (aura trắng), Hiếm #5–8 (xanh nước), Sử thi #9–12 (tím), Huyền thoại #13–16 (vàng), Thần thoại #17–20 (đỏ). Chỉ đổi phần hiển thị; công thức tỉ lệ và các ngưỡng giữ như GDD. (3) Bỏ khúc cây giữa lối đi. · Đã giao: A sửa core (bỏ `FARM.harvests`, thêm `uprootFarm`), B-20, C-14, A-09.
 
 ## Nhật ký
 - 2026-12-06 [A] A-01, A-02: dựng repo local (main), config.js, odds.js, economy.js, game.js tạm, FarmLangJob.md. Chuyển tài liệu thiết kế cũ sang docs/GDD.md. Giao đợt 1 cho B và C.
@@ -438,3 +475,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [B] B-19: bánh răng trên HUD mở cài đặt (chọn bộ A1–B2, luôn giữ 1; Thống kê từ vựng; Chơi lại từ đầu hỏi 2 lần rồi nạp save mới), bảng tóm tắt khi vắng ≥ 1 phút có ghi chú giới hạn 12 giờ; ảnh .refs/b19-settings-380.png, .refs/b19-away.png (commit 0885fff).
 - 2026-12-06 [A] Gộp agent-b (B-19 cài đặt, thống kê, tóm tắt khi vắng), 433 test qua. Ghi nhận: quiz.js giữ `vocab` trong module, nên sau `game.reset()` phải tải lại trang (B đã làm vậy).
 - 2026-12-06 [A] B xong cả 3 task M3. A chạy mô phỏng cân bằng (Q17), hỏi người dùng mục tiêu nhịp lên cấp 500.
+- 2026-12-06 [A] Người dùng đổi luật (Q18): vườn thu vô hạn và nhổ được cây, 5 nhóm độ hiếm chỉ để hiển thị, bỏ khúc cây; chọn nhịp cấp 500 khoảng 30–40 giờ (Q17). Core: bỏ `FARM.harvests` và luật cây tàn, thêm `uprootFarm`, save cũ tự bỏ `harvestsLeft`. Commit ở main local, chưa push cho tới khi C-14 sửa 5 test cũ. Giao B-20, C-14, A-09.

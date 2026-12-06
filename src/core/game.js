@@ -236,6 +236,7 @@ function load() {
   state = saved;
   // save cũ chưa ghi chỗ của cây trong vườn → xếp vào chỗ trống theo thứ tự
   for (const p of state.farm.plants) if (!Number.isInteger(p.spot)) p.spot = freeSpot();
+  for (const p of state.farm.plants) delete p.harvestsLeft; // cây trong vườn giờ thu vô hạn (Q18)
   // giờ máy bị lùi so với lần lưu → offline = 0
   const offlineMs = Math.min(OFFLINE_CAP_MS, Math.max(0, Date.now() - saved.savedAt));
   advance(offlineMs, true);
@@ -346,9 +347,20 @@ function moveToFarm(stackId, opts = {}) {
   if (state.farm.plants.some((p) => p.spot === spot)) return fail('spot-busy');
   const { tier, mutations } = found.item;
   take(found, 1);
-  state.farm.plants.push({ id: state.nextId++, spot, tier, mutations: [...mutations], harvestsLeft: FARM.harvests, cycleMs: 0 });
+  state.farm.plants.push({ id: state.nextId++, spot, tier, mutations: [...mutations], cycleMs: 0 });
   emit('inventoryChanged');
   return ok();
+}
+
+/** Nhổ cây trong vườn về túi (túi đầy thì vào kho), giữ nguyên bậc và đột biến; chỗ đó trống lại. */
+function uprootFarm(farmPlantId) {
+  const p = state.farm.plants.find((x) => x.id === farmPlantId);
+  if (!p) return fail('not-found');
+  if (roomAnywhere('plant', p.tier, p.mutations) < 1) return fail('bag-full');
+  stash('plant', p.tier, p.mutations, 1);
+  state.farm.plants = state.farm.plants.filter((x) => x !== p);
+  emit('inventoryChanged');
+  return ok({ item: { kind: 'plant', tier: p.tier, mutations: [...p.mutations] } });
 }
 
 const farmYield = (p) => (p.mutations.includes('giant') ? FARM.giantYield : FARM.yield);
@@ -365,13 +377,7 @@ function harvestFarmAll(opts = {}) {
     stash('produce', p.tier, p.mutations, n);
     items.push({ kind: 'produce', tier: p.tier, mutations: p.mutations, count: n });
     p.cycleMs = 0;
-    p.harvestsLeft -= 1;
   }
-  // cây tàn vào túi/kho, không còn chỗ thì vào thùng phân (Q6)
-  for (const p of state.farm.plants.filter((x) => x.harvestsLeft <= 0)) {
-    if (stash('withered', p.tier, p.mutations, 1) > 0) addCompost(COMPOST.witheredValue);
-  }
-  state.farm.plants = state.farm.plants.filter((x) => x.harvestsLeft > 0);
   reward(opts.firstTry);
   emit('inventoryChanged');
   return ok({ items });
@@ -564,7 +570,7 @@ export const game = {
   get state() { return state; },
   on, load, save, start, stop, reset, advance, setVocabState,
   pickSeed, plant, harvestPlot, sell,
-  moveToFarm, harvestFarmAll, upgradeTree, buyPlot, compost, applyFertilizer,
+  moveToFarm, harvestFarmAll, uprootFarm, upgradeTree, buyPlot, compost, applyFertilizer,
   buyCatBox, placeCat, interactCat, sellCat, setCatCompostThreshold,
   buyClothing, equip, moveItem, upgradeStorage,
 };

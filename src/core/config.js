@@ -70,7 +70,7 @@ export const WEATHERS = [
 export const COMPOST = { seedsPerBag: 100, witheredValue: 10, confirmMinTier: 8 };
 
 // Trại cá nhân
-export const FARM = { maxPlants: 7, maxCats: 4, cycleMs: 5 * 60_000, harvests: 50, yield: 3, giantYield: 4 };
+export const FARM = { maxPlants: 7, maxCats: 4, cycleMs: 5 * 60_000, yield: 3, giantYield: 4 }; // cây trong vườn thu vô hạn (người dùng đổi GDD, Q18)
 
 // Mèo: chance = tỉ lệ trong hộp, maxTier = nhặt hạt đến bậc, pickMs = khoảng cách mỗi lần nhặt
 export const CAT_BOX_PRICE = 2_000;
