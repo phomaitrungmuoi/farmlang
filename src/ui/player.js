@@ -1,5 +1,7 @@
 // Nhân vật (B-13): hình vẽ theo lớp, 4 hướng, đi bằng bàn phím hoặc cần điều khiển ảo, va chạm theo chân.
 import { COLLIDERS, WORLD } from './world.js';
+import { headParts, ensureOutfitDefs } from './outfit-head.js';
+import { bodyParts } from './outfit-body.js';
 
 const L = '#4a2c17';
 const SW = 'stroke="#4a2c17" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
@@ -8,66 +10,58 @@ const FOOT = { w: 22, h: 10 }; // hộp va chạm quanh chân
 const MAX_SUBSTEP = 8; // px
 
 const SKIN = '#f1c6a0';
-const DEFAULT = { hair: '#6b3f22', top: '#f5f1e8', bottom: '#c9a26a', shoes: '#5c3a20' };
-// Màu tạm cho món trang phục theo hàng (M3 sẽ vẽ riêng từng món); hàng 21–25 theo màu đột biến.
-const ROW_COLORS = ['#e8473f', '#3fb7a8', '#f2c94c', '#8e5fd6', '#f49ac1', '#5e8a3a', '#c46a4a', '#5f9aa8', '#d27c5a', '#9a6a3a',
-  '#7fae4a', '#e6a23c', '#b85a3e', '#4f7a32', '#f6c33b', '#3a3360', '#c78ae8', '#f07a3a', '#2f5e36', '#a8333a',
-  '#8fd8f2', '#f2c94c', '#f07a3a', '#e4f4fb', '#8e5fd6'];
-const itemColor = (id) => (id ? ROW_COLORS[Number(id.split('-')[1]) - 1] : null);
+const DEFAULT = { hair: '#6b3f22', shoes: '#5c3a20' };
+
+/** Một chân: da, ống quần (nếu có), giày hoặc ủng; cả nhóm đung đưa khi đi. */
+function legSVG(cls, x, shoeX, shoeW, leg) {
+  const wide = leg.wide ? 1.6 : 0;
+  const pant = leg.c && leg.to ? `<rect x="${x - wide}" y="44" width="${7 + wide * 2}" height="${leg.to - 44}" rx="2.5" fill="${leg.c}" ${SW}/>` : '';
+  const shoe = leg.boot
+    ? `<rect x="${shoeX}" y="50.5" width="${shoeW}" height="10.5" rx="2.5" fill="${leg.shoe}" ${SW}/>`
+    : `<rect x="${shoeX}" y="56" width="${shoeW}" height="5" rx="2.5" fill="${leg.shoe ?? DEFAULT.shoes}" ${SW}/>`;
+  return `<g class="leg ${cls}"><rect x="${x}" y="46" width="7" height="13" rx="3" fill="${SKIN}" ${SW}/>${pant}${shoe}${leg.x ? leg.x(x) : ''}</g>`;
+}
+
+/** Một tay: da, tay áo dài/ngắn/không có, bàn tay. */
+function armSVG(cls, x, h, sl) {
+  const len = sl.len === 'long' ? h : sl.len === 'short' ? 5.5 : 0;
+  const w = sl.wide ? 2 : 0;
+  const sleeve = len ? `<rect x="${x - w / 2}" y="31.5" width="${6 + w}" height="${len + 0.5}" rx="3" fill="${sl.c}" ${SW}/>` : '';
+  return `<g class="arm ${cls}"><rect x="${x}" y="32" width="6" height="${h}" rx="3" fill="${SKIN}" ${SW}/>${sleeve}${sl.x ? sl.x(x) : ''}<circle cx="${x + 3}" cy="${32 + h}" r="2.8" fill="${SKIN}" ${SW}/></g>`;
+}
 
 /**
- * Hình nhân vật theo hướng, vẽ thành lớp: chân/quần, thân/áo, tay, đầu, tóc, kính, nón.
+ * Hình nhân vật theo hướng, vẽ thành lớp: tóc sau, áo choàng sau, chân/quần, váy, áo, yếm, tay, áo choàng, đầu, tóc, kính, nón.
  * @param {'down'|'up'|'side'} dir side = nhìn sang trái (sang phải thì lật ngang bằng CSS)
  * @param {{ hair?: string|null, hat?: string|null, top?: string|null, bottom?: string|null, glasses?: string|null }} eq state.clothing.equipped
+ * @param {{ viewBox?: string }} [opts] cắt khung (ô trong cửa hàng)
  */
-export function characterSVG(dir, eq = {}) {
-  const top = itemColor(eq.top) ?? DEFAULT.top;
-  const bottom = itemColor(eq.bottom) ?? DEFAULT.bottom;
-  const hair = itemColor(eq.hair) ?? DEFAULT.hair;
+export function characterSVG(dir, eq = {}, opts = {}) {
+  ensureOutfitDefs();
   const side = dir === 'side';
   const back = dir === 'up';
+  const head = headParts(dir, eq, DEFAULT.hair);
+  const { top, bottom, topClass, bottomClass } = bodyParts(dir, eq);
+  const leg = bottom.leg ?? {};
 
   const legs = side
-    ? `<g class="leg leg-b"><rect x="22" y="46" width="7" height="13" rx="3" fill="${SKIN}" ${SW}/><rect x="21" y="56" width="10" height="5" rx="2.5" fill="${DEFAULT.shoes}" ${SW}/></g>
-       <g class="leg leg-f"><rect x="20" y="46" width="7" height="13" rx="3" fill="${SKIN}" ${SW}/><rect x="17" y="56" width="10" height="5" rx="2.5" fill="${DEFAULT.shoes}" ${SW}/></g>`
-    : `<g class="leg leg-l"><rect x="16.5" y="46" width="7" height="13" rx="3" fill="${SKIN}" ${SW}/><rect x="15.5" y="56" width="9" height="5" rx="2.5" fill="${DEFAULT.shoes}" ${SW}/></g>
-       <g class="leg leg-r"><rect x="24.5" y="46" width="7" height="13" rx="3" fill="${SKIN}" ${SW}/><rect x="23.5" y="56" width="9" height="5" rx="2.5" fill="${DEFAULT.shoes}" ${SW}/></g>`;
-  const bottomLayer = `<g data-slot="bottom"><path d="M15 43 h18 l1 8 h-8 l-2 -3 l-2 3 h-8z" fill="${bottom}" ${SW}/></g>`;
-  const topLayer = `<g data-slot="top"><rect x="14" y="30" width="20" height="16" rx="6" fill="${top}" ${SW}/>${back || side ? '' : '<path d="M20 31 q4 4 8 0" fill="none" stroke="#4a2c17" stroke-width="1.2" opacity=".5"/>'}</g>`;
-  const arms = side
-    ? `<g class="arm arm-f"><rect x="21" y="32" width="6" height="13" rx="3" fill="${top}" ${SW}/><circle cx="24" cy="45" r="2.8" fill="${SKIN}" ${SW}/></g>`
-    : `<g class="arm arm-l"><rect x="10" y="32" width="6" height="12" rx="3" fill="${top}" ${SW}/><circle cx="13" cy="44" r="2.8" fill="${SKIN}" ${SW}/></g>
-       <g class="arm arm-r"><rect x="32" y="32" width="6" height="12" rx="3" fill="${top}" ${SW}/><circle cx="35" cy="44" r="2.8" fill="${SKIN}" ${SW}/></g>`;
+    ? legSVG('leg-b', 22, 21, 10, leg) + legSVG('leg-f', 20, 17, 10, leg)
+    : legSVG('leg-l', 16.5, 15.5, 9, leg) + legSVG('leg-r', 24.5, 23.5, 9, leg);
+  const arms = side ? armSVG('arm-f', 21, 13, top.sleeve) : armSVG('arm-l', 10, 12, top.sleeve) + armSVG('arm-r', 32, 12, top.sleeve);
 
   let face = '';
-  let hairLayer;
-  if (back) {
-    hairLayer = `<path d="M12 21 C12 8 36 8 36 21 C36 28 32 30 24 30 C16 30 12 28 12 21Z" fill="${hair}" ${SW}/><path d="M18 14 q6 -3 12 0" stroke="#fff" stroke-width="1.2" opacity=".25" fill="none"/>`;
-  } else if (side) {
+  if (side) {
     face = `<circle cx="17" cy="21" r="1.8" fill="${L}"/><circle cx="16.5" cy="20.3" r=".6" fill="#fff"/><circle cx="19" cy="25" r="2" fill="#f2a0a0" opacity=".6"/><path d="M12 22 q-1.5 1.5 0 2.5" stroke="${L}" stroke-width="1.2" fill="none"/>`;
-    hairLayer = `<path d="M13 17 C13 8 36 7 36 18 C36 24 34 27 33 28 L30 22 C24 21 20 18 18 15 C16 16 14 17 13 17Z" fill="${hair}" ${SW}/>`;
-  } else {
+  } else if (!back) {
     face = `<circle cx="19.5" cy="21.5" r="1.9" fill="${L}"/><circle cx="28.5" cy="21.5" r="1.9" fill="${L}"/><circle cx="19" cy="20.8" r=".6" fill="#fff"/><circle cx="28" cy="20.8" r=".6" fill="#fff"/>` +
       `<circle cx="16.5" cy="25" r="2.2" fill="#f2a0a0" opacity=".6"/><circle cx="31.5" cy="25" r="2.2" fill="#f2a0a0" opacity=".6"/><path d="M22 26 q2 1.8 4 0" stroke="${L}" stroke-width="1.3" fill="none"/>`;
-    hairLayer = `<path d="M12 19 C11 8 37 7 36 19 C33 15 29 13 25 13 C23 16 18 17 12 19Z" fill="${hair}" ${SW}/>`;
   }
-  const head = `<g data-slot="head"><ellipse cx="24" cy="21" rx="12" ry="11.5" fill="${SKIN}" ${SW}/>${face}</g>`;
-  const gc = itemColor(eq.glasses);
-  const glasses = gc && !back
-    ? `<g data-slot="glasses">${side ? `<circle cx="17" cy="21" r="3.6" fill="none" stroke="${gc}" stroke-width="1.6"/>` : `<circle cx="19.5" cy="21.5" r="3.6" fill="none" stroke="${gc}" stroke-width="1.6"/><circle cx="28.5" cy="21.5" r="3.6" fill="none" stroke="${gc}" stroke-width="1.6"/><path d="M23 21.5 h2" stroke="${gc}" stroke-width="1.4"/>`}</g>`
-    : '';
-  let hat = '';
-  if (eq.hat === 'hat-2') {
-    // Nón lá: chóp nón có vành rộng và các vòng nan
-    hat = `<g data-slot="hat"><path d="M5 17 L24 1 L43 17 Q24 22 5 17Z" fill="#e8c46a" ${SW}/><path d="M11 13 Q24 16 37 13 M16 9 Q24 11 32 9" stroke="#b08a3a" stroke-width="1.2" fill="none"/></g>`;
-  } else if (eq.hat) {
-    const hc = itemColor(eq.hat);
-    hat = `<g data-slot="hat"><path d="M11 14 C11 4 37 4 37 14Z" fill="${hc}" ${SW}/><rect x="9" y="12" width="30" height="5" rx="2.5" fill="${hc}" ${SW}/></g>`;
-  }
+  const headSVG = `<g data-slot="head"><ellipse cx="24" cy="21" rx="12" ry="11.5" fill="${SKIN}" ${SW}/>${face}</g>`;
+  const g = (slot, cls, body) => (body ? `<g data-slot="${slot}"${cls ? ` class="${cls}"` : ''}>${body}</g>` : '');
 
-  return `<svg viewBox="0 0 48 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <ellipse cx="24" cy="61" rx="13" ry="3.6" fill="#2a1608" opacity=".35"/>
-    <g class="body">${legs}${bottomLayer}${topLayer}${arms}${head}<g data-slot="hair">${hairLayer}</g>${glasses}${hat}</g></svg>`;
+  return `<svg viewBox="${opts.viewBox ?? '0 0 48 64'}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    ${opts.viewBox ? '' : '<ellipse cx="24" cy="61" rx="13" ry="3.6" fill="#2a1608" opacity=".35"/>'}
+    <g class="body">${head.hairBehind}${g('top', topClass, top.back)}${g('bottom', bottomClass, legs)}${g('bottom', bottomClass, bottom.hip)}${g('top', topClass, top.torso)}${g('bottom', bottomClass, bottom.bib)}${g('top', topClass, arms)}${g('top', topClass, top.over)}${headSVG}${head.hairFront}${head.glasses}${head.hat}</g></svg>`;
 }
 
 // ---------- Điều khiển ----------
