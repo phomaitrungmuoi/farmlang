@@ -264,7 +264,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   - Bấm thùng mở bảng chọn hạt hoặc cây tàn để ủ (`compost`; gặp `need-confirm` thì hỏi xác nhận).
   - Hiệu ứng khi có sự kiện `fertilizerMade`.
   - Dùng phân bón: chọn gói, rồi chọn mục tiêu (ô đất / cây trong túi / cây trong vườn) → `applyFertilizer`.
-- [ ] B-11 Hộp mèo và quản lý mèo · Phụ thuộc: B-08 · Xong khi: mua, đặt, bán mèo chạy đúng; mèo nhặt hạt có hiệu ứng
+- [~] B-11 Hộp mèo và quản lý mèo · Phụ thuộc: B-08 · Xong khi: mua, đặt, bán mèo chạy đúng; mèo nhặt hạt có hiệu ứng
   - Quầy Hộp mèo: `buyCatBox`, hiệu ứng mở hộp hiện con mèo.
   - Danh sách mèo (ở vườn / ở kho): `placeCat`, `sellCat` (600 xu), thanh thân thiết. Ô chỉnh ngưỡng thùng phân cho mèo (`setCatCompostThreshold`).
   - Hiệu ứng mèo nhặt hạt trên băng chuyền (sự kiện `seedPicked` có `by` là id mèo).
