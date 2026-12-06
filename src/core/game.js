@@ -26,6 +26,8 @@ export const ERROR_TEXT = {
   'not-ready': 'Cây chưa lớn xong',
   'nothing-ready': 'Chưa có cây nào cho nông sản',
   'farm-full': 'Trại đã đủ 7 cây',
+  'spot-busy': 'Chỗ này đã có cây',
+  'bad-spot': 'Chỗ này không trồng được',
   'cat-farm-full': 'Trại đã đủ 4 con mèo',
   'max-level': 'Cây đại thụ đã đạt cấp tối đa',
   'max-plots': 'Đã mở hết ô đất',
@@ -232,6 +234,8 @@ function load() {
     return ok({ offlineMs: 0 });
   }
   state = saved;
+  // save cũ chưa ghi chỗ của cây trong vườn → xếp vào chỗ trống theo thứ tự
+  for (const p of state.farm.plants) if (!Number.isInteger(p.spot)) p.spot = freeSpot();
   // giờ máy bị lùi so với lần lưu → offline = 0
   const offlineMs = Math.min(OFFLINE_CAP_MS, Math.max(0, Date.now() - saved.savedAt));
   advance(offlineMs, true);
@@ -324,14 +328,25 @@ function sell(stackId, count = 1) {
 
 // ---------- hành động: trại, nâng cấp, thùng phân ----------
 
-function moveToFarm(stackId) {
+/** Chỗ trống đầu tiên trong vườn (0..FARM.maxPlants-1), -1 nếu hết chỗ. */
+function freeSpot() {
+  const used = new Set(state.farm.plants.map((p) => p.spot));
+  for (let i = 0; i < FARM.maxPlants; i++) if (!used.has(i)) return i;
+  return -1;
+}
+
+/** @param {{ spot?: number }} opts chỗ trong vườn; bỏ trống thì lấy chỗ trống đầu tiên */
+function moveToFarm(stackId, opts = {}) {
   const found = findStack(state, stackId);
   if (!found) return fail('not-found');
   if (found.item.kind !== 'plant') return fail('wrong-kind');
   if (state.farm.plants.length >= FARM.maxPlants) return fail('farm-full');
+  const spot = opts.spot ?? freeSpot();
+  if (!Number.isInteger(spot) || spot < 0 || spot >= FARM.maxPlants) return fail('bad-spot');
+  if (state.farm.plants.some((p) => p.spot === spot)) return fail('spot-busy');
   const { tier, mutations } = found.item;
   take(found, 1);
-  state.farm.plants.push({ id: state.nextId++, tier, mutations: [...mutations], harvestsLeft: FARM.harvests, cycleMs: 0 });
+  state.farm.plants.push({ id: state.nextId++, spot, tier, mutations: [...mutations], harvestsLeft: FARM.harvests, cycleMs: 0 });
   emit('inventoryChanged');
   return ok();
 }

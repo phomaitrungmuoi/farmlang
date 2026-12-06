@@ -52,7 +52,7 @@ Luật chơi và mọi con số: `docs/GDD.md` (chỉ đọc, không ai sửa). 
   plots: [{ unlocked, crop: null | { tier, grownMs, growMs, weather, mutations } }],  // luôn 12 phần tử; chín khi grownMs >= growMs
   bag: [Item],                               // tối đa BAG_SLOTS ô
   storage: { upgrades: 0, items: [Item] },   // sức chứa = STORAGE.slots + upgrades·STORAGE.step, mỗi mèo trong kho chiếm 1 ô
-  farm: { plants: [{ id, tier, mutations, harvestsLeft, cycleMs }], cats: [catId] },  // đầy khi cycleMs >= FARM.cycleMs
+  farm: { plants: [{ id, spot, tier, mutations, harvestsLeft, cycleMs }], cats: [catId] },  // đầy khi cycleMs >= FARM.cycleMs; spot 0..6 là chỗ trong vườn, cây giữ chỗ đến khi tàn
   cats: [{ id, type, affection, cooldowns: { pet, hug, brush }, pickMs }],  // mọi mèo đang có; con không nằm trong farm.cats là đang ở kho
   compost: { progress: 0 },                  // 0–99
   catCompostThreshold: 1,                    // hạt mèo nhặt có bậc < ngưỡng đi thẳng vào thùng phân
@@ -77,7 +77,7 @@ Luật chơi và mọi con số: `docs/GDD.md` (chỉ đọc, không ai sửa). 
 | `plant(plotIndex, stackId, opts)` | | `opts = { check?, firstTry? }` |
 | `harvestPlot(plotIndex, opts)` | `{ item }` | Túi đầy → `bag-full` |
 | `sell(stackId, count = 1)` | `{ earned }` | Bán cây hoặc nông sản |
-| `moveToFarm(stackId)` | | Đặt 1 cây từ túi vào trại |
+| `moveToFarm(stackId, { spot? })` | `spot-busy`, `bad-spot` | Đặt 1 cây từ túi vào chỗ `spot` (0..6) của vườn; bỏ `spot` thì vào chỗ trống đầu tiên |
 | `harvestFarmAll(opts)` | `{ items }` | Thu mọi cây đã đầy |
 | `upgradeTree()` / `buyPlot()` | | `buyPlot` mở ô khóa đầu tiên |
 | `compost(stackId, count, { confirmed })` | `{ made }` | Có hạt #8+ mà chưa `confirmed` → `need-confirm` |
@@ -250,10 +250,15 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 
 ### Agent B — đợt 2 (M2), làm sau B-07 và B-14
 Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B-07.
-- [r] B-08 Vườn (trại cá nhân) · Phụ thuộc: B-07 · Xong khi: với game thật, đặt cây, thu tất cả và tương tác mèo đều chạy đúng; dùng được ở 380px
+- [x] B-08 Vườn (trại cá nhân) · Phụ thuộc: B-07 · Xong khi: với game thật, đặt cây, thu tất cả và tương tác mèo đều chạy đúng; dùng được ở 380px
   - 7 chỗ hiện cây trưởng thành, mỗi chỗ có thanh chu kỳ 5 phút và số lượt còn lại.
   - Đặt cây từ túi vào vườn bằng `moveToFarm`. Nút "Thu hoạch tất cả": `check` → `askQuiz` → `harvestFarmAll`.
   - Tối đa 4 mèo đi lại trong vườn. Bấm mèo mở menu sờ/ôm/chải (`interactCat`, hiện thời gian chờ) kèm thanh thân thiết.
+- [ ] B-15 **Làm ngay, trước B-09.** Theo lưu ý của B ở B-08, core đã thêm `spot` cho cây trong vườn (xem Hợp đồng module). Việc cần làm:
+  - Đứng gần chỗ trống rồi bấm E: gọi `moveToFarm(id, { spot })` để cây vào đúng chỗ đó. Đặt từ biển "Vườn" thì bỏ `spot`.
+  - Vẽ cây theo `p.spot` thay cho thứ tự trong mảng, để cây tàn rời vườn thì các cây khác không bị dồn chỗ.
+
+  Xong khi: đặt cây vào chỗ thứ 5 thì cây hiện ở chỗ thứ 5; một cây tàn thì các cây còn lại đứng yên.
 - [ ] B-09 Quầy bán và Nâng cấp cây: bỏ nhãn "Sắp có". Bảng nâng cấp hiện cấp, giá (`upgradeCost`), nút nâng, và bảng xác suất của cấp hiện tại cạnh cấp kế tiếp (`tierOdds`) · Phụ thuộc: B-07 · Xong khi: nâng cấp trừ đúng tiền, bảng xác suất đổi theo cấp
 - [ ] B-10 Thùng ủ phân và phân bón · Phụ thuộc: B-07 · Xong khi: ủ đủ 100 hạt ra gói, bón được cho cả 3 loại mục tiêu
   - Bấm thùng mở bảng chọn hạt hoặc cây tàn để ủ (`compost`; gặp `need-confirm` thì hỏi xác nhận).
@@ -308,6 +313,13 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   Nếu module UI cần DOM khi import thì báo A, không sửa `src/ui`. Test này giúp B-14 sửa bản đồ mà không chặn mất lối.
 
   Xong khi: test chạy trong `node tests/run.js`, báo A số test
+- [ ] C-12 Test cho `spot` của cây trong vườn, viết trong tests/game.test.js:
+  - Save cũ thiếu `spot` được xếp chỗ 0, 1, 2… theo thứ tự.
+  - `moveToFarm(id, { spot })` đặt đúng chỗ. Chỗ đã có cây trả `spot-busy`; chỗ ngoài 0..6 hoặc không phải số nguyên trả `bad-spot`, và không trừ cây trong túi.
+  - Bỏ `spot` thì cây vào chỗ trống đầu tiên.
+  - Cây tàn rời vườn thì các cây khác giữ nguyên `spot`.
+
+  Xong khi: test chạy trong `node tests/run.js`, báo A số test
 
 ## Câu hỏi mở
 - [A] Q0 Chưa có quyền GitHub (token `gh` hết hạn, repo `farmlang` chưa có) · Trả lời: xong. Người dùng đã đăng nhập lại; A tạo repo public, push main, bật Pages (build ok, HTTP 200).
@@ -358,3 +370,4 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - 2026-12-06 [B] B-14: nền đất mới trong src/ui/terrain.js. Gồm cỏ loang nhiều sắc có chỗ trụi, sân đất có cục đất, 6 lối đất mép cong cỏ lấn (gạch chỉ còn một khoảnh trước quầy bán), cụm cỏ hoa và cỏ ba lá dày ở chân rào, gốc cây, mép quầy, cành khô, lá rụng, nấm, vũng nước, ao (1262,268) có bèo, đá, lau sậy, va chạm riêng, rừng 3 lớp viền map. Thêm vân gỗ, mắt gỗ, dây leo trên rào, luống đất gợn và vân gỗ khung ô đất, bóng đổ cùng lệch phải xuống. Sự sống: cỏ hoa đung đưa lệch nhịp, bướm, chim sà, gợn nước, lá rơi thưa. Đêm (t ≥ NIGHT_START): phủ xanh đậm, quầng đèn lồng, bướm đêm. Dời 2 đống rơm và 1 cây nhỏ cạnh ao. Tên export không đổi, 378 test qua. Ảnh: `.refs/b14-1280.png`, `.refs/b14-380.png`.
 - 2026-12-06 [A] Gộp agent-b (B-14), 378 test qua. A chơi thử bản mới (mở qua 127.0.0.1 vì trình duyệt giữ bản cũ trong bộ nhớ đệm): đi lại, ao chặn đúng, nhặt hạt, bảng cây đại thụ mở/đóng; không lỗi console. Gửi người dùng duyệt `.refs/b14-*.png`. B làm tiếp B-08.
 - 2026-12-06 [B] B-08: vườn trong src/ui/garden.js. 7 chỗ hiện cây trưởng thành, mỗi chỗ có thanh chu kỳ 5 phút, số lượt còn lại, và nhún nhảy khi chín. Đứng gần chỗ trống hoặc biển "Vườn" ngoài cổng (446,404) để đặt cây từ túi (moveToFarm, phím 1–9). Đứng gần cây chín hoặc biển để "Thu hoạch tất cả" (check → askQuiz → harvestFarmAll). Tối đa 4 mèo đi lang thang trong vườn, đứng yên khi được nhắm. Bấm E mở menu Sờ/Ôm/Chải (interactCat), hiện thời gian chờ đếm ngược và thanh thân thiết. Đã thử với game thật: mua 4 hộp mèo, đặt cây, sờ mèo, thu hoạch qua câu hỏi (+3 nông sản, còn 49 lượt). 378 test qua. Ảnh: `.refs/b08-1280.png`, `.refs/b08-380.png`. Lưu ý: core không lưu vị trí chỗ, nên cây mới luôn vào chỗ trống đầu tiên theo thứ tự.
+- 2026-12-06 [A] Gộp agent-b (B-08 vườn), 378 test qua. A chơi thử: đi tới biển Vườn, đặt cây qua bảng (phím 1), thu hoạch tất cả qua câu hỏi (cây khổng lồ cho 4), không lỗi console. Core thêm `spot` cho cây trong vườn (`moveToFarm(id, { spot })`, lỗi `spot-busy`/`bad-spot`, save cũ tự xếp chỗ). Giao B-15 (UI dùng spot) và C-12 (test).
