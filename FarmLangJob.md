@@ -456,7 +456,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - **Sửa `tests/sim.js`:** vườn đầy mà nhặt được cây bậc cao hơn cây kém nhất trong vườn thì nhổ cây kém nhất, bán đi, đặt cây mới vào chỗ đó.
 
   Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A số test và bảng `node tests/sim.js --hours 80` mới, để A chỉnh giá nâng cấp (A-09).
-- [r] C-17 **Làm ngay** (main đang lỗi: `tests/game.test.js:231` gọi `setCatCompostThreshold` đã bỏ). Test theo Q22:
+- [x] C-17 **Làm ngay** (main đang lỗi: `tests/game.test.js:231` gọi `setCatCompostThreshold` đã bỏ). Test theo Q22:
   - **Bỏ:** test "hạt dưới ngưỡng đi thẳng vào thùng phân" và mọi chỗ gọi `setCatCompostThreshold`.
   - **Thêm:**
     - Hạt mèo nhặt vào túi; túi đầy thì vào kho.
