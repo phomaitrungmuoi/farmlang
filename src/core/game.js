@@ -1,13 +1,14 @@
 // Lõi game: state, vòng lặp, sự kiện và các hàm hành động. Hợp đồng: mục "Hợp đồng module" trong FarmLangJob.md.
 // UI chỉ đọc game.state, không ghi.
 import {
-  AUTOSAVE_MS, OFFLINE_CAP_MS, TICK_MS, LIVE_GAP_MS, DAY_MS, TIER_COUNT, MAX_TREE_LEVEL,
+  AUTOSAVE_MS, OFFLINE_CAP_MS, TICK_MS, LIVE_GAP_MS, DAY_MS, NIGHT_START, MERCHANT, TIER_COUNT, MAX_TREE_LEVEL,
   SPAWN_MS, BELT_MS, BELT_MAX, PITY_MS, PITY_MIN_TIER, RARE_NOTICE, COMPOST, FARM,
   CATS, CAT_BOX_PRICE, CAT_SELL_PRICE, CAT_INTERACTIONS, CAT_AFFECTION, BAG_SLOTS,
   CLOTHING_SLOTS, CLOTHING_PRICES,
 } from './config.js';
-import { rollTier, rollMutations, rollWeather, rollFertilizer, rollCat } from './odds.js';
-import { growMs, plantPrice, producePrice, upgradeCost, plotCost, storageUpgradeCost, quizReward } from './economy.js';
+import { rollTier, rollMutations, rollWeather, rollFertilizer, rollCat, tierOdds, pityOdds } from './odds.js';
+import { random, pickWeighted } from './rng.js';
+import { growMs, plantBasePrice, plantPrice, producePrice, upgradeCost, plotCost, storageUpgradeCost, quizReward } from './economy.js';
 import { normMutations, storageCapacity, capacityOf, room, addTo, findStack, take } from './inventory.js';
 import { newState, readSave, writeSave } from './state.js';
 
@@ -25,7 +26,7 @@ export const ERROR_TEXT = {
   'plot-empty': 'Ô đất đang trống',
   'not-ready': 'Cây chưa lớn xong',
   'nothing-ready': 'Chưa có cây nào cho nông sản',
-  'farm-full': 'Trại đã đủ 7 cây',
+  'farm-full': `Vườn đã đủ ${FARM.maxPlants} cây`,
   'spot-busy': 'Chỗ này đã có cây',
   'bad-spot': 'Chỗ này không trồng được',
   'cat-farm-full': 'Trại đã đủ 4 con mèo',
@@ -36,6 +37,9 @@ export const ERROR_TEXT = {
   'cooldown': 'Mèo cần nghỉ một chút',
   'owned': 'Bạn đã có món này',
   'not-owned': 'Bạn chưa có món này',
+  'no-merchant': 'Thương nhân đã đi rồi',
+  'deal-done': 'Món này đã đổi xong',
+  'not-enough': 'Không đủ hạt để đổi',
   'save-failed': 'Không lưu được game trên trình duyệt này',
 };
 
@@ -148,15 +152,52 @@ function advanceBelt(dt) {
 
 function advanceDay(dt) {
   const { day } = state;
-  day.elapsedMs += dt;
-  while (day.elapsedMs >= DAY_MS) {
-    day.elapsedMs -= DAY_MS;
+  const nightAt = NIGHT_START * DAY_MS;
+  let left = dt;
+  for (;;) {
+    const before = day.elapsedMs;
+    const step = Math.min(left, DAY_MS - before);
+    day.elapsedMs += step;
+    left -= step;
+    if (before < nightAt && day.elapsedMs >= nightAt) merchantVisit();
+    if (day.elapsedMs < DAY_MS) return;
+    day.elapsedMs = 0;
     day.index += 1;
-    const before = day.weather;
+    merchantLeave();
+    const prev = day.weather;
     day.weather = rollWeather();
     emit('dayChanged', { day: day.index, weather: day.weather });
-    if (day.weather !== before) emit('weatherChanged', { weather: day.weather });
+    if (day.weather !== prev) emit('weatherChanged', { weather: day.weather });
   }
+}
+
+// ---------- thương nhân ban đêm (Q20) ----------
+
+const upTo = (odds, maxTier) => odds.map((p, i) => (i + 1 <= maxTier ? p : 0));
+
+// Món đổi lấy bậc theo bảng của cấp hiện tại (hạt người chơi hay có); món bán lấy theo bảng #8+ để là hạt hiếm.
+function newDeal() {
+  const id = state.nextId++;
+  const level = state.tree.level;
+  if (random() < 0.5) {
+    const tier = pickWeighted(upTo(tierOdds(level), MERCHANT.maxTier - 1)) + 1;
+    const count = MERCHANT.tradeMin + Math.floor(random() * (MERCHANT.tradeMax - MERCHANT.tradeMin + 1));
+    return { id, kind: 'trade', tier, count, done: false };
+  }
+  const tier = pickWeighted(upTo(pityOdds(level), MERCHANT.maxTier)) + 1;
+  return { id, kind: 'sell', tier, price: MERCHANT.priceMult * plantBasePrice(tier), done: false };
+}
+
+function merchantVisit() {
+  if (random() >= MERCHANT.chance) return;
+  state.merchant = { deals: Array.from({ length: MERCHANT.deals }, newDeal) };
+  emit('merchantArrived', { merchant: state.merchant });
+}
+
+function merchantLeave() {
+  if (!state.merchant) return;
+  state.merchant = null;
+  emit('merchantLeft');
 }
 
 // Những thứ chạy theo giờ thực, kể cả khi tắt game: ô đất, trại, thời gian chờ của mèo.
@@ -459,6 +500,39 @@ function applyFertilizer(fertStackId, target = {}) {
   return ok();
 }
 
+// ---------- hành động: thương nhân ----------
+
+const seedStacks = (tier) => [state.bag, state.storage.items]
+  .flatMap((list) => list.filter((it) => it.kind === 'seed' && it.tier === tier).map((item) => ({ list, item })));
+
+/** Làm một món của thương nhân: món đổi lấy `count` hạt bậc `tier` (túi trước, kho sau), món bán trừ xu. Không hỏi từ vựng. */
+function merchantDeal(dealId) {
+  if (!state.merchant) return fail('no-merchant');
+  const deal = state.merchant.deals.find((d) => d.id === dealId);
+  if (!deal) return fail('not-found');
+  if (deal.done) return fail('deal-done');
+  const tier = deal.kind === 'trade' ? deal.tier + 1 : deal.tier;
+  if (deal.kind === 'trade' && seedStacks(deal.tier).reduce((a, s) => a + s.item.count, 0) < deal.count) return fail('not-enough');
+  if (deal.kind === 'sell' && state.money < deal.price) return fail('no-money');
+  // shortcut: không tính ô sẽ trống sau khi đưa hạt đổi; chỉ vướng khi túi và kho cùng chật, gặp thì tính lại
+  if (roomAnywhere('seed', tier, []) < 1) return fail('bag-full');
+  if (deal.kind === 'trade') {
+    let left = deal.count;
+    for (const s of seedStacks(deal.tier)) {
+      const n = Math.min(left, s.item.count);
+      take(s, n);
+      left -= n;
+      if (!left) break;
+    }
+  } else {
+    addMoney(-deal.price);
+  }
+  stash('seed', tier, [], 1);
+  deal.done = true;
+  emit('inventoryChanged');
+  return ok({ item: { kind: 'seed', tier, mutations: [] } });
+}
+
 // ---------- hành động: mèo ----------
 
 const findCat = (id) => state.cats.find((c) => c.id === id);
@@ -572,5 +646,5 @@ export const game = {
   pickSeed, plant, harvestPlot, sell,
   moveToFarm, harvestFarmAll, uprootFarm, upgradeTree, buyPlot, compost, applyFertilizer,
   buyCatBox, placeCat, interactCat, sellCat, setCatCompostThreshold,
-  buyClothing, equip, moveItem, upgradeStorage,
+  buyClothing, equip, moveItem, upgradeStorage, merchantDeal,
 };

@@ -11,6 +11,9 @@ export const LIVE_GAP_MS = 2_000;
 // Ngày game
 export const DAY_MS = 15 * 60_000;
 export const NIGHT_START = 0.75; // GDD không nói: 25% cuối mỗi ngày là đêm (Câu hỏi mở Q1)
+// Thương nhân ban đêm (người dùng, Q20): khoảng 1/6 số đêm, ở tới sáng, mang 3 món.
+// Món đổi: count (3–5) hạt bậc n lấy 1 hạt bậc n+1. Món bán: hạt bậc n giá priceMult × giá cây. Hạt nhận được tối đa maxTier.
+export const MERCHANT = { chance: 1 / 6, deals: 3, tradeMin: 3, tradeMax: 5, maxTier: 17, priceMult: 3 };
 
 // Hạt giống
 export const TIER_COUNT = 20;
@@ -29,7 +32,7 @@ export const PITY_MIN_TIER = 8;
 export const RARE_NOTICE = { glow: 6, toast: 9, fullscreen: 15 };
 
 // Nâng cấp cây: giá từ cấp n lên n+1 = round(base · growth^n)
-export const UPGRADE = { base: 50, growth: 1.018 };
+export const UPGRADE = { base: 50, growth: 1.026 }; // GDD: 1,018. Người dùng chọn cấp 500 sau khoảng 30–40 giờ (Q17); mô phỏng 4 seed: 25–43 giờ
 
 // Ô đất: ô thứ n (n ≥ 5) giá round(base · growth^(n − 5))
 export const START_PLOTS = 4;
@@ -70,7 +73,7 @@ export const WEATHERS = [
 export const COMPOST = { seedsPerBag: 100, witheredValue: 10, confirmMinTier: 8 };
 
 // Trại cá nhân
-export const FARM = { maxPlants: 7, maxCats: 4, cycleMs: 5 * 60_000, yield: 3, giantYield: 4 }; // cây trong vườn thu vô hạn (người dùng đổi GDD, Q18)
+export const FARM = { maxPlants: 8, maxCats: 4, cycleMs: 5 * 60_000, yield: 3, giantYield: 4 }; // người dùng đổi GDD: thu vô hạn (Q18), 8 chỗ (Q21)
 
 // Mèo: chance = tỉ lệ trong hộp, maxTier = nhặt hạt đến bậc, pickMs = khoảng cách mỗi lần nhặt
 export const CAT_BOX_PRICE = 2_000;

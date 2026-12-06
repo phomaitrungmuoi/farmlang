@@ -59,6 +59,7 @@ Luật chơi và mọi con số: `docs/GDD.md` (chỉ đọc, không ai sửa). 
   day: { index: 1, elapsedMs: 0, weather: null },  // đêm khi elapsedMs / DAY_MS >= NIGHT_START
   clothing: { owned: [], equipped: { hair: null, hat: null, top: null, bottom: null, glasses: null } },  // người chơi mới chưa có món nào (GDD không ghi đồ có sẵn)
   vocab: null,                               // của C, core chỉ lưu và nạp
+  merchant: null,                            // thương nhân đang ở (Q20): { deals: [{ id, kind: 'trade', tier, count, done } | { id, kind: 'sell', tier, price, done }] }
 }
 // Item = { id, kind: 'seed'|'plant'|'produce'|'withered'|'fertilizer', tier (null với fertilizer), mutations: [id], count }
 // Phân bón: mutations = [id đột biến của gói]. Món cùng kind + tier + bộ đột biến xếp chồng, tối đa STACK_MAX.
@@ -88,6 +89,7 @@ Luật chơi và mọi con số: `docs/GDD.md` (chỉ đọc, không ai sửa). 
 | `buyClothing(itemId)` / `equip(slot, itemId \| null)` | | |
 | `setCatCompostThreshold(tier)` | | |
 | `moveItem(stackId, to, count?)` / `upgradeStorage()` | | `to = 'bag' \| 'storage'` |
+| `merchantDeal(dealId)` → `{ ok, item }` | `no-merchant`, `not-found`, `deal-done`, `not-enough`, `no-money`, `bag-full` | Món đổi: lấy `count` hạt bậc `tier` (túi trước, kho sau), cho 1 hạt bậc `tier + 1`. Món bán: trừ `price` xu, cho 1 hạt bậc `tier`. Không hỏi từ vựng (Q20) |
 
 **Câu hỏi từ vựng.** `plant`, `harvestPlot` và `harvestFarmAll` nhận `opts`:
 1. UI gọi hàm với `{ check: true }`. Hàm chỉ kiểm tra, không làm gì cả, trả `{ ok }` hoặc lỗi.
@@ -110,6 +112,8 @@ Core tính chuỗi đúng và cộng xu thưởng (`quizReward`), chỉ khi hàn
 | `moneyChanged` | `{ money, delta }` |
 | `inventoryChanged` | `{}` (túi, kho, trại hoặc mèo đổi) |
 | `fertilizerMade` | `{ item }` |
+| `merchantArrived` | `{ merchant }` (lúc trời vừa tối, khoảng 1/6 số đêm) |
+| `merchantLeft` | `{}` (lúc trời sáng, sang ngày mới) |
 
 UI tự vẽ lại theo `requestAnimationFrame` từ `game.state`, ví dụ vị trí hạt trên băng chuyền. Sự kiện dùng cho thông báo và hiệu ứng.
 
@@ -153,7 +157,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - [x] A-05 Túi đồ (xếp chồng 99, tràn sang kho rồi thùng phân), `pickSeed`, `plant`/`harvestPlot` kèm `check`, tung đột biến khi cây lớn xong, `sell`, thưởng câu hỏi · Phụ thuộc: A-04 · Xong khi: chơi được vòng nhặt → trồng → thu → bán với UI tạm
 - [x] A-06 Ghép UI của B và quiz của C vào main, triển khai GitHub Pages · Phụ thuộc: A-05, B-04, C-05, Q0 · Xong khi: link chơi chạy được vòng M1
 - [x] A-07 Logic lõi M2 và M3 làm sớm: nâng cấp cây, mở ô, trại, thùng phân và phân bón, mèo, trang phục, nhà kho · Phụ thuộc: A-05 · Xong khi: mọi hàm trong hợp đồng chạy thật (A tự kiểm 30 trường hợp)
-- [ ] A-09 Chỉnh giá nâng cấp (`UPGRADE` trong config.js) để cây đại thụ đạt cấp 500 sau khoảng 30–40 giờ chơi liên tục, theo chiến lược tốt nhất của `tests/sim.js` (người dùng chọn, Q17) · Phụ thuộc: C-14
+- [x] A-09 Chỉnh giá nâng cấp (`UPGRADE` trong config.js) để cây đại thụ đạt cấp 500 sau khoảng 30–40 giờ chơi liên tục, theo chiến lược tốt nhất của `tests/sim.js` (người dùng chọn, Q17) · Phụ thuộc: C-14
 
 **Ghi chú cho B và C:** `game.js` giờ là bản thật, không còn dữ liệu giả (game mới có 0 xu, túi rỗng). Để thử nhanh trong console trình duyệt: `const { game } = await import('./src/core/game.js')`, rồi `game.advance(60_000)` chạy thêm 60 giây (thêm `true` để chạy kiểu offline). Mã lỗi mới: `bad-count`, `save-failed`.
 
@@ -307,7 +311,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   Xong khi: đổi bộ từ thì câu hỏi sau dùng bộ mới; chơi lại về save mới; đóng tab hơn 1 phút rồi mở lại thì thấy bảng tóm tắt.
 
 ### Agent B — đợt 4 (M3, theo phản hồi người dùng 2026-12-06)
-- [~] B-20 Phản hồi của người dùng: "bỏ khúc cây giữa lối đi, phân loại hạt giống cứ 4 hạt gom thành 1 loại độ hiếm cho dễ nhìn (common aura trắng, rare aura xanh nước, epic aura tím, legend aura vàng, mythical aura đỏ), cây giờ cho số lần thu hoạch là vô hạn, có thể nhổ cây để bán và trồng cây mới". Xem Q18. · Phụ thuộc: C-14 (file `src/data/rarity.js`)
+- [x] B-20 Phản hồi của người dùng: "bỏ khúc cây giữa lối đi, phân loại hạt giống cứ 4 hạt gom thành 1 loại độ hiếm cho dễ nhìn (common aura trắng, rare aura xanh nước, epic aura tím, legend aura vàng, mythical aura đỏ), cây giờ cho số lần thu hoạch là vô hạn, có thể nhổ cây để bán và trồng cây mới". Xem Q18. · Phụ thuộc: C-14 (file `src/data/rarity.js`)
   - **Bỏ khúc cây** (gốc cây) nằm giữa lối đất bên phải vườn. Chạy lại test C-11 để chắc lối đi vẫn thông.
   - **Aura theo nhóm độ hiếm**, dùng `RARITIES` và `rarityOf(tier)` trong `src/data/rarity.js`:
     - Có ở mọi chỗ hiện hạt: băng chuyền, túi, kho, bảng chọn hạt để trồng, thùng ủ phân, hạt treo trên cây đại thụ, thông báo hạt hiếm.
@@ -324,7 +328,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: với game thật, aura đúng màu ở băng chuyền, túi và bảng tỉ lệ; nhổ cây về túi rồi đặt cây khác vào đúng chỗ đó. Chụp `.refs/b20-belt.png`, `.refs/b20-odds-380.png`, `.refs/b20-garden.png`, báo A.
 
-- [ ] B-21 Phản hồi của người dùng: "lỗi: mèo nhặt hạt xong mất, không về túi đồ, thêm khi cây đang lớn có thể bấm e vào cây để bón phân đang có". Làm ngay sau B-20, vì cùng sửa menu E.
+- [x] B-21 Phản hồi của người dùng: "lỗi: mèo nhặt hạt xong mất, không về túi đồ, thêm khi cây đang lớn có thể bấm e vào cây để bón phân đang có". Làm ngay sau B-20, vì cùng sửa menu E.
   - **Mèo nhặt hạt phải thấy hạt đi đâu.**
     - A đã thử: trong game, hạt mèo nhặt vẫn vào túi (hoặc vào kho khi túi đầy, vào thùng ủ khi kho cũng đầy hoặc dưới ngưỡng ủ). Lỗi nằm ở chỗ người chơi không thấy gì:
       - hạt chỉ in dấu chân rồi mờ đi;
@@ -344,6 +348,29 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
     - Bảng bón ở thùng ủ phân giữ nguyên.
 
   Xong khi: với game thật, cho mèo nhặt hạt thì thấy hạt bay vào nút Túi đồ; túi đầy thì có 1 toast kho; đứng cạnh ô đang lớn bấm E → Bón phân → cây có thêm đột biến. Chụp `.refs/b21-cat.png`, `.refs/b21-fert.png`, báo A.
+
+- [~] B-22 Người dùng: "sửa hình ảnh băng chuyền như dòng suối chảy, thêm buổi đêm thỉnh thoảng thương nhân đến offer đổi 3 - 5 hạt cấp n lấy 1 hạt cấp n+1, hoặc bán hạt vs giá cao (hạt cao nhất được bán là hạt #17)" và "thêm 1 ô trồng cây trong vườn nữa, tổng 8 ô". Xem Q20, Q21. Core đã xong (`FARM.maxPlants = 8`, `state.merchant`, `merchantDeal`, sự kiện `merchantArrived` / `merchantLeft`).
+  - **Làm trước: chỗ thứ 8 trong vườn.**
+    - `gardenSpots()` trong world.js mới có 7 chỗ, core giờ cho tới spot 7. Thêm chỗ thứ 8, xếp lại cho cân, ví dụ 4 hàng × 2.
+    - Không đè lối đá, hàng rào hay cổng vườn. Mèo trong vườn vẫn đi lại được.
+    - Chạy lại test lối đi C-11.
+    - Xong phần này thì báo A ngay, để A push sớm.
+  - **Băng chuyền thành dòng suối.**
+    - Giữ nguyên chỗ, hướng chảy (từ cây đại thụ sang trái), tốc độ hạt và collider.
+    - Nước chảy có gợn, bọt, hai bờ đá và cỏ. Hạt nổi bập bềnh trên mặt nước.
+    - Hạt rơi mất ở cuối thì chìm hoặc trôi đi.
+    - Chỉ dùng transform và opacity, có prefers-reduced-motion. Hiện ổn ở 380px và vào ban đêm.
+  - **Thương nhân ban đêm.** Tự vẽ, không dựa theo nhân vật có bản quyền.
+    - Khi `state.merchant` khác null: thương nhân và xe hàng có đèn lồng xuất hiện ở một chỗ trống trong sân, không chắn lối đi. Có toast khi `merchantArrived`, và khi `merchantLeft` ("Thương nhân đã rời đi").
+    - Bấm E mở bảng 3 món:
+      - Món đổi: "Đưa 4 Hạt Dương xỉ → 1 Hạt Hoa cúc dại", kèm số hạt đang có trong túi và kho.
+      - Món bán: hình hạt, tên kèm nhóm độ hiếm, giá.
+      - Nút gọi `merchantDeal(id)`.
+      - Món đã làm ghi "Đã đổi" / "Đã mua".
+      - Thiếu hạt hoặc thiếu xu thì nút mờ, có lý do.
+    - Thương nhân chỉ có vào ban đêm và đi lúc trời sáng. Bảng đang mở mà thương nhân đi thì đóng bảng.
+
+  Xong khi: với game thật, vườn đặt đủ 8 cây; suối chảy, hạt nổi; dùng `game.advance` tới đêm có thương nhân, đổi 1 món và mua 1 món. Chụp `.refs/b22-garden8.png`, `.refs/b22-stream.png`, `.refs/b22-stream-380.png`, `.refs/b22-merchant.png`, báo A.
 
 ### Agent C — đợt 1 (M1)
 - [x] C-01 Bộ test đầy đủ trong `tests/run.js` (không dùng thư viện), gồm:
@@ -420,6 +447,23 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - **Sửa `tests/sim.js`:** vườn đầy mà nhặt được cây bậc cao hơn cây kém nhất trong vườn thì nhổ cây kém nhất, bán đi, đặt cây mới vào chỗ đó.
 
   Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A số test và bảng `node tests/sim.js --hours 80` mới, để A chỉnh giá nâng cấp (A-09).
+- [ ] C-16 **Làm trước C-15** (vì main đang có 6 test hỏng). Test theo Q20 và Q21:
+  - **Vườn 8 chỗ:** sửa các test còn giả định 7 chỗ.
+    - core.test.js: `FARM.maxPlants === 7`.
+    - game.test.js: "trại tối đa 7 cây", và các test `bad-spot` dùng spot 7 (giờ phải là 8).
+  - **Thương nhân:**
+    - Đến khi trời vừa tối, khoảng 1/6 số đêm. Đi lúc trời sáng. Có sự kiện `merchantArrived` / `merchantLeft`.
+    - Mỗi lần có 3 món, mỗi món làm được 1 lần.
+    - Món đổi: `count` từ 3 đến 5, `tier + 1` không quá #17.
+    - Món bán: bậc từ 8 đến 17, `price` = 3 × `plantBasePrice(tier)`.
+    - `merchantDeal`:
+      - Đổi lấy hạt từ túi trước rồi mới tới kho.
+      - Trả các lỗi `not-enough`, `no-money`, `deal-done`, `not-found`, `no-merchant`.
+      - Túi và kho đầy thì trả `bag-full`, không mất xu, không mất hạt.
+    - Save/load giữ thương nhân. Save cũ không có field này thì nạp ra `merchant: null`.
+    - A đã tự kiểm tra bằng script nháp (15 điểm, tất cả qua). C viết test chính thức.
+
+  Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A rồi quay lại C-15.
 - [ ] C-15 **Làm ngay.** Người dùng: "thêm số từ mỗi cấp khoảng 500 từ, nếu cấp đó k có đủ thì thôi tự căn chỉnh hợp lý". Xem Q19.
   - **Mục tiêu:** mỗi bộ `a1`, `a2`, `b1`, `b2` khoảng 500 từ. Hiện có 238 / 229 / 188 / 157.
     - Chỉ thêm từ thật sự thuộc cấp đó theo cách chia của TOCFL 華語八千詞.
@@ -464,6 +508,8 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - [A] Q17 Nhịp lên cấp cây đại thụ (A-08 cân bằng). Mô phỏng C-09 (`node tests/sim.js --hours 80`, người chơi nhặt mọi hạt liên tục): với giá nâng hiện tại 50 × 1,018^n, cây đạt cấp 500 sau khoảng 12–16 giờ, thu 600–700 nghìn xu/giờ. Thử các giá khác: tăng hệ số lên 1,019 thì mất 17–21 giờ; lên 1,02 thì sau 80 giờ mới cấp 497; base 150 thì sau 80 giờ mới cấp khoảng 487. Thời gian nhạy với giá vì thu nhập tăng theo cấp. · Trả lời: người dùng chọn khoảng 30–40 giờ → A-09.
 - [Người dùng] Q18 Đổi luật so với GDD (GDD chỉ đọc nên ghi ở đây, phần này thắng GDD): (1) cây trong vườn thu hoạch vô hạn, không tàn; đứng gần cây có thể nhổ về túi để bán hoặc đặt cây khác. 12 ô đất giữ như cũ. (2) Hạt chia 5 nhóm độ hiếm, mỗi nhóm 4 bậc: Thường #1–4 (aura trắng), Hiếm #5–8 (xanh nước), Sử thi #9–12 (tím), Huyền thoại #13–16 (vàng), Thần thoại #17–20 (đỏ). Chỉ đổi phần hiển thị; công thức tỉ lệ và các ngưỡng giữ như GDD. (3) Bỏ khúc cây giữa lối đi. · Đã giao: A sửa core (bỏ `FARM.harvests`, thêm `uprootFarm`), B-20, C-14, A-09.
 - [Người dùng] Q19 Bộ từ vựng: mỗi cấp (A1, A2, B1, B2) khoảng 500 từ. Cấp nào không đủ từ hợp lệ thì tự căn chỉnh số hợp lý. · Đã giao: C-15.
+- [Người dùng] Q20 Thương nhân ban đêm (thêm mới, GDD không có): đến khoảng 1/6 số đêm, ở tới sáng, mỗi lần mang 3 món. Món đổi: 3–5 hạt bậc n lấy 1 hạt bậc n+1, hạt nhận được tối đa #17. Món bán: thương nhân bán hạt cho người chơi, tối đa #17, giá gấp 3 giá cây cùng bậc. A chọn thêm: không hỏi từ vựng (như bón phân); món đổi lấy bậc theo bảng tỉ lệ của cấp hiện tại; món bán lấy theo bảng #8+. Hằng số ở `MERCHANT` trong config.js. · Đã giao: A làm core, B-22, C-16.
+- [Người dùng] Q21 Vườn có 8 chỗ thay vì 7 (`FARM.maxPlants = 8`). · Đã giao: A làm core, B-22, C-16.
 
 ## Nhật ký
 - 2026-12-06 [A] A-01, A-02: dựng repo local (main), config.js, odds.js, economy.js, game.js tạm, FarmLangJob.md. Chuyển tài liệu thiết kế cũ sang docs/GDD.md. Giao đợt 1 cho B và C.
@@ -523,3 +569,8 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [C] C-14 xong (branch agent-c): `src/data/rarity.js` (RARITIES, rarityOf) và 8 test; bỏ test 50 lượt và cây tàn, thêm test thu vô hạn, save cũ có `harvestsLeft`, `uprootFarm` (bậc, đột biến, túi rồi kho, bag-full, not-found, dùng lại chỗ); sim.js nhổ cây kém nhất khi vườn đầy. 451 test qua. Sim 80 giờ: Vườn (#8+) đạt cấp 500 sau 9,0 giờ, 6,35 triệu xu/giờ.
 - 2026-12-06 [A] Người dùng báo mèo nhặt hạt bị mất. A thử trong node và trình duyệt: hạt vẫn vào túi; lỗi là không có phản hồi nào cho người chơi → B-21. Người dùng muốn bấm E vào cây đang lớn để bón phân → B-21. Đã ghép C-14: 451 qua, 0 hỏng.
 - 2026-12-06 [A] Người dùng muốn mỗi cấp từ vựng khoảng 500 từ (Q19) → C-15.
+- 2026-12-06 [A] A-09: `UPGRADE.growth` 1,018 → 1,026. Mô phỏng 60 giờ, 4 seed: chiến lược nhanh nhất lên cấp 500 sau 25–35 giờ, vườn + mèo 31–43 giờ. Từ cấp 1 lên 500 giờ tốn khoảng 720 triệu xu. A sửa bảng giá trong tests/core.test.js cho khớp (ngoại lệ vùng của C, chỉ đổi số).
+- 2026-12-06 [B] B-20: bỏ khúc cây ở lối bên phải vườn; aura 5 nhóm độ hiếm trên mọi hạt (băng chuyền, túi, kho, bảng chọn, thùng ủ, cây đại thụ, thông báo hiếm), tên nhóm cạnh tên hạt, bảng tỉ lệ chia 5 nhóm có dòng tổng; vườn bỏ nhãn lượt, E mở menu Thu hoạch tất cả / Nhổ cây / Đóng. Ảnh .refs/b20-belt.png, .refs/b20-odds-380.png, .refs/b20-garden.png (commit 07931eb).
+- 2026-12-06 [A] Đã ghép B-20: bỏ khúc cây trên lối đất (A so ảnh trước/sau), aura 5 nhóm, bảng tỉ lệ 5 nhóm, menu E vườn có Nhổ cây. 451 qua, 0 hỏng. Push lên Pages.
+- 2026-12-06 [B] B-21: hạt mèo nhặt bay từ băng chuyền tới nút Túi đồ / nhà kho / thùng ủ (theo `to`), chỗ nhận nảy nhẹ, toast kho/thùng ủ tối đa 1 lần mỗi 60 giây; E ở ô đang lớn mở bảng bón phân (gói trong túi và kho, gói trùng đột biến mờ "đã có"), menu cây trong vườn thêm "Bón phân". Ảnh .refs/b21-cat.png, .refs/b21-fert.png (commit ea6115a).
+- 2026-12-06 [A] Core: thương nhân ban đêm (Q20: `MERCHANT`, `state.merchant`, `merchantDeal`, 2 sự kiện mới) và vườn 8 chỗ (Q21). Ghép B-21. Main có 6 test hỏng (giả định vườn 7 chỗ) cho tới khi C-16 xong. Chưa push cho tới khi B-22 thêm chỗ thứ 8. Giao B-22, C-16.

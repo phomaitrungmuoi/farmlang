@@ -4,7 +4,7 @@
 import { stallSVG } from './sprites.js';
 import {
   treeSVG, gearSVG, shedSVG, compostSVG, gardenSVG,
-  tuft, flowers, hay, crate, sack, can, pot, lantern, stump, bush, smallTree, scarecrow, barrel,
+  tuft, flowers, hay, crate, sack, can, pot, lantern, bush, smallTree, scarecrow, barrel,
 } from './decor.js';
 import { MAX_PLOTS } from '../core/config.js';
 import { terrainSVG } from './terrain.js';
@@ -41,7 +41,7 @@ const PROPS = [
   [barrel, 1190, 150, 0.9, [24, 10]], [crate, 1228, 152, 0.8, [30, 12]], [lantern, 1272, 150, 1, [8, 6]],
   [pot, 1304, 158, 0.7], [smallTree, 1362, 164, 1, [20, 10]], [bush, 1418, 170, 0.8, [46, 12]],
   [sack, 214, 168, 1, [28, 12]], [hay, 270, 156, 0.9, [44, 12]], [smallTree, 34, 236, 0.9, [18, 10]],
-  [lantern, 470, 770, 1, [8, 6]], [stump, 476, 560, 1, [28, 10]], [bush, 22, 690, 0.9, [50, 14]],
+  [lantern, 470, 770, 1, [8, 6]], [bush, 22, 690, 0.9, [50, 14]],
   [lantern, 1046, 640, 0.9, [8, 6]], [pot, 486, 230, 0.8], [smallTree, 1406, 640, 0.8, [18, 10]],
 ];
 

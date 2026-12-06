@@ -42,7 +42,7 @@
   <h1>Bộ hình SVG — M1</h1>
   <h2>Cây đại thụ và băng chuyền (hạt chạy từ phải sang trái)</h2>
   <div class="belt-zone demo-belt" id="belt"></div>
-  <h2>20 hạt — mỗi hạt gắn với cây của nó (Thường #1–5 · Quý #6–20)</h2>
+  <h2>20 hạt — mỗi hạt gắn với cây của nó; aura theo 5 nhóm: Thường #1–4 · Hiếm #5–8 · Sử thi #9–12 · Huyền thoại #13–16 · Thần thoại #17–20</h2>
   <div class="row" id="seeds"></div>
   <h2>Hạt ở cỡ nhỏ nhất (28px, như trên băng chuyền ở màn 380px)</h2>
   <div class="row tiny" id="seeds-small"></div>
@@ -74,6 +74,7 @@
   </div>
   <script type="module">
     import { seedSVG, plantSVG, plotSVG, stallSVG, itemSVG, ICON } from '../src/ui/sprites.js';
+    import { rarityOf } from '../src/data/rarity.js';
     import { treeSVG, compostSVG, shedSVG } from '../src/ui/decor.js';
     import { RARE_NOTICE } from '../src/core/config.js';
     import { PLANTS } from '../src/data/plants.js';
@@ -95,7 +96,7 @@
       tiers.map((t, i) => `<div class="seed${t >= RARE_NOTICE.glow ? ' glow' : ''}" style="transform:translateX(${60 + i * 95}px)">${seedSVG(t)}</div>`).join('')
     }</div></div><div class="tree">${treeSVG()}</div>`;
 
-    $('seeds').innerHTML = PLANTS.map((p) => fig('s64', seedSVG(p.tier), `#${p.tier} ${p.name}`)).join('');
+    $('seeds').innerHTML = PLANTS.map((p) => fig('s64', seedSVG(p.tier), `#${p.tier} ${p.name} · ${rarityOf(p.tier).name}`)).join('');
     $('seeds-small').innerHTML = PLANTS.map((p) => fig('', seedSVG(p.tier), `#${p.tier}`)).join('');
 
     $('plots').innerHTML = [
