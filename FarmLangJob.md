@@ -313,7 +313,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   Nếu module UI cần DOM khi import thì báo A, không sửa `src/ui`. Test này giúp B-14 sửa bản đồ mà không chặn mất lối.
 
   Xong khi: test chạy trong `node tests/run.js`, báo A số test
-- [ ] C-12 Test cho `spot` của cây trong vườn, viết trong tests/game.test.js:
+- [r] C-12 Test cho `spot` của cây trong vườn, viết trong tests/game.test.js:
   - Save cũ thiếu `spot` được xếp chỗ 0, 1, 2… theo thứ tự.
   - `moveToFarm(id, { spot })` đặt đúng chỗ. Chỗ đã có cây trả `spot-busy`; chỗ ngoài 0..6 hoặc không phải số nguyên trả `bad-spot`, và không trừ cây trong túi.
   - Bỏ `spot` thì cây vào chỗ trống đầu tiên.
@@ -372,3 +372,4 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - 2026-12-06 [B] B-08: vườn trong src/ui/garden.js. 7 chỗ hiện cây trưởng thành, mỗi chỗ có thanh chu kỳ 5 phút, số lượt còn lại, và nhún nhảy khi chín. Đứng gần chỗ trống hoặc biển "Vườn" ngoài cổng (446,404) để đặt cây từ túi (moveToFarm, phím 1–9). Đứng gần cây chín hoặc biển để "Thu hoạch tất cả" (check → askQuiz → harvestFarmAll). Tối đa 4 mèo đi lang thang trong vườn, đứng yên khi được nhắm. Bấm E mở menu Sờ/Ôm/Chải (interactCat), hiện thời gian chờ đếm ngược và thanh thân thiết. Đã thử với game thật: mua 4 hộp mèo, đặt cây, sờ mèo, thu hoạch qua câu hỏi (+3 nông sản, còn 49 lượt). 378 test qua. Ảnh: `.refs/b08-1280.png`, `.refs/b08-380.png`. Lưu ý: core không lưu vị trí chỗ, nên cây mới luôn vào chỗ trống đầu tiên theo thứ tự.
 - 2026-12-06 [A] Gộp agent-b (B-08 vườn), 378 test qua. A chơi thử: đi tới biển Vườn, đặt cây qua bảng (phím 1), thu hoạch tất cả qua câu hỏi (cây khổng lồ cho 4), không lỗi console. Core thêm `spot` cho cây trong vườn (`moveToFarm(id, { spot })`, lỗi `spot-busy`/`bad-spot`, save cũ tự xếp chỗ). Giao B-15 (UI dùng spot) và C-12 (test).
 - 2026-12-06 [B] B-15: garden.js vẽ cây theo p.spot. Đứng gần chỗ trống bấm E ("Đặt cây vào chỗ này") gọi moveToFarm(id, { spot }); đặt từ biển Vườn thì bỏ spot. Đã thử với game thật: đặt cây ở chỗ thứ 5 (spot 4) thì cây hiện đúng chỗ đó. Cho cây ở chỗ 0 tàn thì cây ở chỗ 1 và chỗ 4 đứng yên (vẽ ra -P--P--). 378 test qua.
+- 2026-12-06 [C] C-12: 14 test spot trong tests/game.test.js: save cũ thiếu spot xếp 0,1,2; save lẫn cũ/mới không đè chỗ; đặt đúng chỗ; spot-busy; bad-spot với -1, 7, 1.5, "2", NaN và túi không bị trừ; bỏ spot vào chỗ trống đầu tiên; cây tàn rời vườn, cây khác giữ spot, chỗ trống dùng lại được. Ghi chú: `spot: null` được coi như bỏ spot (do `??`). Test Q15 (đèn lồng) giờ đã qua sau khi gộp main. Tổng 392 qua, 0 hoãn.
