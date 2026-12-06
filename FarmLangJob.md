@@ -254,7 +254,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   - 7 chỗ hiện cây trưởng thành, mỗi chỗ có thanh chu kỳ 5 phút và số lượt còn lại.
   - Đặt cây từ túi vào vườn bằng `moveToFarm`. Nút "Thu hoạch tất cả": `check` → `askQuiz` → `harvestFarmAll`.
   - Tối đa 4 mèo đi lại trong vườn. Bấm mèo mở menu sờ/ôm/chải (`interactCat`, hiện thời gian chờ) kèm thanh thân thiết.
-- [ ] B-15 **Làm ngay, trước B-09.** Theo lưu ý của B ở B-08, core đã thêm `spot` cho cây trong vườn (xem Hợp đồng module). Việc cần làm:
+- [~] B-15 **Làm ngay, trước B-09.** Theo lưu ý của B ở B-08, core đã thêm `spot` cho cây trong vườn (xem Hợp đồng module). Việc cần làm:
   - Đứng gần chỗ trống rồi bấm E: gọi `moveToFarm(id, { spot })` để cây vào đúng chỗ đó. Đặt từ biển "Vườn" thì bỏ `spot`.
   - Vẽ cây theo `p.spot` thay cho thứ tự trong mảng, để cây tàn rời vườn thì các cây khác không bị dồn chỗ.
 
