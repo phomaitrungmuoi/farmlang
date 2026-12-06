@@ -6,7 +6,7 @@
   <title>The FarmLang — bộ hình</title>
   <link rel="stylesheet" href="../styles/main.css">
   <style>
-    body { padding: 16px; background: var(--grass); }
+    body { padding: 16px; background: var(--grass); overflow: auto; }
     h1, h2 { color: var(--text-light); text-shadow: 0 2px 0 var(--line); margin: 18px 0 8px; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; }
     figure { margin: 0; padding: 6px; background: rgba(251, 239, 213, .9); border: 2px solid var(--line); border-radius: 12px; text-align: center; }
@@ -56,6 +56,8 @@
     import { RARE_NOTICE } from '../src/core/config.js';
     import { PLANTS } from '../src/data/plants.js';
     import { mountRare } from '../src/ui/rare.js';
+    import { catSVG } from '../src/ui/cats.js';
+    import { CAT_INFO } from '../src/data/cats.js';
 
     const fig = (cls, html, cap) => `<figure class="${cls}">${html}<figcaption>${cap}</figcaption></figure>`;
     const $ = (id) => document.getElementById(id);
@@ -78,6 +80,8 @@
     const STAGE_NAMES = ['Mầm', 'Cây non', 'Ra nụ', 'Trưởng thành'];
     $('plants').innerHTML = PLANTS.map((p) => `<div class="plant-row"><b>#${p.tier} ${p.name}</b>${
       STAGE_NAMES.map((n, i) => fig('s100', plantSVG(p.tier, i + 1), `${p.name} · ${n}`)).join('')}</div>`).join('');
+
+    $('cats').innerHTML = Object.entries(CAT_INFO).map(([k, c]) => fig('s100', catSVG(k), c.name)).join('');
 
     $('items').innerHTML = [
       { kind: 'seed', tier: 9, mutations: [] }, { kind: 'plant', tier: 10, mutations: ['gold'] },
