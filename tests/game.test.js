@@ -5,8 +5,9 @@ import { newState } from '../src/core/state.js';
 import { setSeed } from '../src/core/rng.js';
 import {
   SAVE_KEY, BELT_MAX, BELT_MS, SPAWN_MS, PITY_MS, PITY_MIN_TIER, STACK_MAX, BAG_SLOTS, STORAGE, FARM,
-  OFFLINE_CAP_MS, CAT_AFFECTION, QUIZ,
+  OFFLINE_CAP_MS, CAT_AFFECTION, QUIZ, MERCHANT, DAY_MS, NIGHT_START,
 } from '../src/core/config.js';
+import { plantBasePrice } from '../src/core/economy.js';
 
 // ---------- công cụ ----------
 
@@ -215,7 +216,7 @@ loadWith({ farm: { plants: [farmPlant(1, 4)], cats: [] } });
 }
 
 loadWith({ bag: [item(10, 'plant', 3, 1)], farm: { plants: Array.from({ length: FARM.maxPlants }, (_, i) => farmPlant(i + 1, 1)), cats: [] } });
-check('trại tối đa 7 cây → farm-full', game.moveToFarm(10).error === 'farm-full');
+check('trại tối đa 8 cây → farm-full', game.moveToFarm(10).error === 'farm-full');
 
 // ---------- mèo ----------
 
@@ -310,7 +311,7 @@ loadWith({ bag: [item(10, 'plant', 5, 4)], farm: { plants: [{ ...farmPlant(1, 2)
   check('moveToFarm với spot → đặt đúng chỗ 5', r.ok && game.state.farm.plants.at(-1).spot === 5 && plantsInBag(10) === 3);
   const busy = game.moveToFarm(10, { spot: 3 });
   check('chỗ đã có cây → spot-busy, túi không bị trừ', busy.error === 'spot-busy' && plantsInBag(10) === 3);
-  for (const bad of [-1, 7, 1.5, '2', NaN]) {
+  for (const bad of [-1, FARM.maxPlants, 1.5, '2', NaN]) {
     const res = game.moveToFarm(10, { spot: bad });
     check(`spot = ${String(bad)} → bad-spot, túi không bị trừ`, res.error === 'bad-spot' && plantsInBag(10) === 3, res.error);
   }
@@ -447,5 +448,121 @@ loadWith({ money: 100 + 150 + 250_000 });
   check('equip món sai ô → not-owned', game.equip('hat', 'hair-1').error === 'not-owned' && game.state.clothing.equipped.hat !== 'hair-1');
   check('equip(slot, null) tháo được', game.equip('hair', null).ok && game.state.clothing.equipped.hair === null);
   check('ô lạ → not-found', game.equip('shoes', null).error === 'not-found');
+}
+// ---------- thương nhân ban đêm (Q20) ----------
+
+{
+  // 600 đêm: đến lúc trời vừa tối khoảng 1/6 số đêm, ở suốt đêm, đi lúc trời sáng
+  setSeed(5);
+  loadWith({ tree: quietTree });
+  const nightAt = NIGHT_START * DAY_MS;
+  const NIGHTS = 600;
+  let came = 0;
+  let early = 0;
+  let stayed = 0;
+  let left = 0;
+  let eventMatch = 0;
+  const deals = [];
+  for (let n = 0; n < NIGHTS; n++) {
+    game.advance(nightAt - 1 - game.state.day.elapsedMs);
+    if (game.state.merchant) early += 1;
+    const arrived = recording('merchantArrived', () => game.advance(2));
+    if (!game.state.merchant) {
+      game.advance(DAY_MS - game.state.day.elapsedMs);
+      continue;
+    }
+    came += 1;
+    if (arrived.length === 1 && arrived[0].merchant === game.state.merchant) eventMatch += 1;
+    deals.push(game.state.merchant.deals);
+    game.advance((DAY_MS - nightAt) / 2);
+    if (game.state.merchant) stayed += 1;
+    const gone = recording('merchantLeft', () => game.advance(DAY_MS - game.state.day.elapsedMs));
+    if (gone.length === 1 && game.state.merchant === null) left += 1;
+  }
+  // 1/6 của 600 = 100, độ lệch chuẩn khoảng 9
+  check(`thương nhân đến khoảng 1/6 số đêm (${came}/${NIGHTS})`, came >= 70 && came <= 130);
+  check('ban ngày không có thương nhân', early === 0, `${early} lần`);
+  check('đến đúng lúc trời tối, có sự kiện merchantArrived', eventMatch === came, `${eventMatch}/${came}`);
+  check('ở lại suốt đêm', stayed === came, `${stayed}/${came}`);
+  check('đi lúc trời sáng, có sự kiện merchantLeft', left === came, `${left}/${came}`);
+  const flat = deals.flat();
+  check('mỗi lần đúng 3 món, chưa làm, id không trùng', deals.every((d) => d.length === MERCHANT.deals) &&
+    flat.every((d) => d.done === false) && new Set(flat.map((d) => d.id)).size === flat.length);
+  const trades = flat.filter((d) => d.kind === 'trade');
+  const sells = flat.filter((d) => d.kind === 'sell');
+  check('chỉ có món đổi và món bán, đủ cả hai loại', trades.length + sells.length === flat.length && trades.length > 0 && sells.length > 0);
+  check('món đổi: count 3–5, bậc ≥ 1, bậc + 1 ≤ #17', trades.every((d) => Number.isInteger(d.count) && d.count >= 3 && d.count <= 5 &&
+    d.tier >= 1 && d.tier + 1 <= MERCHANT.maxTier));
+  check('món đổi: gặp đủ count 3, 4, 5', [3, 4, 5].every((c) => trades.some((d) => d.count === c)));
+  check('món bán: bậc 8–17', sells.every((d) => d.tier >= 8 && d.tier <= 17));
+  check('món bán: giá = 3 × giá cây cùng bậc', sells.every((d) => d.price === 3 * plantBasePrice(d.tier)));
+}
+{
+  const PRICE = 3 * plantBasePrice(9);
+  const merchant = () => ({ deals: [
+    { id: 500, kind: 'trade', tier: 3, count: 4, done: false },
+    { id: 501, kind: 'sell', tier: 9, price: PRICE, done: false },
+    { id: 502, kind: 'trade', tier: 2, count: 3, done: true },
+  ] });
+  const seeds = (tier) => total('seed', tier);
+
+  loadWith();
+  check('merchantDeal không có thương nhân → no-merchant', game.merchantDeal(500).error === 'no-merchant');
+
+  loadWith({ merchant: merchant(), bag: [item(10, 'seed', 3, 2)], storage: { upgrades: 0, items: [item(20, 'seed', 3, 1)] } });
+  {
+    const before = snapshot();
+    check('merchantDeal id lạ → not-found', game.merchantDeal(999).error === 'not-found');
+    check('món đã làm → deal-done', game.merchantDeal(502).error === 'deal-done');
+    check('thiếu hạt (3 < 4) → not-enough, state không đổi', game.merchantDeal(500).error === 'not-enough' && snapshot() === before);
+  }
+
+  loadWith({ merchant: merchant(), bag: [item(10, 'seed', 3, 2)], storage: { upgrades: 0, items: [item(20, 'seed', 3, 5)] } });
+  {
+    const r = game.merchantDeal(500);
+    const inBag = game.state.bag.filter((x) => x.kind === 'seed' && x.tier === 3).reduce((a, x) => a + x.count, 0);
+    check('món đổi: trả 1 hạt bậc + 1', r.ok && r.item.kind === 'seed' && r.item.tier === 4 && seeds(4) === 1);
+    check('món đổi: lấy hạt trong túi trước rồi mới tới kho', inBag === 0 && seeds(3) === 3, `túi ${inBag}, tổng ${seeds(3)}`);
+    check('món đổi làm rồi → deal-done, không lấy thêm hạt', game.merchantDeal(500).error === 'deal-done' && seeds(3) === 3 && seeds(4) === 1);
+  }
+
+  loadWith({ merchant: merchant(), money: PRICE - 1 });
+  {
+    const before = snapshot();
+    check('món bán thiếu xu → no-money, state không đổi', game.merchantDeal(501).error === 'no-money' && snapshot() === before);
+  }
+  loadWith({ merchant: merchant(), money: PRICE + 10 });
+  {
+    const r = game.merchantDeal(501);
+    check('món bán: trừ đúng giá, nhận 1 hạt đúng bậc', r.ok && game.state.money === 10 && r.item.tier === 9 && seeds(9) === 1);
+    check('món bán làm rồi → deal-done, không trừ thêm xu', game.merchantDeal(501).error === 'deal-done' && game.state.money === 10);
+  }
+
+  loadWith({ merchant: merchant(), money: PRICE * 2, bag: fullList(BAG_SLOTS, 100), storage: { upgrades: 0, items: fullList(STORAGE.slots, 200) } });
+  {
+    const before = snapshot();
+    check('món bán, túi và kho đầy → bag-full, không mất xu', game.merchantDeal(501).error === 'bag-full' && snapshot() === before);
+  }
+  loadWith({ merchant: merchant(), bag: [...fullList(BAG_SLOTS - 1, 100), item(10, 'seed', 3, 4)],
+    storage: { upgrades: 0, items: fullList(STORAGE.slots, 200) } });
+  {
+    const before = snapshot();
+    check('món đổi, túi và kho đầy → bag-full, không mất hạt', game.merchantDeal(500).error === 'bag-full' && snapshot() === before);
+  }
+
+  // lưu và nạp lại
+  loadWith({ merchant: merchant() });
+  game.merchantDeal(502);
+  game.save();
+  game.load();
+  check('save/load giữ thương nhân và các món', JSON.stringify(game.state.merchant) === JSON.stringify(merchant()));
+  {
+    store.clear();
+    const old = { ...newState(), savedAt: Date.now() };
+    delete old.merchant;
+    store.set(SAVE_KEY, JSON.stringify(old));
+    const r = game.load();
+    check('save cũ không có merchant → nạp ra merchant: null', r.ok && game.state.merchant === null);
+  }
 }
 store.clear();
