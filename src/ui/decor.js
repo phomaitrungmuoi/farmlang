@@ -1,6 +1,8 @@
 // Cảnh và đồ trang trí tự vẽ (Agent B): nền cỏ, cây đại thụ, nhà kho, thùng ủ phân, vườn, đồ lặt vặt.
 // Trang trí tĩnh gom vào vài lớp SVG lớn. Animation chỉ dùng transform/opacity (xem styles/main.css).
 
+import { RARITIES } from '../data/rarity.js';
+
 const L = '#4a2c17';
 const SW = 'stroke="#4a2c17" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
 const g = (x, y, s, body) => `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`;
@@ -73,9 +75,10 @@ export function treeSVG() {
         [[-0.4, -0.1], [0.2, 0.25], [0.35, -0.35]].map(([dx, dy]) => `<path d="M${x + dx * r - 4} ${y + dy * r} q4 4 8 0" stroke="#22401a" stroke-width="1.5" fill="none" opacity=".45"/>`).join('');
     }
   });
-  const hanging = [[74, 182, '#f2c94c'], [128, 196, '#f49ac1'], [206, 190, '#8fd8f2'], [246, 172, '#c78ae8'], [100, 160, '#f6c33b'], [176, 176, '#f2c94c']]
-    .map(([x, y, c], i) => `<path d="M${x} ${y - 16} V${y - 6}" stroke="${L}" stroke-width="1.5"/>` +
-      `<circle class="hang-glow" style="animation-delay:${i * 0.5}s" cx="${x}" cy="${y}" r="11" fill="#fff3b0" opacity=".55"/>` +
+  // hạt treo mang aura của 5 nhóm độ hiếm (Q18), từ Thường đến Thần thoại
+  const hanging = [[74, 182, '#f2c94c', 0], [128, 196, '#f49ac1', 1], [206, 190, '#8fd8f2', 2], [246, 172, '#c78ae8', 3], [100, 160, '#f6c33b', 4], [176, 176, '#f2c94c', 1]]
+    .map(([x, y, c, g], i) => `<path d="M${x} ${y - 16} V${y - 6}" stroke="${L}" stroke-width="1.5"/>` +
+      `<circle class="hang-glow" style="animation-delay:${i * 0.5}s" cx="${x}" cy="${y}" r="${10 + g}" fill="${RARITIES[g].aura}" opacity=".6"/>` +
       `<path d="M${x} ${y - 7} L${x + 5} ${y} L${x} ${y + 7} L${x - 5} ${y}Z" fill="${c}" stroke="${L}" stroke-width="1.5"/><path d="M${x} ${y - 5} L${x + 3} ${y} L${x} ${y}Z" fill="#fff" opacity=".6"/>`).join('');
   const branch = 'M126 196 C108 176 88 166 62 158 M176 192 C196 174 218 164 242 156 M150 184 C150 160 150 140 152 116';
   return `<svg viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

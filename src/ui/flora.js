@@ -1,6 +1,8 @@
 // Hình riêng cho 20 cây × 4 giai đoạn và 20 hạt (B-07). Mỗi giai đoạn là hình của đúng cây đó.
 // Khung 100×100, gốc cây ở (50, 88). Không dùng gradient/id để nhiều bản sao cùng nằm trong trang.
 
+import { RARITIES, rarityOf } from '../data/rarity.js';
+
 const L = '#4a2c17'; // viền
 const SW = 'stroke="#4a2c17" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
 const svg = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${body}</svg>`;
@@ -412,22 +414,23 @@ const SEEDS = [
     `<path d="M20 12 v-4" stroke="#c9bf9e" stroke-width="1.2"/>` + Array.from({ length: 5 }, (_, i) => `<ellipse transform="translate(20 6) rotate(${i * 72}) translate(0 -2.4)" rx="1.5" ry="2.4" fill="#fff" stroke="#c9961a" stroke-width=".7"/>`).join('') + `<circle cx="20" cy="6" r="1.1" fill="#f2c94c"/>`,
 ];
 
-/** Trang trí theo độ hiếm: lấp lánh (#6+), hào quang (#12+), tia sáng và sao (#15+). */
+/** Aura theo nhóm độ hiếm (Q18): quầng mờ sau hạt, nhóm càng cao càng đậm và rộng; Huyền thoại, Thần thoại có nhịp sáng. */
 function rarityDeco(tier) {
-  if (tier < 6) return ['', ''];
-  let back = '';
-  let front = star(34, 7, 2.6);
-  if (tier >= 9) front += star(6, 9, 2);
-  if (tier >= 12) back += `<circle cx="20" cy="20" r="18" fill="#fff6c0" opacity="${tier >= 15 ? 0.55 : 0.35}"/>`;
-  if (tier >= 15) {
-    back += Array.from({ length: 8 }, (_, i) => `<path transform="rotate(${i * 45 + 22} 20 20)" d="M20 20 L18.5 0 L21.5 0Z" fill="#fff" opacity=".45"/>`).join('');
-    front += star(6, 31, 3) + star(34, 32, 2.4);
-  }
+  const r = rarityOf(tier);
+  const g = RARITIES.indexOf(r); // 0 Thường … 4 Thần thoại
+  const R = 18 + g * 2.5; // vượt khung 40×40: svg của hạt để overflow visible
+  const o = 0.24 + g * 0.06;
+  const rings = [1, 0.74, 0.5].map((k) => `<circle cx="20" cy="21" r="${R * k}" fill="${r.aura}" opacity="${o.toFixed(2)}"/>`).join('');
+  const back = `<g class="aura${g >= 3 ? ' aura-pulse' : ''}">${rings}</g>`;
+  let front = '';
+  if (g >= 1) front += star(34, 7, 2.6);
+  if (g >= 2) front += star(6, 9, 2);
+  if (g >= 4) front += star(6, 31, 3) + star(34, 32, 2.4);
   return [back, front];
 }
 
 /** Hạt giống bậc `tier`. @param {number} tier 1–20 */
 export function seedSVG(tier) {
   const [back, front] = rarityDeco(tier);
-  return svg('0 0 40 40', `${shadow(20, 36, 11, 3)}${back}${SEEDS[tier]()}${front}`);
+  return svg('0 0 40 40', `${back}${shadow(20, 36, 11, 3)}${SEEDS[tier]()}${front}`).replace('<svg ', '<svg overflow="visible" ');
 }

@@ -16,6 +16,7 @@ import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START, MAX_TREE_LEVEL, OFF
 import { plotCost, upgradeCost } from '../core/economy.js';
 import { tierOdds } from '../core/odds.js';
 import { PLANTS } from '../data/plants.js';
+import { RARITIES } from '../data/rarity.js';
 
 const LEAVE_MS = 300;
 const CAT_PICK_MS = 900; // hạt mèo nhặt: chờ dấu chân hiện xong rồi mới gỡ
@@ -61,6 +62,20 @@ function showAwaySummary(game, offlineMs) {
     ${capped ? '<p class="empty-note">Nông trại chỉ tính tối đa 12 giờ khi bạn vắng, phần thời gian dài hơn không được cộng thêm.</p>' : ''}
     <div class="actions"><button class="btn" data-ok>Vào vườn</button></div>`;
   panel.body.querySelector('[data-ok]').addEventListener('click', panel.close);
+}
+
+/**
+ * Dòng bảng tỉ lệ chia 5 nhóm độ hiếm (Q18), mỗi nhóm có dòng tổng ở đầu. Chỉ là cách hiển thị.
+ * @param {number[][]} cols các cột tỉ lệ 20 bậc @param {(i: number) => string} [lastCls] class ô cột cuối của bậc i
+ */
+function oddsRows(cols, lastCls = () => '') {
+  return RARITIES.map((r) => {
+    const tiers = Array.from({ length: r.to - r.from + 1 }, (_, k) => r.from + k);
+    const sums = cols.map((c) => tiers.reduce((s, t) => s + c[t - 1], 0));
+    const head = `<tr class="odds-group" style="--aura:${r.aura}"><td><i class="aura-dot"></i>${r.name} · #${r.from}–${r.to}</td>${sums.map((p) => `<td>${pct(p)}%</td>`).join('')}</tr>`;
+    return head + tiers.map((t) => `<tr><td>#${t} ${PLANTS[t - 1].name}</td>${cols.map((c, k) =>
+      `<td class="${k === cols.length - 1 ? lastCls(t - 1) : ''}">${pct(c[t - 1])}%</td>`).join('')}</tr>`).join('');
+  }).join('');
 }
 
 const isFrozen = () => Boolean(document.querySelector('[aria-modal="true"], .rare-full'));
@@ -140,7 +155,7 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
 
   function openTreePanel() {
     const { level, pityMs } = game.state.tree;
-    const rows = tierOdds(level).map((p, i) => `<tr class="${i >= 5 ? 'rare' : ''}"><td>#${i + 1} ${PLANTS[i].name}</td><td>${pct(p)}%</td></tr>`).join('');
+    const rows = oddsRows([tierOdds(level)]);
     const panel = openPanel(`Cây đại thụ · cấp ${level}`);
     panel.body.innerHTML = `<p>Bảo hiểm: còn ${mmss(PITY_MS - pityMs)} đến hạt #8 trở lên.</p><table class="odds-table">${rows}</table>`;
   }
@@ -154,10 +169,8 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
       const cost = maxed ? 0 : upgradeCost(level);
       const now = tierOdds(level);
       const next = maxed ? now : tierOdds(level + 1);
-      const rows = now.map((p, i) => {
-        const cls = pct(next[i]) === pct(p) ? '' : next[i] > p ? 'up' : 'down'; // chỉ đánh dấu khi số hiện ra đổi
-        return `<tr class="${i >= 5 ? 'rare' : ''}"><td>#${i + 1} ${PLANTS[i].name}</td><td>${pct(p)}%</td><td class="${cls}">${pct(next[i])}%</td></tr>`;
-      }).join('');
+      // chỉ đánh dấu khi số hiện ra đổi
+      const rows = oddsRows([now, next], (i) => (pct(next[i]) === pct(now[i]) ? '' : next[i] > now[i] ? 'up' : 'down'));
       panel.body.innerHTML = `<p>Cấp hiện tại <b>${level}</b>${maxed ? ' · đã tối đa' : ` → <b>${level + 1}</b> · giá <b>${fmt(cost)} xu</b> (bạn có ${fmt(game.state.money)} xu)`}</p>
         <div class="actions"><button class="btn" data-up${maxed || game.state.money < cost ? ' disabled' : ''}>${maxed ? 'Đã tối đa' : `Nâng lên cấp ${level + 1} · ${fmt(cost)} xu`}</button></div>
         <table class="odds-table odds-compare"><thead><tr><th>Hạt</th><th>Cấp ${level}</th><th>Cấp ${maxed ? level : level + 1}</th></tr></thead><tbody>${rows}</tbody></table>`;

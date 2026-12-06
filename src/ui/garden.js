@@ -1,5 +1,5 @@
 // Vườn — trại cá nhân (B-08): 7 chỗ cây trưởng thành cho nông sản mỗi 5 phút, tối đa 4 mèo đi lại.
-// Chỉ đọc game.state; mọi thay đổi qua moveToFarm, harvestFarmAll, interactCat. Cây vẽ theo p.spot (B-15).
+// Cây thu vô hạn, nhổ được về túi (Q18). Chỉ đọc game.state; mọi thay đổi qua moveToFarm, harvestFarmAll, uprootFarm, interactCat. Cây vẽ theo p.spot (B-15).
 import { gardenSpots, GARDEN } from './world.js';
 import { plantSVG } from './sprites.js';
 import { catSVG } from './cats.js';
@@ -59,11 +59,32 @@ export function mountGarden({ world, game, withQuiz, failed }) {
     const onKey = (e) => { const n = Number(e.key); if (n >= 1 && n <= plants.length) pick(plants[n - 1].id); };
     const panel = openPanel(`Đặt cây vào vườn (${game.state.farm.plants.length}/${FARM.maxPlants})`, () => document.removeEventListener('keydown', onKey));
     document.addEventListener('keydown', onKey);
-    panel.body.innerHTML = `<p>Cây trong vườn cho ${FARM.yield} nông sản mỗi ${FARM.cycleMs / 60_000} phút, được ${FARM.harvests} lượt.</p><div class="slots">${plants.map((it, i) =>
+    panel.body.innerHTML = `<p>Cây trong vườn cho ${FARM.yield} nông sản mỗi ${FARM.cycleMs / 60_000} phút.</p><div class="slots">${plants.map((it, i) =>
       `<button class="slot" data-id="${it.id}" aria-label="${i < 9 ? `Phím ${i + 1}: ` : ''}${itemName(it)} × ${it.count}" title="${itemName(it)}">${slotHTML(it)}${i < 9 ? `<kbd class="slot-key">${i + 1}</kbd>` : ''}</button>`).join('')}</div>`;
     panel.body.addEventListener('click', (e) => {
       const slot = e.target.closest('.slot[data-id]');
       if (slot) pick(Number(slot.dataset.id));
+    });
+  }
+
+  /** Menu nhỏ khi bấm E gần một cây: thu hoạch (nếu có cây chín), nhổ cây, đóng. */
+  function openPlantMenu(p) {
+    const name = PLANTS[p.tier - 1].name;
+    const ready = readyCount();
+    const ripe = p.cycleMs >= FARM.cycleMs;
+    const panel = openPanel(name);
+    panel.body.innerHTML = `<p>${ripe ? 'Cây này đã có nông sản.' : `Cho nông sản sau ${mmss(FARM.cycleMs - p.cycleMs)}.`} Cây trong vườn thu hoạch mãi không tàn.</p>
+      <div class="actions">${ready ? `<button class="btn" data-harvest>Thu hoạch tất cả (${ready} cây)</button>` : ''}
+      <button class="btn alt" data-uproot>Nhổ cây</button><button class="btn alt" data-close>Đóng</button></div>`;
+    panel.body.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      panel.close();
+      if (b.hasAttribute('data-harvest')) harvestAll();
+      else if (b.hasAttribute('data-uproot')) {
+        const r = game.uprootFarm(p.id);
+        if (!failed(r)) toast(`Đã nhổ ${itemName(r.item)} về túi`);
+      }
     });
   }
 
@@ -104,10 +125,9 @@ export function mountGarden({ world, game, withQuiz, failed }) {
     const base = { el: spotEls[i], rect: { x: x - 34, y: y - 20, w: 68, h: 40 } };
     const p = plantAt(i);
     if (!p) return { ...base, label: 'Đặt cây vào chỗ này', act: () => choosePlant(i) };
-    if (p.cycleMs >= FARM.cycleMs) return { ...base, label: `Thu hoạch tất cả (${readyCount()} cây)`, act: harvestAll };
     const name = PLANTS[p.tier - 1].name;
-    const left = mmss(FARM.cycleMs - p.cycleMs);
-    return { ...base, label: `${name} · còn ${left} · ${p.harvestsLeft} lượt`, act: () => toast(`${name} cho nông sản sau ${left}, còn ${p.harvestsLeft} lượt`) };
+    const label = p.cycleMs >= FARM.cycleMs ? `${name} · đã chín` : `${name} · còn ${mmss(FARM.cycleMs - p.cycleMs)}`;
+    return { ...base, label: `${label} · thu hoạch, nhổ cây`, act: () => openPlantMenu(p) };
   }
   function signTarget() {
     const n = readyCount();
@@ -142,12 +162,10 @@ export function mountGarden({ world, game, withQuiz, failed }) {
         spotKeys[i] = key;
         n.classList.toggle('empty', !p);
         n.classList.toggle('ready', ready);
-        n.innerHTML = p ? `${plantSVG(p.tier, 4, p.mutations)}<span class="plot-bar"><i></i></span><span class="farm-left" title="Lượt còn lại"></span>` : '<span class="farm-plus">+</span>';
+        n.innerHTML = p ? `${plantSVG(p.tier, 4, p.mutations)}<span class="plot-bar"><i></i></span>` : '<span class="farm-plus">+</span>';
       }
       if (!p) return;
       n.querySelector('.plot-bar > i').style.transform = `scaleX(${Math.min(1, p.cycleMs / FARM.cycleMs)})`;
-      const left = n.querySelector('.farm-left');
-      if (left.textContent !== String(p.harvestsLeft)) left.textContent = String(p.harvestsLeft);
     });
     const n = readyCount();
     const info = `${game.state.farm.plants.length}/${FARM.maxPlants} cây${n ? ` · ${n} chín` : ''}`;
