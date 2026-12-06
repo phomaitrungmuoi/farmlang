@@ -260,7 +260,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 
   Xong khi: đặt cây vào chỗ thứ 5 thì cây hiện ở chỗ thứ 5; một cây tàn thì các cây còn lại đứng yên.
 - [x] B-09 Quầy bán và Nâng cấp cây: bỏ nhãn "Sắp có". Bảng nâng cấp hiện cấp, giá (`upgradeCost`), nút nâng, và bảng xác suất của cấp hiện tại cạnh cấp kế tiếp (`tierOdds`) · Phụ thuộc: B-07 · Xong khi: nâng cấp trừ đúng tiền, bảng xác suất đổi theo cấp
-- [~] B-10 Thùng ủ phân và phân bón · Phụ thuộc: B-07 · Xong khi: ủ đủ 100 hạt ra gói, bón được cho cả 3 loại mục tiêu
+- [r] B-10 Thùng ủ phân và phân bón · Phụ thuộc: B-07 · Xong khi: ủ đủ 100 hạt ra gói, bón được cho cả 3 loại mục tiêu
   - Bấm thùng mở bảng chọn hạt hoặc cây tàn để ủ (`compost`; gặp `need-confirm` thì hỏi xác nhận).
   - Hiệu ứng khi có sự kiện `fertilizerMade`.
   - Dùng phân bón: chọn gói, rồi chọn mục tiêu (ô đất / cây trong túi / cây trong vườn) → `applyFertilizer`.
@@ -377,3 +377,4 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - 2026-12-06 [A] Gộp B-15 (vườn vẽ và đặt theo spot) và C-12 (14 test spot), 392 test qua. `{ spot: null }` được coi như không truyền spot, giữ nguyên.
 - 2026-12-06 [B] B-09: quầy Nâng cấp cây bỏ nhãn "Sắp có" (quầy bán vốn đã mở), bấm E mở bảng nâng cấp. Bảng hiện cấp hiện tại → cấp sau, giá (upgradeCost), số xu đang có, nút nâng (mờ khi thiếu tiền hoặc đã cấp 500), và bảng xác suất 20 hạt của cấp này cạnh cấp sau (tierOdds), có ▲/▼ khi số hiện ra đổi. Nâng xong bảng tự vẽ lại. Đã thử với game thật: cấp 1→2 trừ 51 xu, cấp 201→202 trừ 1.772 xu, bảng đổi theo cấp. 392 test qua. Ảnh: `.refs/b09-380.png`.
 - 2026-12-06 [A] Gộp agent-b (B-09 quầy nâng cấp cây), 392 test qua. Trả lời Q16: #20 ≥ #19 là đúng GDD.
+- 2026-12-06 [B] B-10: src/ui/compost.js. Bấm E ở thùng ủ phân mở bảng có 2 thẻ. "Ủ phân": thanh điểm p/100, chọn hạt hoặc cây tàn trong túi và kho, nút Ủ 1 hoặc Ủ hết (compost). Hạt #8+ trả need-confirm thì hỏi "Ủ thật không?" rồi gọi lại với confirmed. "Bón phân": chọn gói, rồi chọn mục tiêu theo 3 nhóm Ô đất / Cây trong túi và kho / Cây trong vườn (applyFertilizer với plot, stackId, farmPlantId); cây đã có đột biến đó thì nút mờ. Sự kiện fertilizerMade: gói phân bay lên khỏi thùng, thùng nảy, kèm toast. Đã thử với game thật: hạt #9 bị hỏi lại, cây tàn +10, vượt 100 ra 1 gói Sương giá có hiệu ứng, bón được cho cả 3 loại mục tiêu. 392 test qua. Ảnh: `.refs/b10-380.png`. Đột biến chưa lên hình cây (thuộc B-12).
