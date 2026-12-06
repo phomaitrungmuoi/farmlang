@@ -1,7 +1,7 @@
 // Lõi game: state, vòng lặp, sự kiện và các hàm hành động. Hợp đồng: mục "Hợp đồng module" trong FarmLangJob.md.
 // UI chỉ đọc game.state, không ghi.
 import {
-  AUTOSAVE_MS, OFFLINE_CAP_MS, TICK_MS, LIVE_GAP_MS, DAY_MS, NIGHT_START, MERCHANT, TIER_COUNT, MAX_TREE_LEVEL,
+  AUTOSAVE_MS, OFFLINE_CAP_MS, TICK_MS, LIVE_GAP_MS, DAY_MS, NIGHT_START, MERCHANT, MAX_TREE_LEVEL,
   SPAWN_MS, BELT_MS, BELT_MAX, PITY_MS, PITY_MIN_TIER, RARE_NOTICE, COMPOST, FARM,
   CATS, CAT_BOX_PRICE, CAT_SELL_PRICE, CAT_INTERACTIONS, CAT_AFFECTION, BAG_SLOTS,
   CLOTHING_SLOTS, CLOTHING_PRICES,
@@ -44,6 +44,7 @@ export const ERROR_TEXT = {
 };
 
 let state = newState();
+let catsFull = false; // đã báo túi và kho đầy cho mèo chưa (không lưu)
 const handlers = new Map();
 let loopTimer = null;
 let saveTimer = null;
@@ -104,12 +105,10 @@ function addCompost(value) {
   return made;
 }
 
-/** @returns {'bag'|'storage'|'compost'} */
-function storeSeed(tier, toCompost) {
-  if (!toCompost) {
-    if (bagAdd('seed', tier, [], 1) === 0) return 'bag';
-    if (storageAdd('seed', tier, [], 1) === 0) return 'storage';
-  }
+/** Hạt người chơi hoặc mèo nhặt: túi, đầy thì kho, cả hai đầy thì thùng ủ (mèo không nhặt khi hết chỗ). @returns {'bag'|'storage'|'compost'} */
+function storeSeed(tier) {
+  if (bagAdd('seed', tier, [], 1) === 0) return 'bag';
+  if (storageAdd('seed', tier, [], 1) === 0) return 'storage';
   addCompost(1);
   return 'compost';
 }
@@ -228,14 +227,20 @@ function advanceCats(dt) {
     const interval = info.pickMs * (1 - speedup);
     cat.pickMs = Math.min(interval, cat.pickMs + dt);
     if (cat.pickMs < interval) continue;
-    // hạt bậc cao nhất được phép nhặt; cùng bậc thì lấy hạt sắp rơi
-    const seed = state.belt
-      .filter((s) => s.tier <= info.maxTier)
+    // hạt bậc cao nhất được phép nhặt và còn chỗ cất; cùng bậc thì lấy hạt sắp rơi
+    const allowed = state.belt.filter((s) => s.tier <= info.maxTier);
+    const seed = allowed
+      .filter((s) => roomAnywhere('seed', s.tier, []) >= 1)
       .reduce((best, s) => (!best || s.tier > best.tier || (s.tier === best.tier && s.ageMs > best.ageMs) ? s : best), null);
-    if (!seed) continue; // chờ, nhặt ngay khi có hạt hợp lệ
+    if (!seed) {
+      // túi và kho đều hết chỗ: mèo ngừng nhặt, báo một lần cho tới khi nhặt lại được (người dùng, Q22)
+      if (allowed.length && !catsFull) { catsFull = true; emit('catsFull'); }
+      continue; // chờ, nhặt ngay khi có hạt hợp lệ
+    }
+    catsFull = false;
     cat.pickMs = 0;
     state.belt.splice(state.belt.indexOf(seed), 1);
-    const to = storeSeed(seed.tier, seed.tier < state.catCompostThreshold);
+    const to = storeSeed(seed.tier); // 'bag' hoặc 'storage', vì đã lọc hạt còn chỗ
     emit('seedPicked', { seed, by: cat.id, to });
     emit('inventoryChanged');
   }
@@ -272,9 +277,12 @@ function load() {
   const saved = readSave();
   if (!saved) {
     state = newState();
+    catsFull = false;
     return ok({ offlineMs: 0 });
   }
   state = saved;
+  catsFull = false;
+  delete state.catCompostThreshold; // mèo không còn bỏ hạt vào thùng ủ (Q22)
   // save cũ chưa ghi chỗ của cây trong vườn → xếp vào chỗ trống theo thứ tự
   for (const p of state.farm.plants) if (!Number.isInteger(p.spot)) p.spot = freeSpot();
   for (const p of state.farm.plants) delete p.harvestsLeft; // cây trong vườn giờ thu vô hạn (Q18)
@@ -306,6 +314,7 @@ function stop() {
 
 function reset() {
   state = newState();
+  catsFull = false;
   save();
   emit('moneyChanged', { money: state.money, delta: 0 });
   emit('inventoryChanged');
@@ -318,7 +327,7 @@ function pickSeed(seedId) {
   const seed = state.belt.find((s) => s.id === seedId);
   if (!seed) return fail('seed-gone');
   state.belt.splice(state.belt.indexOf(seed), 1);
-  const to = storeSeed(seed.tier, false);
+  const to = storeSeed(seed.tier);
   emit('seedPicked', { seed, by: 'player', to });
   emit('inventoryChanged');
   return ok({ to });
@@ -583,12 +592,6 @@ function sellCat(catId) {
   return ok();
 }
 
-function setCatCompostThreshold(tier) {
-  if (!Number.isInteger(tier) || tier < 1 || tier > TIER_COUNT + 1) return fail('bad-count');
-  state.catCompostThreshold = tier;
-  return ok();
-}
-
 // ---------- hành động: trang phục, nhà kho ----------
 
 function buyClothing(itemId) {
@@ -645,6 +648,6 @@ export const game = {
   on, load, save, start, stop, reset, advance, setVocabState,
   pickSeed, plant, harvestPlot, sell,
   moveToFarm, harvestFarmAll, uprootFarm, upgradeTree, buyPlot, compost, applyFertilizer,
-  buyCatBox, placeCat, interactCat, sellCat, setCatCompostThreshold,
+  buyCatBox, placeCat, interactCat, sellCat,
   buyClothing, equip, moveItem, upgradeStorage, merchantDeal,
 };

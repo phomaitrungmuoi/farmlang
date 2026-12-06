@@ -17,7 +17,6 @@ export function newState() {
     farm: { plants: [], cats: [] },
     cats: [],
     compost: { progress: 0 },
-    catCompostThreshold: 1,
     day: { index: 1, elapsedMs: 0, weather: rollWeather() },
     clothing: { owned: [], equipped: Object.fromEntries(CLOTHING_SLOTS.map((s) => [s, null])) },
     vocab: null,

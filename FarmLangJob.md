@@ -55,7 +55,6 @@ Luật chơi và mọi con số: `docs/GDD.md` (chỉ đọc, không ai sửa). 
   farm: { plants: [{ id, spot, tier, mutations, cycleMs }], cats: [catId] },  // đầy khi cycleMs >= FARM.cycleMs; spot 0..6 là chỗ trong vườn; cây thu vô hạn, rời vườn khi bị nhổ (Q18)
   cats: [{ id, type, affection, cooldowns: { pet, hug, brush }, pickMs }],  // mọi mèo đang có; con không nằm trong farm.cats là đang ở kho
   compost: { progress: 0 },                  // 0–99
-  catCompostThreshold: 1,                    // hạt mèo nhặt có bậc < ngưỡng đi thẳng vào thùng phân
   day: { index: 1, elapsedMs: 0, weather: null },  // đêm khi elapsedMs / DAY_MS >= NIGHT_START
   clothing: { owned: [], equipped: { hair: null, hat: null, top: null, bottom: null, glasses: null } },  // người chơi mới chưa có món nào (GDD không ghi đồ có sẵn)
   vocab: null,                               // của C, core chỉ lưu và nạp
@@ -87,7 +86,6 @@ Luật chơi và mọi con số: `docs/GDD.md` (chỉ đọc, không ai sửa). 
 | `buyCatBox()` | `{ cat }` | |
 | `placeCat(catId, inFarm)` / `interactCat(catId, kind)` / `sellCat(catId)` | | `kind = 'pet' \| 'hug' \| 'brush'` |
 | `buyClothing(itemId)` / `equip(slot, itemId \| null)` | | |
-| `setCatCompostThreshold(tier)` | | |
 | `moveItem(stackId, to, count?)` / `upgradeStorage()` | | `to = 'bag' \| 'storage'` |
 | `merchantDeal(dealId)` → `{ ok, item }` | `no-merchant`, `not-found`, `deal-done`, `not-enough`, `no-money`, `bag-full` | Món đổi: lấy `count` hạt bậc `tier` (túi trước, kho sau), cho 1 hạt bậc `tier + 1`. Món bán: trừ `price` xu, cho 1 hạt bậc `tier`. Không hỏi từ vựng (Q20) |
 
@@ -103,7 +101,8 @@ Core tính chuỗi đúng và cộng xu thưởng (`quizReward`), chỉ khi hàn
 | --- | --- |
 | `seedSpawned` | `{ seed }` |
 | `seedExpired` | `{ seed }` |
-| `seedPicked` | `{ seed, by: 'player' \| catId, to: 'bag' \| 'storage' \| 'compost' }` |
+| `seedPicked` | `{ seed, by: 'player' \| catId, to: 'bag' \| 'storage' \| 'compost' }` (mèo chỉ ra `bag` hoặc `storage`, Q22) |
+| `catsFull` | `{}` (mèo có hạt để nhặt nhưng túi và kho đều hết chỗ; báo 1 lần cho tới khi mèo nhặt lại được) |
 | `rareSeed` | `{ seed, tier, level: 'glow' \| 'toast' \| 'fullscreen' }` |
 | `plotReady` | `{ plot }` (chỉ số ô) |
 | `farmReady` | `{ plantId }` |
@@ -372,6 +371,16 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: với game thật, vườn đặt đủ 8 cây; suối chảy, hạt nổi; dùng `game.advance` tới đêm có thương nhân, đổi 1 món và mua 1 món. Chụp `.refs/b22-garden8.png`, `.refs/b22-stream.png`, `.refs/b22-stream-380.png`, `.refs/b22-merchant.png`, báo A.
 
+- [ ] B-23 Người dùng: "sửa, mèo lấy đồ bỏ vào thẳng túi ng chơi, k có chỗ thì bỏ vào kho". Xem Q22. Core đã xong: bỏ `setCatCompostThreshold` và `state.catCompostThreshold`; mèo chỉ cất vào `bag` hoặc `storage`; có sự kiện mới `catsFull`.
+  - catshop.js:
+    - Bỏ ô chọn "Hạt mèo nhặt đi thẳng vào thùng ủ phân" (đang gọi hàm đã bỏ, sẽ lỗi).
+    - Sửa chú thích đầu file.
+  - app.js:
+    - Bỏ nhánh `compost` trong `CAT_PICK_TO` và trong đích bay của hạt mèo nhặt.
+    - Nghe `catsFull` thì toast "Túi và kho đầy, mèo tạm nghỉ nhặt". Toast tối đa 1 lần mỗi 60 giây, có thể dùng chung bộ đếm với toast kho.
+
+  Xong khi: không còn chỗ nào trong src/ui gọi `setCatCompostThreshold` hay đọc `catCompostThreshold`; với game thật, túi và kho đầy thì mèo ngừng nhặt và có toast. Báo A.
+
 ### Agent C — đợt 1 (M1)
 - [x] C-01 Bộ test đầy đủ trong `tests/run.js` (không dùng thư viện), gồm:
   - Tổng xác suất mỗi cấp 1–500 bằng 1. Cấp 500 cho #20 = 0,1% và nhóm Thường = 1%. Mỗi bậc từ #6 trở lên không giảm qua từng cấp.
@@ -447,6 +456,17 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - **Sửa `tests/sim.js`:** vườn đầy mà nhặt được cây bậc cao hơn cây kém nhất trong vườn thì nhổ cây kém nhất, bán đi, đặt cây mới vào chỗ đó.
 
   Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A số test và bảng `node tests/sim.js --hours 80` mới, để A chỉnh giá nâng cấp (A-09).
+- [ ] C-17 **Làm ngay** (main đang lỗi: `tests/game.test.js:231` gọi `setCatCompostThreshold` đã bỏ). Test theo Q22:
+  - **Bỏ:** test "hạt dưới ngưỡng đi thẳng vào thùng phân" và mọi chỗ gọi `setCatCompostThreshold`.
+  - **Thêm:**
+    - Hạt mèo nhặt vào túi; túi đầy thì vào kho.
+    - Túi và kho đều đầy: mèo không nhặt, hạt còn trên suối, thùng ủ không tăng. `catsFull` phát đúng 1 lần, và phát lại sau khi mèo nhặt được rồi lại đầy.
+    - Ô đã đầy nhưng còn chồng cùng bậc chưa đủ 99 thì mèo vẫn nhặt vào chồng đó.
+    - Save cũ có `catCompostThreshold` nạp vào thì field bị bỏ.
+  - **Giữ nguyên:** test người chơi tự nhặt khi túi và kho đầy thì hạt vào thùng ủ. Luật của người chơi không đổi.
+  - Script nháp của A để tham khảo: `/tmp/claude-1000/s/870798730297/scratchpad/catfull-check.mjs` (9 điểm, tất cả qua).
+
+  Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A.
 - [x] C-16 **Làm trước C-15** (vì main đang có 6 test hỏng). Test theo Q20 và Q21:
   - **Vườn 8 chỗ:** sửa các test còn giả định 7 chỗ.
     - core.test.js: `FARM.maxPlants === 7`.
@@ -510,6 +530,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - [Người dùng] Q19 Bộ từ vựng: mỗi cấp (A1, A2, B1, B2) khoảng 500 từ. Cấp nào không đủ từ hợp lệ thì tự căn chỉnh số hợp lý. · Đã giao: C-15.
 - [Người dùng] Q20 Thương nhân ban đêm (thêm mới, GDD không có): đến khoảng 1/6 số đêm, ở tới sáng, mỗi lần mang 3 món. Món đổi: 3–5 hạt bậc n lấy 1 hạt bậc n+1, hạt nhận được tối đa #17. Món bán: thương nhân bán hạt cho người chơi, tối đa #17, giá gấp 3 giá cây cùng bậc. A chọn thêm: không hỏi từ vựng (như bón phân); món đổi lấy bậc theo bảng tỉ lệ của cấp hiện tại; món bán lấy theo bảng #8+. Hằng số ở `MERCHANT` trong config.js. · Đã giao: A làm core, B-22, C-16.
 - [Người dùng] Q21 Vườn có 8 chỗ thay vì 7 (`FARM.maxPlants = 8`). · Đã giao: A làm core, B-22, C-16.
+- [Người dùng] Q22 Mèo nhặt hạt thì bỏ thẳng vào túi, túi đầy thì vào kho. Bỏ hẳn ngưỡng ủ phân của mèo (GDD có, người dùng bỏ). Túi và kho đều đầy thì mèo ngừng nhặt và báo cho người chơi. Người chơi tự nhặt vẫn theo GDD: túi, rồi kho, rồi thùng ủ. · Đã giao: A làm core, B-23, C-17.
 
 ## Nhật ký
 - 2026-12-06 [A] A-01, A-02: dựng repo local (main), config.js, odds.js, economy.js, game.js tạm, FarmLangJob.md. Chuyển tài liệu thiết kế cũ sang docs/GDD.md. Giao đợt 1 cho B và C.
@@ -580,3 +601,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [A] Ghép C-15: 4 bộ từ có 499 / 503 / 500 / 502 từ. A soát 40 từ B2 mới và 5 từ C nhờ xem kỹ (逮捕, 不禁, 珍惜, 累積, 質疑), không thấy lỗi. Push.
 - 2026-12-06 [B] B-22: suối chảy thay băng chuyền (gợn sóng, bọt, bờ cỏ và đá, hạt nổi bập bềnh, hạt hết hạn chìm, có reduced-motion); thương nhân ban đêm (xe đèn lồng ở (590,650), không thêm collider; toast đến/đi; bảng 3 món đổi/mua, nút mờ ghi lý do; tự đóng khi thương nhân đi); sửa cỡ icon toast chung. Đã thử 1 lần đổi, 1 lần mua và 380px. 479 qua. Branch agent-b.
 - 2026-12-06 [A] Ghép B-22: dòng suối thay băng chuyền, thương nhân ban đêm. A thử trong trình duyệt: tới đêm thứ 3 thì gặp thương nhân, mua Hạt Hoa sen (−5.952 xu), đổi 5 Bồ công anh lấy 1 Cỏ ba lá, trời sáng thì xe ẩn, bảng đóng, có toast, không lỗi console. 479 qua, 0 hỏng. Push.
+- 2026-12-06 [A] Core theo Q22: mèo chỉ cất hạt vào túi rồi kho, hết chỗ thì ngừng nhặt (sự kiện `catsFull`); bỏ `setCatCompostThreshold` và `catCompostThreshold`. Main có test lỗi cho tới khi C-17 xong. Chưa push cho tới khi B-23 và C-17 xong. Giao B-23, C-17.
