@@ -349,7 +349,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: với game thật, cho mèo nhặt hạt thì thấy hạt bay vào nút Túi đồ; túi đầy thì có 1 toast kho; đứng cạnh ô đang lớn bấm E → Bón phân → cây có thêm đột biến. Chụp `.refs/b21-cat.png`, `.refs/b21-fert.png`, báo A.
 
-- [r] B-22 Người dùng: "sửa hình ảnh băng chuyền như dòng suối chảy, thêm buổi đêm thỉnh thoảng thương nhân đến offer đổi 3 - 5 hạt cấp n lấy 1 hạt cấp n+1, hoặc bán hạt vs giá cao (hạt cao nhất được bán là hạt #17)" và "thêm 1 ô trồng cây trong vườn nữa, tổng 8 ô". Xem Q20, Q21. Core đã xong (`FARM.maxPlants = 8`, `state.merchant`, `merchantDeal`, sự kiện `merchantArrived` / `merchantLeft`).
+- [x] B-22 Người dùng: "sửa hình ảnh băng chuyền như dòng suối chảy, thêm buổi đêm thỉnh thoảng thương nhân đến offer đổi 3 - 5 hạt cấp n lấy 1 hạt cấp n+1, hoặc bán hạt vs giá cao (hạt cao nhất được bán là hạt #17)" và "thêm 1 ô trồng cây trong vườn nữa, tổng 8 ô". Xem Q20, Q21. Core đã xong (`FARM.maxPlants = 8`, `state.merchant`, `merchantDeal`, sự kiện `merchantArrived` / `merchantLeft`).
   - **Làm trước: chỗ thứ 8 trong vườn.**
     - `gardenSpots()` trong world.js mới có 7 chỗ, core giờ cho tới spot 7. Thêm chỗ thứ 8, xếp lại cho cân, ví dụ 4 hàng × 2.
     - Không đè lối đá, hàng rào hay cổng vườn. Mèo trong vườn vẫn đi lại được.
@@ -579,3 +579,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [C] C-15 xong (branch agent-c): a1 499, a2 503, b1 500, b2 502 từ; từ cũ giữ id, chữ, thứ tự. Thêm test pinyin (khoảng trắng thừa, dấu ' đúng chỗ, mỗi âm tiết nhiều nhất một dấu), nâng ngưỡng lên 495 từ. README ghi số từ và cách soát. 479 test qua.
 - 2026-12-06 [A] Ghép C-15: 4 bộ từ có 499 / 503 / 500 / 502 từ. A soát 40 từ B2 mới và 5 từ C nhờ xem kỹ (逮捕, 不禁, 珍惜, 累積, 質疑), không thấy lỗi. Push.
 - 2026-12-06 [B] B-22: suối chảy thay băng chuyền (gợn sóng, bọt, bờ cỏ và đá, hạt nổi bập bềnh, hạt hết hạn chìm, có reduced-motion); thương nhân ban đêm (xe đèn lồng ở (590,650), không thêm collider; toast đến/đi; bảng 3 món đổi/mua, nút mờ ghi lý do; tự đóng khi thương nhân đi); sửa cỡ icon toast chung. Đã thử 1 lần đổi, 1 lần mua và 380px. 479 qua. Branch agent-b.
+- 2026-12-06 [A] Ghép B-22: dòng suối thay băng chuyền, thương nhân ban đêm. A thử trong trình duyệt: tới đêm thứ 3 thì gặp thương nhân, mua Hạt Hoa sen (−5.952 xu), đổi 5 Bồ công anh lấy 1 Cỏ ba lá, trời sáng thì xe ẩn, bảng đóng, có toast, không lỗi console. 479 qua, 0 hỏng. Push.
