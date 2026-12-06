@@ -302,6 +302,40 @@ svg { display: block; }
 .target[disabled] { opacity: .5; cursor: default; }
 .detail h3 + .targets, .detail h3 + .empty-note { margin-top: 4px; }
 
+/* ---------- Hộp mèo (B-11) ---------- */
+.catbox-buy { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+.catbox { position: relative; width: 110px; flex: none; }
+.catbox > svg { width: 100%; height: auto; display: block; }
+.catbox:not(.open) > svg { animation: box-wiggle 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.catbox.open .box-lid { animation: lid-off .5s ease-in forwards; transform-box: fill-box; transform-origin: 0 100%; }
+.catbox-cat { position: absolute; left: 10%; right: 10%; bottom: 28%; animation: cat-pop .6s .35s cubic-bezier(.3, 1.6, .5, 1) both; }
+.catbox-cat svg { width: 100%; height: auto; }
+@keyframes box-wiggle { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-4deg); } 82% { transform: rotate(4deg); } 88% { transform: rotate(-2deg); } }
+@keyframes lid-off { to { transform: translate(-30px, -34px) rotate(-38deg); opacity: 0; } }
+@keyframes cat-pop { from { opacity: 0; transform: translateY(40px) scale(.3); } to { opacity: 1; transform: none; } }
+.catbox-new b { color: #5b2fa8; }
+.cat-odds summary { cursor: pointer; font-weight: 800; font-size: 13px; }
+.cat-odds ul { margin: 4px 0 0; padding-left: 18px; font-size: 12px; columns: 2; }
+.cat-odds li span { opacity: .7; }
+.cat-row { display: flex; gap: 8px; align-items: center; padding: 6px; margin-bottom: 6px; border-radius: 10px; background: #f3e1bb; }
+.cat-row .cat-pic { width: 56px; }
+.cat-row .cat-info { min-width: 0; }
+.cat-row .cat-info b, .cat-row .cat-info small { display: block; }
+.cat-row .cat-info small { font-size: 11px; opacity: .75; margin-bottom: 3px; }
+.cat-acts { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.cat-acts .btn { padding: 3px 10px; font-size: 13px; }
+.btn.danger { background: #d6463a; color: #fff8ec; }
+.cat-threshold { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-weight: 800; font-size: 13px; }
+.cat-threshold select { font: inherit; font-weight: 700; padding: 5px 8px; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); }
+.seed .paw { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; animation: paw .9s ease-out forwards; }
+.seed .paw svg { width: 100%; height: 100%; }
+@keyframes paw { 0% { opacity: 0; transform: scale(.3); } 30% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1); } }
+.seed.cat-picked.picked { transition: opacity .7s .2s; }
+.cat-catch { position: absolute; left: 50%; top: -18px; width: 26px; height: 26px; margin-left: -13px; padding: 2px; border-radius: 50%;
+  background: var(--paper); border: 2px solid var(--line); animation: catch 1.5s ease-out forwards; }
+.cat-catch svg { width: 100%; height: 100%; }
+@keyframes catch { 0% { opacity: 0; transform: translateY(8px) scale(.5); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+
 /* ---------- Vườn (B-08) ---------- */
 .farm-spot { filter: drop-shadow(3px 4px 2px var(--shadow)); }
 .farm-spot > svg { width: 100%; height: 100%; transform-origin: 50% 100%; animation: grass-sway 5s ease-in-out infinite; }
