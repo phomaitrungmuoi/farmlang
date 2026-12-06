@@ -29,7 +29,7 @@ export const PITY_MIN_TIER = 8;
 export const RARE_NOTICE = { glow: 6, toast: 9, fullscreen: 15 };
 
 // Nâng cấp cây: giá từ cấp n lên n+1 = round(base · growth^n)
-export const UPGRADE = { base: 50, growth: 1.018 };
+export const UPGRADE = { base: 50, growth: 1.026 }; // GDD: 1,018. Người dùng chọn cấp 500 sau khoảng 30–40 giờ (Q17); mô phỏng 4 seed: 25–43 giờ
 
 // Ô đất: ô thứ n (n ≥ 5) giá round(base · growth^(n − 5))
 export const START_PLOTS = 4;

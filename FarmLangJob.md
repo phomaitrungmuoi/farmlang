@@ -153,7 +153,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 - [x] A-05 Túi đồ (xếp chồng 99, tràn sang kho rồi thùng phân), `pickSeed`, `plant`/`harvestPlot` kèm `check`, tung đột biến khi cây lớn xong, `sell`, thưởng câu hỏi · Phụ thuộc: A-04 · Xong khi: chơi được vòng nhặt → trồng → thu → bán với UI tạm
 - [x] A-06 Ghép UI của B và quiz của C vào main, triển khai GitHub Pages · Phụ thuộc: A-05, B-04, C-05, Q0 · Xong khi: link chơi chạy được vòng M1
 - [x] A-07 Logic lõi M2 và M3 làm sớm: nâng cấp cây, mở ô, trại, thùng phân và phân bón, mèo, trang phục, nhà kho · Phụ thuộc: A-05 · Xong khi: mọi hàm trong hợp đồng chạy thật (A tự kiểm 30 trường hợp)
-- [ ] A-09 Chỉnh giá nâng cấp (`UPGRADE` trong config.js) để cây đại thụ đạt cấp 500 sau khoảng 30–40 giờ chơi liên tục, theo chiến lược tốt nhất của `tests/sim.js` (người dùng chọn, Q17) · Phụ thuộc: C-14
+- [x] A-09 Chỉnh giá nâng cấp (`UPGRADE` trong config.js) để cây đại thụ đạt cấp 500 sau khoảng 30–40 giờ chơi liên tục, theo chiến lược tốt nhất của `tests/sim.js` (người dùng chọn, Q17) · Phụ thuộc: C-14
 
 **Ghi chú cho B và C:** `game.js` giờ là bản thật, không còn dữ liệu giả (game mới có 0 xu, túi rỗng). Để thử nhanh trong console trình duyệt: `const { game } = await import('./src/core/game.js')`, rồi `game.advance(60_000)` chạy thêm 60 giây (thêm `true` để chạy kiểu offline). Mã lỗi mới: `bad-count`, `save-failed`.
 
@@ -523,3 +523,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [C] C-14 xong (branch agent-c): `src/data/rarity.js` (RARITIES, rarityOf) và 8 test; bỏ test 50 lượt và cây tàn, thêm test thu vô hạn, save cũ có `harvestsLeft`, `uprootFarm` (bậc, đột biến, túi rồi kho, bag-full, not-found, dùng lại chỗ); sim.js nhổ cây kém nhất khi vườn đầy. 451 test qua. Sim 80 giờ: Vườn (#8+) đạt cấp 500 sau 9,0 giờ, 6,35 triệu xu/giờ.
 - 2026-12-06 [A] Người dùng báo mèo nhặt hạt bị mất. A thử trong node và trình duyệt: hạt vẫn vào túi; lỗi là không có phản hồi nào cho người chơi → B-21. Người dùng muốn bấm E vào cây đang lớn để bón phân → B-21. Đã ghép C-14: 451 qua, 0 hỏng.
 - 2026-12-06 [A] Người dùng muốn mỗi cấp từ vựng khoảng 500 từ (Q19) → C-15.
+- 2026-12-06 [A] A-09: `UPGRADE.growth` 1,018 → 1,026. Mô phỏng 60 giờ, 4 seed: chiến lược nhanh nhất lên cấp 500 sau 25–35 giờ, vườn + mèo 31–43 giờ. Từ cấp 1 lên 500 giờ tốn khoảng 720 triệu xu. A sửa bảng giá trong tests/core.test.js cho khớp (ngoại lệ vùng của C, chỉ đổi số).
