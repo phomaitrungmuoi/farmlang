@@ -13,7 +13,7 @@ import { openWardrobe } from './wardrobe.js';
 import { mountMerchant } from './merchant.js';
 import { toast, openPanel, mmss, fmt } from './widgets.js';
 import { ERROR_TEXT } from '../core/game.js';
-import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START, MAX_TREE_LEVEL, OFFLINE_CAP_MS, FARM } from '../core/config.js';
+import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START, MAX_TREE_LEVEL, OFFLINE_CAP_MS, FARM, PITY_MIN_TIER } from '../core/config.js';
 import { plotCost, upgradeCost } from '../core/economy.js';
 import { tierOdds } from '../core/odds.js';
 import { PLANTS } from '../data/plants.js';
@@ -204,7 +204,7 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
     const { level, pityMs } = game.state.tree;
     const rows = oddsRows([tierOdds(level)]);
     const panel = openPanel(`Cây đại thụ · cấp ${level}`);
-    panel.body.innerHTML = `<p>Bảo hiểm: còn ${mmss(PITY_MS - pityMs)} đến hạt #8 trở lên.</p><table class="odds-table">${rows}</table>`;
+    panel.body.innerHTML = `<p>Bảo hiểm: còn ${mmss(PITY_MS - pityMs)} đến hạt #${PITY_MIN_TIER} trở lên.</p><table class="odds-table">${rows}</table>`;
   }
 
   // ---------- Quầy nâng cấp cây (B-09): cấp, giá, nút nâng, xác suất cấp này cạnh cấp sau ----------
