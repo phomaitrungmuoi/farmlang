@@ -296,7 +296,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: `assets/preview.html` hiện đủ 125 món mặc trên nhân vật (hướng trước, có nhãn tên); mua, mặc, tháo chạy đúng với game thật. Chụp `.refs/b18-clothes.png` (preview) và `.refs/b18-game.png` (nhân vật mặc đồ ngoài map), báo A để chuyển người dùng duyệt.
 
-- [r] B-19 Cài đặt, thống kê, quay lại sau khi vắng · Phụ thuộc: B-18
+- [x] B-19 Cài đặt, thống kê, quay lại sau khi vắng · Phụ thuộc: B-18
   - Nút bánh răng trên HUD mở bảng cài đặt:
     - Chọn bộ từ A1, A2, B1, B2 (`getDecks` / `setDecks`), luôn còn ít nhất 1 bộ.
     - Nút "Thống kê từ vựng" gọi `openVocabStats()`.
@@ -435,3 +435,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [B] B-18: trang phục 125 món (5 lớp, 3 hướng, hàng 21–25 có hiệu ứng), quầy mặc thử/mua/mặc/bỏ; ảnh .refs/b18-clothes.png, .refs/b18-game.png, .refs/b18-shop-380.png chờ người dùng duyệt (commit d278a25).
 - 2026-12-06 [A] Gộp agent-b (B-18 trang phục: 125 món vẽ theo lớp, quầy mặc thử/mua/mặc/bỏ), 433 test qua. Gửi người dùng duyệt `.refs/b18-*.png`.
 - 2026-12-06 [B] B-19: bánh răng trên HUD mở cài đặt (chọn bộ A1–B2, luôn giữ 1; Thống kê từ vựng; Chơi lại từ đầu hỏi 2 lần rồi nạp save mới), bảng tóm tắt khi vắng ≥ 1 phút có ghi chú giới hạn 12 giờ; ảnh .refs/b19-settings-380.png, .refs/b19-away.png (commit 0885fff).
+- 2026-12-06 [A] Gộp agent-b (B-19 cài đặt, thống kê, tóm tắt khi vắng), 433 test qua. Ghi nhận: quiz.js giữ `vocab` trong module, nên sau `game.reset()` phải tải lại trang (B đã làm vậy).
