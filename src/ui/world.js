@@ -19,7 +19,7 @@ export const STALLS = [
   { id: 'sell', name: 'Quầy bán' },
   { id: 'upgrade', name: 'Nâng cấp cây' },
   { id: 'cat', name: 'Hộp mèo' },
-  { id: 'clothes', name: 'Trang phục', soon: true },
+  { id: 'clothes', name: 'Trang phục' },
 ].map((s, i) => ({ ...s, x: 420 + i * 186, y: 30, w: 160, h: 133 }));
 export const GARDEN = { x: 136, y: 236, w: 284, h: 516 };
 export const SHED = { x: 26, y: 380, w: 108, h: 210 };

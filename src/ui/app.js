@@ -9,6 +9,7 @@ import { mountGarden } from './garden.js';
 import { mountCompost } from './compost.js';
 import { mountCats } from './catshop.js';
 import { mountWeather } from './weather.js';
+import { openWardrobe } from './wardrobe.js';
 import { toast, openPanel, mmss, fmt } from './widgets.js';
 import { ERROR_TEXT } from '../core/game.js';
 import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START, MAX_TREE_LEVEL } from '../core/config.js';
@@ -178,7 +179,7 @@ export function mountUI(root, { game, askQuiz }) {
   const fixedTargets = [
     ...STALLS.map((s, i) => ({
       el: ui.stalls[i], rect: COLLIDERS[1 + i], label: s.soon ? `${s.name} · sắp có` : s.name,
-      act: () => (s.id === 'sell' ? openBag(game, { sell: true }) : s.id === 'upgrade' ? openUpgradePanel() : s.id === 'cat' ? openCatShop() : toast(ERROR_TEXT['not-implemented'])),
+      act: () => (s.id === 'sell' ? openBag(game, { sell: true }) : s.id === 'upgrade' ? openUpgradePanel() : s.id === 'cat' ? openCatShop() : s.id === 'clothes' ? openWardrobe(game) : toast(ERROR_TEXT['not-implemented'])),
     })),
     { el: ui.compost, rect: COLLIDERS[0], label: 'Thùng ủ phân · ủ và bón phân', act: openCompost },
     { el: ui.shed, rect: { x: SHED.x + 6, y: SHED.y + 108, w: SHED.w - 14, h: 96 }, label: 'Nhà kho · cất và lấy đồ', act: () => openStorage(game) },

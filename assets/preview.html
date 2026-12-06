@@ -26,6 +26,14 @@
     .demo-belt .tree { position: relative; width: 260px; height: 295px; }
     .mut-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px; border-radius: 12px; }
     .mut-row.night { background: #1d2a52; }
+    .cloth-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; margin-bottom: 6px; }
+    .cloth-row figure svg { width: 64px; height: 86px; margin: auto; overflow: visible; }
+    .cloth-row figure { padding: 10px 4px 4px; }
+    .cloth-row figcaption { font-size: 10px; line-height: 1.2; }
+    h3.cloth { color: var(--text-light); text-shadow: 0 1px 0 var(--line); margin: 10px 0 6px; }
+    .dirs { display: flex; gap: 4px; }
+    .dirs svg { width: 56px; height: 75px; overflow: visible; }
+    .dirs .flip svg { transform: scaleX(-1); }
     .wx-box { position: relative; width: 220px; height: 150px; overflow: hidden; border: 3px solid var(--line); border-radius: 12px; background: #5f8c3a; }
     .wx-box > b { position: absolute; left: 8px; bottom: 6px; z-index: 1; padding: 1px 8px; border-radius: 8px; background: var(--paper); font-size: 12px; }
   </style>
@@ -50,6 +58,10 @@
   <div class="row" id="weathers"></div>
   <h2>12 mèo (tư thế ngồi)</h2>
   <div class="row" id="cats"></div>
+  <h2>125 trang phục (hướng trước) — hàng 21–25 có hiệu ứng đột biến</h2>
+  <div id="clothes"></div>
+  <h2>Bộ trang phục ở 4 hướng (trước · trái · phải · sau)</h2>
+  <div class="row" id="outfits"></div>
   <h2>Món trong túi đồ</h2>
   <div class="row" id="items"></div>
   <h2>Cửa hàng, thùng phân, nhà kho</h2>
@@ -71,6 +83,8 @@
     import { MUTATION_INFO, FROSTFIRE_LABEL } from '../src/data/mutations.js';
     import { WEATHERS } from '../src/core/config.js';
     import { weatherLayerHTML, weatherText } from '../src/ui/weather.js';
+    import { characterSVG } from '../src/ui/player.js';
+    import { CLOTHING } from '../src/data/clothing.js';
 
     const fig = (cls, html, cap) => `<figure class="${cls}">${html}<figcaption>${cap}</figcaption></figure>`;
     const $ = (id) => document.getElementById(id);
@@ -101,6 +115,20 @@
       fig('s100', `<div class="plot" style="position:relative;width:90px;height:81px">${plotSVG({ state: 'ripe', tier: 9, mutations: ['glow', 'giant'] })}</div>`, 'Ô đất · Huỳnh quang + Khổng lồ')].join('');
     $('weathers').innerHTML = WEATHERS.map((w) => `<div class="wx-box">${weatherLayerHTML(w.id)}<b title="${weatherText(w.id)}">${weatherText(w.id).split(' · ')[0]}</b></div>`).join('');
 
+    const SLOT_NAME = { hair: 'Tóc', hat: 'Nón', top: 'Áo', bottom: 'Quần / váy', glasses: 'Kính' };
+    $('clothes').innerHTML = Object.entries(SLOT_NAME).map(([slot, name]) => `<h3 class="cloth">${name}</h3><div class="cloth-row">${
+      CLOTHING.filter((c) => c.slot === slot).map((c) => fig('', characterSVG('down', { [slot]: c.id }), `${c.row}. ${c.name}`)).join('')}</div>`).join('');
+    const SETS = [
+      ['Làm vườn', { hair: 'hair-5', hat: 'hat-12', top: 'top-13', bottom: 'bottom-5', glasses: 'glasses-5' }],
+      ['Áo dài', { hair: 'hair-8', hat: 'hat-2', top: 'top-17', bottom: 'bottom-20', glasses: null }],
+      ['Mèo', { hair: 'hair-10', hat: 'hat-9', top: 'top-9', bottom: 'bottom-9', glasses: 'glasses-9' }],
+      ['Sương giá', { hair: 'hair-21', hat: 'hat-21', top: 'top-21', bottom: 'bottom-21', glasses: 'glasses-21' }],
+      ['Hoàng kim', { hair: 'hair-22', hat: 'hat-22', top: 'top-22', bottom: 'bottom-22', glasses: 'glasses-22' }],
+      ['Hỏa diễm', { hair: 'hair-23', hat: 'hat-23', top: 'top-23', bottom: 'bottom-23', glasses: 'glasses-23' }],
+      ['Pha lê', { hair: 'hair-24', hat: 'hat-24', top: 'top-24', bottom: 'bottom-24', glasses: 'glasses-24' }],
+      ['Tinh vân', { hair: 'hair-25', hat: 'hat-25', top: 'top-25', bottom: 'bottom-25', glasses: 'glasses-25' }],
+    ];
+    $('outfits').innerHTML = SETS.map(([name, eq]) => fig('', `<div class="dirs"><span>${characterSVG('down', eq)}</span><span>${characterSVG('side', eq)}</span><span class="flip">${characterSVG('side', eq)}</span><span>${characterSVG('up', eq)}</span></div>`, name)).join('');
     $('cats').innerHTML = Object.entries(CAT_INFO).map(([k, c]) => fig('s100', catSVG(k), c.name)).join('');
 
     $('items').innerHTML = [
