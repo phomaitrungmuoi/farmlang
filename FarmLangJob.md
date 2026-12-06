@@ -484,7 +484,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - **Sửa `tests/sim.js`:** vườn đầy mà nhặt được cây bậc cao hơn cây kém nhất trong vườn thì nhổ cây kém nhất, bán đi, đặt cây mới vào chỗ đó.
 
   Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A số test và bảng `node tests/sim.js --hours 80` mới, để A chỉnh giá nâng cấp (A-09).
-- [ ] C-18 **Làm ngay.** Test theo Q23: bảo hiểm giờ là #9+ (`PITY_MIN_TIER = 9`). Bậc hỏi lại khi ủ phân vẫn là #8 (`COMPOST.confirmMinTier`), không đổi.
+- [r] C-18 **Làm ngay.** Test theo Q23: bảo hiểm giờ là #9+ (`PITY_MIN_TIER = 9`). Bậc hỏi lại khi ủ phân vẫn là #8 (`COMPOST.confirmMinTier`), không đổi.
   - Sửa 4 test đang hỏng:
     - `pityOdds` giữ đúng tỉ lệ giữa các bậc #9–20.
     - `pityOdds` cấp 1: #9 chiếm khoảng một nửa.
@@ -646,3 +646,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [A] Ghép B-23. A mở Hộp mèo trong trình duyệt: không còn ô ngưỡng, không lỗi console. 488 qua, 0 hỏng. Push các thay đổi theo Q22.
 - 2026-12-06 [A] Ghép B: chữ "băng chuyền" ở giao diện đổi thành "suối" (4 chỗ). 488 qua. Push.
 - 2026-12-06 [A] Người dùng báo game lag trên điện thoại. A đo ở 375×812: 16 ms mỗi khung hình đứng yên gần cây đại thụ, 1,3 ms khi dừng animation; chủ yếu là vẽ lại SVG kèm drop-shadow → B-24. Core theo Q23: `PITY_MIN_TIER` 8 → 9 → C-18. Chưa push cho tới khi C-18 xong.
+- 2026-12-06 [C] C-18 xong (branch agent-c): test bảo hiểm theo `PITY_MIN_TIER` (#9): tỉ lệ giữa các bậc, #9 chiếm một nửa ở cấp 1, tỉ lệ chu kỳ cần bảo hiểm so công thức với 3.000 chu kỳ quay thật (khoảng 39%), món bán của thương nhân từ #9. Bậc hỏi lại khi ủ vẫn #8. 489 test qua.
