@@ -5,9 +5,10 @@ import { newState } from '../src/core/state.js';
 import { setSeed } from '../src/core/rng.js';
 import {
   SAVE_KEY, BELT_MAX, BELT_MS, SPAWN_MS, PITY_MS, PITY_MIN_TIER, STACK_MAX, BAG_SLOTS, STORAGE, FARM,
-  OFFLINE_CAP_MS, CAT_AFFECTION, QUIZ, MERCHANT, DAY_MS, NIGHT_START,
+  OFFLINE_CAP_MS, CAT_AFFECTION, QUIZ, MERCHANT, DAY_MS, NIGHT_START, SHRINE,
 } from '../src/core/config.js';
-import { plantBasePrice } from '../src/core/economy.js';
+import { plantBasePrice, shrineCost } from '../src/core/economy.js';
+import { pityMinTier } from '../src/core/odds.js';
 
 // ---------- công cụ ----------
 
@@ -85,6 +86,39 @@ loadWith();
   off();
   check(`bảo hiểm: ${hours} giờ, hai hạt #${PITY_MIN_TIER}+ cách nhau không quá 12 phút + 3 giây`, maxGap <= PITY_MS + SPAWN_MS, `xa nhất ${maxGap / 1000}s`);
   check('bảo hiểm thực sự kích hoạt (có lần chờ đủ 12 phút)', maxGap >= PITY_MS, `xa nhất ${maxGap / 1000}s`);
+}
+
+// Q24: đồng hồ chỉ đặt lại khi ra hạt bảo hiểm, hạt hiếm cây tự thả không đặt lại
+setSeed(13);
+loadWith();
+{
+  const HOURS = 2;
+  const pityAt = [];
+  const pityTiers = [];
+  let natural = 0;
+  for (let t = SPAWN_MS; t <= HOURS * 3600_000; t += SPAWN_MS) {
+    const before = game.state.tree.pityMs;
+    const spawned = recording('seedSpawned', () => game.advance(SPAWN_MS));
+    if (game.state.tree.pityMs < before + SPAWN_MS) {
+      pityAt.push(t);
+      pityTiers.push(spawned[0].seed.tier);
+    } else if (spawned.some((e) => e.seed.tier >= pityMinTier(1))) natural++;
+  }
+  const gaps = pityAt.slice(1).map((t, i) => t - pityAt[i]);
+  check(`đúng 1 hạt bảo hiểm mỗi 12 phút (${pityAt.length} hạt trong ${HOURS} giờ)`, pityAt.length === HOURS * 3600_000 / PITY_MS &&
+    pityAt[0] === PITY_MS && gaps.every((g) => g === PITY_MS), gaps.join(','));
+  check('có hạt hiếm cây tự thả mà đồng hồ vẫn không đặt lại', natural > 0, `${natural} hạt`);
+  check(`hạt bảo hiểm cấp 1: từ #${pityMinTier(1)} trở lên`, pityTiers.every((t) => t >= pityMinTier(1)), pityTiers.join(','));
+}
+for (const level of [150, 500]) {
+  const tiers = [];
+  for (let k = 0; k < 40; k++) {
+    setSeed(100 + k);
+    loadWith({ tree: { level, spawnMs: 0, pityMs: PITY_MS } });
+    const spawned = recording('seedSpawned', () => game.advance(SPAWN_MS));
+    tiers.push(spawned[0].seed.tier);
+  }
+  check(`hạt bảo hiểm cấp ${level}: từ #${pityMinTier(level)} trở lên (40 lần)`, tiers.every((t) => t >= pityMinTier(level)), tiers.join(','));
 }
 
 // ---------- túi đồ: xếp chồng, tràn ----------
@@ -536,7 +570,7 @@ loadWith({ money: 100 + 150 + 250_000 });
   check('món đổi: count 3–5, bậc ≥ 1, bậc + 1 ≤ #17', trades.every((d) => Number.isInteger(d.count) && d.count >= 3 && d.count <= 5 &&
     d.tier >= 1 && d.tier + 1 <= MERCHANT.maxTier));
   check('món đổi: gặp đủ count 3, 4, 5', [3, 4, 5].every((c) => trades.some((d) => d.count === c)));
-  check(`món bán: bậc ${PITY_MIN_TIER}–17 (theo bảng bảo hiểm)`, sells.every((d) => d.tier >= PITY_MIN_TIER && d.tier <= 17));
+  check(`món bán: bậc ${pityMinTier(1)}–17 (theo bảng bảo hiểm của cấp cây)`, sells.every((d) => d.tier >= pityMinTier(1) && d.tier <= 17));
   check('món bán: giá = 3 × giá cây cùng bậc', sells.every((d) => d.price === 3 * plantBasePrice(d.tier)));
 }
 {
@@ -606,5 +640,54 @@ loadWith({ money: 100 + 150 + 250_000 });
     const r = game.load();
     check('save cũ không có merchant → nạp ra merchant: null', r.ok && game.state.merchant === null);
   }
+}
+// Món bán ở cấp cây cao theo pityMinTier của cấp đó (Q24)
+{
+  setSeed(21);
+  loadWith({ tree: { ...quietTree, level: 450 } });
+  const nightAt = NIGHT_START * DAY_MS;
+  const sells = [];
+  for (let n = 0; n < 300 && sells.length < 20; n++) {
+    game.advance(nightAt + 1 - game.state.day.elapsedMs);
+    if (game.state.merchant) sells.push(...game.state.merchant.deals.filter((d) => d.kind === 'sell'));
+    game.advance(DAY_MS - game.state.day.elapsedMs);
+  }
+  check(`cấp cây 450: món bán từ #${pityMinTier(450)} đến #17 (${sells.length} món)`, sells.length >= 5 &&
+    sells.every((d) => d.tier >= pityMinTier(450) && d.tier <= MERCHANT.maxTier));
+}
+
+// ---------- đền thờ (Q24) ----------
+
+loadWith({ money: shrineCost(0) + shrineCost(1) - 1 });
+{
+  const r = game.upgradeShrine();
+  check('upgradeShrine: trừ đúng giá, lên cấp 1', r.ok && r.level === 1 && game.state.shrine.level === 1 && game.state.money === shrineCost(1) - 1);
+  const before = snapshot();
+  check('upgradeShrine thiếu xu → no-money, không đổi gì', game.upgradeShrine().error === 'no-money' && snapshot() === before);
+}
+loadWith({ shrine: { level: SHRINE.maxLevel }, money: 1e12 });
+{
+  const before = snapshot();
+  check('đền thờ cấp 100 → shrine-max, không trừ xu', game.upgradeShrine().error === 'shrine-max' && snapshot() === before);
+}
+{
+  // đền thờ cấp 100: đếm số ngày có thời tiết khi game chạy
+  setSeed(17);
+  loadWith({ shrine: { level: SHRINE.maxLevel }, tree: quietTree });
+  let days = 0;
+  let wet = 0;
+  const off = game.on('dayChanged', ({ weather }) => { days++; if (weather) wet++; });
+  for (let n = 0; n < 1500; n++) game.advance(DAY_MS);
+  off();
+  // 1.500 ngày, độ lệch chuẩn khoảng 1,3%
+  check(`đền thờ cấp 100: khoảng 60% ngày có thời tiết (${(wet / days * 100).toFixed(1)}%)`, days === 1500 && Math.abs(wet / days - 0.6) < 0.05);
+}
+{
+  store.clear();
+  const old = { ...newState(), savedAt: Date.now() };
+  delete old.shrine;
+  store.set(SAVE_KEY, JSON.stringify(old));
+  const r = game.load();
+  check('save cũ không có shrine → nạp ra shrine.level 0', r.ok && game.state.shrine?.level === 0);
 }
 store.clear();

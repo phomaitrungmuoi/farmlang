@@ -1,15 +1,15 @@
 // C-01: công thức trong src/core/ so với từng bảng số của docs/GDD.md.
 import { check, near, sum, parseVi, matchesShown } from './lib.js';
-import { tierOdds, pityOdds, fertilizerOdds, rollTier, rollMutations, rollWeather } from '../src/core/odds.js';
+import { tierOdds, pityOdds, pityMinTier, fertilizerOdds, rollTier, rollMutations, rollWeather, weatherChance } from '../src/core/odds.js';
 import {
   upgradeCost, plotCost, growMs, plantBasePrice, produceBasePrice, plantPrice, producePrice,
-  priceMultiplier, hasFrostFire, storageUpgradeCost, quizReward,
+  priceMultiplier, hasFrostFire, storageUpgradeCost, quizReward, shrineCost,
 } from '../src/core/economy.js';
 import {
   MAX_TREE_LEVEL, MUTATIONS, FROSTFIRE_BONUS, WEATHERS, WEATHER_CHANCE, CATS, CAT_BOX_PRICE,
   CAT_SELL_PRICE, CAT_AFFECTION, CLOTHING_PRICES, BAG_SLOTS, STACK_MAX, STORAGE, START_PLOTS, MAX_PLOTS,
   SPAWN_MS, BELT_MS, BELT_MAX, PITY_MS, PITY_MIN_TIER, RARE_NOTICE, COMPOST, FARM, DAY_MS, QUIZ,
-  OFFLINE_CAP_MS, AUTOSAVE_MS,
+  OFFLINE_CAP_MS, AUTOSAVE_MS, SHRINE,
 } from '../src/core/config.js';
 import { setSeed, random } from '../src/core/rng.js';
 
@@ -72,7 +72,9 @@ for (const [lvText, row] of Object.entries(LEVEL_TABLE)) {
   const base = tierOdds(250);
   const p250 = pityOdds(250);
   const lo = PITY_MIN_TIER - 1;
-  check(`pityOdds: giữ đúng tỉ lệ giữa các bậc #${PITY_MIN_TIER}–20`, near(p250[lo + 3] / p250[lo], base[lo + 3] / base[lo], 1e-12));
+  const lo250 = pityMinTier(250) - 1; // Q24: cấp 250 bảo hiểm từ #11
+  check(`pityOdds cấp 250: bậc dưới #${lo250 + 1} bằng 0`, p250.slice(0, lo250).every((p) => p === 0) && p250[lo250] > 0);
+  check(`pityOdds cấp 250: giữ đúng tỉ lệ giữa các bậc #${lo250 + 1}–20`, near(p250[lo250 + 3] / p250[lo250], base[lo250 + 3] / base[lo250], 1e-12));
   check(`pityOdds cấp 1: #${PITY_MIN_TIER} chiếm một nửa`, near(pity[lo], 0.5, 1e-12));
   // 12 phút = 240 lượt; xác suất cả 240 hạt đều dưới bậc bảo hiểm
   const spawns = PITY_MS / SPAWN_MS;
@@ -94,6 +96,14 @@ for (const [lvText, row] of Object.entries(LEVEL_TABLE)) {
   let low = 0;
   for (let i = 0; i < 2000; i++) if (rollTier(1, true) < PITY_MIN_TIER) low++;
   check(`rollTier(pity) không bao giờ ra dưới #${PITY_MIN_TIER}`, low === 0);
+  // Q24: mỗi 100 cấp cây, bảo hiểm lên 1 bậc
+  check('pityMinTier: cấp 1, 99 → 9; 100, 199 → 10; 500 → 14',
+    [[1, 9], [99, 9], [100, 10], [199, 10], [500, 14]].every(([lv, t]) => pityMinTier(lv) === t));
+  for (const lv of [1, 150, 500]) {
+    let below = 0;
+    for (let i = 0; i < 2000; i++) if (rollTier(lv, true) < pityMinTier(lv)) below++;
+    check(`rollTier(pity) cấp ${lv}: luôn từ #${pityMinTier(lv)} trở lên`, below === 0, `${below} lần`);
+  }
 }
 
 // --- Cây đại thụ, băng chuyền, thông báo hạt hiếm ---
@@ -170,6 +180,20 @@ check('khoảng 62 giờ chơi mới có một ngày Mưa sao băng',
   let weatherDays = 0;
   for (let i = 0; i < 50_000; i++) if (rollWeather() !== null) weatherDays++;
   check('rollWeather: khoảng 20% ngày có thời tiết', near(weatherDays / 50_000, 0.2, 0.01));
+  let shrineDays = 0;
+  for (let i = 0; i < 50_000; i++) if (rollWeather(random, SHRINE.maxLevel) !== null) shrineDays++;
+  check('rollWeather với đền thờ cấp 100: khoảng 60% ngày có thời tiết', near(shrineDays / 50_000, 0.6, 0.01), shrineDays / 50_000);
+}
+
+// --- Đền thờ (Q24) ---
+check('weatherChance: cấp 0 → 20%, 50 → 40%, 100 → 60%, 150 vẫn 60%',
+  [[0, 0.2], [50, 0.4], [100, 0.6], [150, 0.6]].every(([lv, p]) => near(weatherChance(lv), p, 1e-12)));
+check('đền thờ tối đa cấp 100', SHRINE.maxLevel === 100);
+check('shrineCost(0) = 2.000 xu', shrineCost(0) === 2000);
+{
+  const totalShrine = sum(Array.from({ length: SHRINE.maxLevel }, (_, i) => shrineCost(i)));
+  check('đền thờ: tổng 100 cấp khoảng 96 triệu xu', near(totalShrine, 96e6, 1e6), totalShrine);
+  check('đền thờ: giá tăng dần mỗi cấp', Array.from({ length: SHRINE.maxLevel - 1 }, (_, i) => shrineCost(i + 1) > shrineCost(i)).every(Boolean));
 }
 
 // --- Thùng ủ phân và phân bón ---
