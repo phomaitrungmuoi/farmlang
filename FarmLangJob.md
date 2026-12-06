@@ -324,6 +324,27 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: với game thật, aura đúng màu ở băng chuyền, túi và bảng tỉ lệ; nhổ cây về túi rồi đặt cây khác vào đúng chỗ đó. Chụp `.refs/b20-belt.png`, `.refs/b20-odds-380.png`, `.refs/b20-garden.png`, báo A.
 
+- [ ] B-21 Phản hồi của người dùng: "lỗi: mèo nhặt hạt xong mất, không về túi đồ, thêm khi cây đang lớn có thể bấm e vào cây để bón phân đang có". Làm ngay sau B-20, vì cùng sửa menu E.
+  - **Mèo nhặt hạt phải thấy hạt đi đâu.**
+    - A đã thử: trong game, hạt mèo nhặt vẫn vào túi (hoặc vào kho khi túi đầy, vào thùng ủ khi kho cũng đầy hoặc dưới ngưỡng ủ). Lỗi nằm ở chỗ người chơi không thấy gì:
+      - hạt chỉ in dấu chân rồi mờ đi;
+      - số "Túi đồ x/30" đếm ô chứ không đếm hạt, nên hạt chồng vào chồng có sẵn thì số không đổi;
+      - người chơi tự nhặt thì có toast `PICK_TO` khi túi đầy, mèo nhặt thì không có.
+    - Cần làm:
+      - Sau dấu chân, hạt bay tới đúng chỗ nó vào, theo `to` của sự kiện `seedPicked`: nút Túi đồ, nhà kho, hoặc thùng ủ. Chỗ nhận nảy nhẹ.
+      - Vào kho hoặc thùng ủ thì có toast như khi người chơi tự nhặt. Toast tối đa 1 lần mỗi 60 giây để không spam.
+      - Chỉ dùng transform và opacity.
+  - **Bấm E vào cây đang lớn để bón phân.** Core đã có sẵn `applyFertilizer(fertStackId, { plot })` và `{ farmPlantId }`, không cần sửa core.
+    - Ô đất có cây chưa chín: menu E thêm mục "Bón phân".
+      - Mở bảng nhỏ chỉ liệt kê các gói phân đang có, trong cả túi và kho.
+      - Gói có đột biến mà cây đã có sẵn thì làm mờ, ghi "đã có".
+      - Chọn một gói thì bón cho ô đó và báo toast.
+      - Chưa có gói nào thì ghi "Chưa có phân bón, ủ hạt ở thùng ủ phân".
+    - Cây trong vườn: menu E của B-20 thêm mục "Bón phân", dùng chung bảng đó.
+    - Bảng bón ở thùng ủ phân giữ nguyên.
+
+  Xong khi: với game thật, cho mèo nhặt hạt thì thấy hạt bay vào nút Túi đồ; túi đầy thì có 1 toast kho; đứng cạnh ô đang lớn bấm E → Bón phân → cây có thêm đột biến. Chụp `.refs/b21-cat.png`, `.refs/b21-fert.png`, báo A.
+
 ### Agent C — đợt 1 (M1)
 - [x] C-01 Bộ test đầy đủ trong `tests/run.js` (không dùng thư viện), gồm:
   - Tổng xác suất mỗi cấp 1–500 bằng 1. Cấp 500 cho #20 = 0,1% và nhóm Thường = 1%. Mỗi bậc từ #6 trở lên không giảm qua từng cấp.
@@ -382,7 +403,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - Kiểm tra lại `src/data/clothing.js` đủ 125 tên khớp GDD.
 
   Xong khi: test chạy trong `node tests/run.js`, báo A số test và lỗi core nếu có (không sửa src/core).
-- [r] C-14 **Làm ngay.** Dữ liệu nhóm độ hiếm và test theo Q18:
+- [x] C-14 **Làm ngay.** Dữ liệu nhóm độ hiếm và test theo Q18:
   - **Tạo `src/data/rarity.js`:**
     - `RARITIES`: 5 nhóm, mỗi nhóm có `id`, `name`, `from`, `to`, `aura`:
       - `common` Thường #1–4, trắng.
@@ -477,3 +498,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [A] B xong cả 3 task M3. A chạy mô phỏng cân bằng (Q17), hỏi người dùng mục tiêu nhịp lên cấp 500.
 - 2026-12-06 [A] Người dùng đổi luật (Q18): vườn thu vô hạn và nhổ được cây, 5 nhóm độ hiếm chỉ để hiển thị, bỏ khúc cây; chọn nhịp cấp 500 khoảng 30–40 giờ (Q17). Core: bỏ `FARM.harvests` và luật cây tàn, thêm `uprootFarm`, save cũ tự bỏ `harvestsLeft`. Commit ở main local, chưa push cho tới khi C-14 sửa 5 test cũ. Giao B-20, C-14, A-09.
 - 2026-12-06 [C] C-14 xong (branch agent-c): `src/data/rarity.js` (RARITIES, rarityOf) và 8 test; bỏ test 50 lượt và cây tàn, thêm test thu vô hạn, save cũ có `harvestsLeft`, `uprootFarm` (bậc, đột biến, túi rồi kho, bag-full, not-found, dùng lại chỗ); sim.js nhổ cây kém nhất khi vườn đầy. 451 test qua. Sim 80 giờ: Vườn (#8+) đạt cấp 500 sau 9,0 giờ, 6,35 triệu xu/giờ.
+- 2026-12-06 [A] Người dùng báo mèo nhặt hạt bị mất. A thử trong node và trình duyệt: hạt vẫn vào túi; lỗi là không có phản hồi nào cho người chơi → B-21. Người dùng muốn bấm E vào cây đang lớn để bón phân → B-21. Đã ghép C-14: 451 qua, 0 hỏng.
