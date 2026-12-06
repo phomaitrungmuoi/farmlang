@@ -25,9 +25,9 @@ const el = (cls, html = '') => {
 const randIn = (a) => ({ x: a.x + Math.random() * a.w, y: a.y + Math.random() * a.h });
 
 /**
- * @param {{ world: HTMLElement, game: *, withQuiz: Function, failed: Function }} deps
+ * @param {{ world: HTMLElement, game: *, withQuiz: Function, failed: Function, openFertilize: Function }} deps
  */
-export function mountGarden({ world, game, withQuiz, failed }) {
+export function mountGarden({ world, game, withQuiz, failed, openFertilize }) {
   const spots = gardenSpots();
   const spotEls = spots.map(({ x, y }) => {
     const n = el('prop farm-spot');
@@ -75,12 +75,13 @@ export function mountGarden({ world, game, withQuiz, failed }) {
     const panel = openPanel(name);
     panel.body.innerHTML = `<p>${ripe ? 'Cây này đã có nông sản.' : `Cho nông sản sau ${mmss(FARM.cycleMs - p.cycleMs)}.`} Cây trong vườn thu hoạch mãi không tàn.</p>
       <div class="actions">${ready ? `<button class="btn" data-harvest>Thu hoạch tất cả (${ready} cây)</button>` : ''}
-      <button class="btn alt" data-uproot>Nhổ cây</button><button class="btn alt" data-close>Đóng</button></div>`;
+      <button class="btn alt" data-fert>Bón phân</button><button class="btn alt" data-uproot>Nhổ cây</button><button class="btn alt" data-close>Đóng</button></div>`;
     panel.body.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
       panel.close();
       if (b.hasAttribute('data-harvest')) harvestAll();
+      else if (b.hasAttribute('data-fert')) openFertilize({ farmPlantId: p.id }, name);
       else if (b.hasAttribute('data-uproot')) {
         const r = game.uprootFarm(p.id);
         if (!failed(r)) toast(`Đã nhổ ${itemName(r.item)} về túi`);
@@ -127,7 +128,7 @@ export function mountGarden({ world, game, withQuiz, failed }) {
     if (!p) return { ...base, label: 'Đặt cây vào chỗ này', act: () => choosePlant(i) };
     const name = PLANTS[p.tier - 1].name;
     const label = p.cycleMs >= FARM.cycleMs ? `${name} · đã chín` : `${name} · còn ${mmss(FARM.cycleMs - p.cycleMs)}`;
-    return { ...base, label: `${label} · thu hoạch, nhổ cây`, act: () => openPlantMenu(p) };
+    return { ...base, label: `${label} · bón phân, nhổ cây`, act: () => openPlantMenu(p) };
   }
   function signTarget() {
     const n = readyCount();

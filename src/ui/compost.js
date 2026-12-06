@@ -112,5 +112,35 @@ export function mountCompost({ game, failed, binEl }) {
     }
   }
 
-  return { openCompost };
+  /**
+   * Bón phân cho một cây đang lớn (B-21): liệt kê gói phân trong túi và kho, gói trùng đột biến thì mờ.
+   * @param {{ plot: number } | { farmPlantId: number }} target @param {string} title tên cây @param {string} [note] dòng phụ
+   */
+  function openFertilize(target, title, note = '') {
+    const living = () => ('plot' in target ? game.state.plots[target.plot]?.crop : game.state.farm.plants.find((p) => p.id === target.farmPlantId));
+    const panel = openPanel(`Bón phân · ${title}`);
+    const draw = () => {
+      const plant = living();
+      if (!plant) { panel.close(); return; }
+      const ferts = allItems().filter((it) => it.kind === 'fertilizer');
+      const list = ferts.map((it) => {
+        const has = plant.mutations.includes(it.mutations[0]);
+        return `<button class="target" data-fert="${it.id}"${has ? ' disabled' : ''} title="${has ? 'Cây đã có đột biến này' : `Bón ${itemName(it)}`}">${itemSVG(it)}<span>${itemName(it)} ×${it.count}${has ? ' · đã có' : ''}</span></button>`;
+      }).join('');
+      panel.body.innerHTML = `${note ? `<p>${note}</p>` : ''}${ferts.length
+        ? `<p class="empty-note">Chọn gói phân để bón. Cây nhận thêm đột biến của gói.</p><div class="targets">${list}</div>`
+        : '<p class="empty-note">Chưa có phân bón, ủ hạt ở thùng ủ phân.</p>'}`;
+    };
+    panel.body.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-fert]');
+      if (!b || b.disabled) return;
+      const fert = allItems().find((x) => x.id === Number(b.dataset.fert));
+      if (failed(game.applyFertilizer(Number(b.dataset.fert), target))) return;
+      toast(`Đã bón ${fert ? itemName(fert) : 'phân bón'} cho ${title}`);
+      panel.close();
+    });
+    draw();
+  }
+
+  return { openCompost, openFertilize };
 }
