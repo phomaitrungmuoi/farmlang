@@ -351,7 +351,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - Cây tàn rời vườn thì các cây khác giữ nguyên `spot`.
 
   Xong khi: test chạy trong `node tests/run.js`, báo A số test
-- [ ] C-13 Test lõi cho nhà kho và trang phục (M3), viết trong tests/game.test.js:
+- [r] C-13 Test lõi cho nhà kho và trang phục (M3), viết trong tests/game.test.js:
   - Nhà kho:
     - `moveItem` chạy cả hai chiều, xếp chồng đúng loại + bậc + bộ đột biến, tối đa 99 mỗi ô.
     - Chuyển một phần (`count`). Đích đầy thì trả `storage-full` hoặc `bag-full` và không mất đồ.
@@ -428,3 +428,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [A] Gộp agent-b (B-12), 392 test qua, Pages build 197f676. A chơi thử M2 trên Pages, bắt đầu từ save mới: nhặt hạt bằng E, trồng qua câu hỏi (+3 xu), thu hoạch, bán (+18 xu), nâng cây 1→2 (−51), mua hộp mèo (−2.000, mèo vào vườn), đặt cây vào vườn, vuốt ve mèo (5/100, chờ 10:00), ủ phân ra gói Hoàng kim, bón cho cây trong vườn, mở ô 5 (−500), sang ngày 3 trời Hạn hán. Ở 380px không tràn, save giữ sau khi tải lại, không lỗi console. Lỗi tìm thấy: khung thông báo thời tiết không ẩn được (B-16).
 - 2026-12-06 [B] B-16: thêm luật chung `[hidden] { display: none !important; }` ở đầu styles/main.css, nên mọi phần tử dùng hidden đều ẩn được dù CSS đặt display. Rà các chỗ dùng hidden: chỉ có .weather-banner (display:flex, là lỗi này) và .prompt (không đặt display). Đã thử: lúc thường khung thông báo 0×0 (display none); sang ngày mới hiện 127×70; hết 4 giây ẩn lại 0×0. 392 test qua.
 - 2026-12-06 [A] Gộp B-16 ([hidden] luôn ẩn), Pages build ec4d40f. Kiểm tra trên Pages: khung thời tiết ẩn đúng, đầu ngày hiện 4 giây rồi ẩn. **M2 xong.** Mở M3: B-17 nhà kho, B-18 trang phục, B-19 cài đặt và tóm tắt khi quay lại (main.js truyền `offlineMs` vào mountUI), C-13 test nhà kho và trang phục. A-08 cân bằng làm sau playtest M3.
+- 2026-12-06 [C] C-13: 41 test mới. tests/game.test.js 38 test: moveItem hai chiều, dồn chồng tối đa 99, chuyển một phần, khác đột biến không chồng, đích đầy trả storage-full/bag-full không mất đồ, đích còn ít chỗ thì chuyển phần vừa đủ, mèo trong kho chiếm ô, upgradeStorage 5.000 rồi 10.000 và +50 ô, no-money; buyClothing đúng giá hàng 1/2/25, owned, no-money, 7 id lạ, equip/tháo/sai ô/chưa có. tests/data.test.js 3 test đọc bảng trang phục trong docs/GDD.md, so đủ 125 tên và 25 giá. Không thấy core lệch GDD. Lưu ý: hợp đồng ghi state ban đầu `clothing.owned = ["hat-2"]` (Nón lá đang đội) nhưng state.js khởi tạo `owned: []`, không đội gì. Tổng 433 qua.
