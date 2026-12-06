@@ -228,9 +228,51 @@ loadWith({ tree: quietTree, belt: beltOf(2, 4, 6, 4), cats: [cat(50, 'calico')],
   check('nhặt hạt bậc cao nhất được phép (#4, không lấy #6)', picked[0].seed.tier === 4 && game.state.belt.some((x) => x.tier === 6));
   check('cùng bậc thì nhặt hạt sắp rơi', picked[0].seed.id === 4);
   check('hạt mèo nhặt vào túi', picked[0].to === 'bag');
-  game.setCatCompostThreshold(5);
-  const next = recording('seedPicked', () => game.advance(10_000));
-  check('hạt dưới ngưỡng đi thẳng vào thùng phân', next[0]?.to === 'compost' && game.state.compost.progress === 1);
+}
+
+// Q22: mèo bỏ hạt thẳng vào túi, túi đầy thì vào kho; cả hai đầy thì ngừng nhặt và báo catsFull
+const seedsOf = (tier) => total('seed', tier);
+loadWith({ tree: quietTree, belt: beltOf(3), bag: fullList(BAG_SLOTS, 100), cats: [cat(50, 'calico')], farm: { plants: [], cats: [50] } });
+{
+  const picked = recording('seedPicked', () => game.advance(10_000));
+  check('túi đầy → hạt mèo nhặt vào kho', picked.length === 1 && picked[0].to === 'storage' &&
+    game.state.storage.items.some((x) => x.kind === 'seed' && x.tier === 3));
+}
+loadWith({ tree: quietTree, belt: beltOf(3, 4), bag: fullList(BAG_SLOTS, 100), storage: { upgrades: 0, items: fullList(STORAGE.slots, 200) },
+  cats: [cat(50, 'calico')], farm: { plants: [], cats: [50] } });
+{
+  const full = [];
+  const off = game.on('catsFull', () => full.push(1));
+  const picked = recording('seedPicked', () => {
+    game.advance(10_000);
+    for (let k = 0; k < 5; k++) game.advance(100);
+  });
+  check('túi và kho đầy → mèo không nhặt, hạt còn trên băng chuyền', picked.length === 0 && game.state.belt.length === 2);
+  check('túi và kho đầy → thùng phân không tăng', game.state.compost.progress === 0);
+  check('túi và kho đầy → catsFull đúng 1 lần', full.length === 1, `${full.length} lần`);
+  game.sell(100, game.state.bag.find((x) => x.id === 100).count); // trống 1 ô túi
+  const again = recording('seedPicked', () => game.advance(100));
+  check('có chỗ lại → mèo nhặt ngay hạt cao nhất vào túi', again.length === 1 && again[0].seed.tier === 4 && again[0].to === 'bag');
+  check('vừa nhặt được thì chưa báo catsFull thêm', full.length === 1);
+  game.advance(10_000);
+  check('nhặt xong rồi đầy lại → catsFull lần nữa', full.length === 2 && game.state.belt.some((x) => x.tier === 3), `${full.length} lần`);
+  off();
+}
+loadWith({ tree: quietTree, belt: beltOf(3, 3), bag: [...fullList(BAG_SLOTS - 1, 100), item(10, 'seed', 3, STACK_MAX - 1)],
+  storage: { upgrades: 0, items: fullList(STORAGE.slots, 200) }, cats: [cat(50, 'calico')], farm: { plants: [], cats: [50] } });
+{
+  const full = [];
+  const off = game.on('catsFull', () => full.push(1));
+  const first = recording('seedPicked', () => game.advance(10_000));
+  check('hết ô nhưng chồng cùng bậc chưa đủ 99 → mèo nhặt vào chồng đó', first.length === 1 && first[0].to === 'bag' &&
+    game.state.bag.find((x) => x.id === 10).count === STACK_MAX && full.length === 0);
+  const second = recording('seedPicked', () => game.advance(10_000));
+  check('chồng đủ 99 → mèo ngừng nhặt, báo catsFull', second.length === 0 && full.length === 1 && seedsOf(3) === STACK_MAX);
+  off();
+}
+{
+  const r = loadWith({ catCompostThreshold: 5 });
+  check('save cũ còn catCompostThreshold → load được, field bị bỏ', r.ok && !('catCompostThreshold' in game.state));
 }
 
 loadWith({ tree: quietTree, belt: beltOf(1, 1), cats: [cat(50, 'calico'), cat(51, 'calico', CAT_AFFECTION.max)], farm: { plants: [], cats: [50, 51] } });
