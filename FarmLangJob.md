@@ -254,7 +254,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   - 7 chỗ hiện cây trưởng thành, mỗi chỗ có thanh chu kỳ 5 phút và số lượt còn lại.
   - Đặt cây từ túi vào vườn bằng `moveToFarm`. Nút "Thu hoạch tất cả": `check` → `askQuiz` → `harvestFarmAll`.
   - Tối đa 4 mèo đi lại trong vườn. Bấm mèo mở menu sờ/ôm/chải (`interactCat`, hiện thời gian chờ) kèm thanh thân thiết.
-- [~] B-15 **Làm ngay, trước B-09.** Theo lưu ý của B ở B-08, core đã thêm `spot` cho cây trong vườn (xem Hợp đồng module). Việc cần làm:
+- [r] B-15 **Làm ngay, trước B-09.** Theo lưu ý của B ở B-08, core đã thêm `spot` cho cây trong vườn (xem Hợp đồng module). Việc cần làm:
   - Đứng gần chỗ trống rồi bấm E: gọi `moveToFarm(id, { spot })` để cây vào đúng chỗ đó. Đặt từ biển "Vườn" thì bỏ `spot`.
   - Vẽ cây theo `p.spot` thay cho thứ tự trong mảng, để cây tàn rời vườn thì các cây khác không bị dồn chỗ.
 
@@ -371,3 +371,4 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - 2026-12-06 [A] Gộp agent-b (B-14), 378 test qua. A chơi thử bản mới (mở qua 127.0.0.1 vì trình duyệt giữ bản cũ trong bộ nhớ đệm): đi lại, ao chặn đúng, nhặt hạt, bảng cây đại thụ mở/đóng; không lỗi console. Gửi người dùng duyệt `.refs/b14-*.png`. B làm tiếp B-08.
 - 2026-12-06 [B] B-08: vườn trong src/ui/garden.js. 7 chỗ hiện cây trưởng thành, mỗi chỗ có thanh chu kỳ 5 phút, số lượt còn lại, và nhún nhảy khi chín. Đứng gần chỗ trống hoặc biển "Vườn" ngoài cổng (446,404) để đặt cây từ túi (moveToFarm, phím 1–9). Đứng gần cây chín hoặc biển để "Thu hoạch tất cả" (check → askQuiz → harvestFarmAll). Tối đa 4 mèo đi lang thang trong vườn, đứng yên khi được nhắm. Bấm E mở menu Sờ/Ôm/Chải (interactCat), hiện thời gian chờ đếm ngược và thanh thân thiết. Đã thử với game thật: mua 4 hộp mèo, đặt cây, sờ mèo, thu hoạch qua câu hỏi (+3 nông sản, còn 49 lượt). 378 test qua. Ảnh: `.refs/b08-1280.png`, `.refs/b08-380.png`. Lưu ý: core không lưu vị trí chỗ, nên cây mới luôn vào chỗ trống đầu tiên theo thứ tự.
 - 2026-12-06 [A] Gộp agent-b (B-08 vườn), 378 test qua. A chơi thử: đi tới biển Vườn, đặt cây qua bảng (phím 1), thu hoạch tất cả qua câu hỏi (cây khổng lồ cho 4), không lỗi console. Core thêm `spot` cho cây trong vườn (`moveToFarm(id, { spot })`, lỗi `spot-busy`/`bad-spot`, save cũ tự xếp chỗ). Giao B-15 (UI dùng spot) và C-12 (test).
+- 2026-12-06 [B] B-15: garden.js vẽ cây theo p.spot. Đứng gần chỗ trống bấm E ("Đặt cây vào chỗ này") gọi moveToFarm(id, { spot }); đặt từ biển Vườn thì bỏ spot. Đã thử với game thật: đặt cây ở chỗ thứ 5 (spot 4) thì cây hiện đúng chỗ đó. Cho cây ở chỗ 0 tàn thì cây ở chỗ 1 và chỗ 4 đứng yên (vẽ ra -P--P--). 378 test qua.
