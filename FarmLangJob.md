@@ -420,6 +420,28 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - **Sửa `tests/sim.js`:** vườn đầy mà nhặt được cây bậc cao hơn cây kém nhất trong vườn thì nhổ cây kém nhất, bán đi, đặt cây mới vào chỗ đó.
 
   Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A số test và bảng `node tests/sim.js --hours 80` mới, để A chỉnh giá nâng cấp (A-09).
+- [ ] C-15 **Làm ngay.** Người dùng: "thêm số từ mỗi cấp khoảng 500 từ, nếu cấp đó k có đủ thì thôi tự căn chỉnh hợp lý". Xem Q19.
+  - **Mục tiêu:** mỗi bộ `a1`, `a2`, `b1`, `b2` khoảng 500 từ. Hiện có 238 / 229 / 188 / 157.
+    - Chỉ thêm từ thật sự thuộc cấp đó theo cách chia của TOCFL 華語八千詞.
+    - Nếu một cấp không đủ từ hợp lệ, chẳng hạn vì luật "một chữ Hán chỉ ở một bộ" hay "không trùng nghĩa", thì dừng ở số hợp lý. Không nhét từ cấp khác vào cho đủ.
+    - Ghi số cuối cùng và lý do vào README.
+  - **Giữ save cũ:**
+    - Không đổi `id`, `hanzi` hay thứ tự của từ đang có. Từ mới đánh số tiếp, ví dụ `a1-239`.
+    - Tiến độ học (Leitner) của người chơi đang lưu theo id, phải còn nguyên.
+  - **Giữ đúng luật trong `data/vocab/README.md`:**
+    - Phồn thể theo cách viết ở Đài Loan.
+    - Pinyin có dấu theo thanh gốc, riêng 一 và 不 theo biến điệu.
+    - Nghĩa tiếng Việt ngắn, không trùng nghĩa trong một bộ. Nghĩa gần nhau thì thêm chữ phân biệt trong ngoặc.
+    - Có `pos` đúng.
+    - Mỗi từ loại có ít nhất 4 từ.
+  - **Nguồn:** tự soạn như các bộ hiện có, không sao chép tệp gốc. Cập nhật mục "Nguồn và giấy phép" nếu cách soạn đổi.
+  - **Chất lượng:**
+    - Soát từng đợt khoảng 50 từ: chữ, pinyin, thanh, nghĩa.
+    - Từ nào không chắc thì bỏ, đừng đoán.
+    - Thêm vào `tests/vocab.test.js` một kiểm tra pinyin hợp lệ nếu chưa có: có dấu thanh, không dùng số thanh, không có ký tự lạ.
+  - **Test:** nâng ngưỡng "ít nhất 150 từ" theo số mới.
+
+  Xong khi: `node tests/run.js` qua hết. Báo A số từ từng bộ, và với bộ nào dưới 500 thì nói vì sao.
 
 ## Câu hỏi mở
 - [A] Q0 Chưa có quyền GitHub (token `gh` hết hạn, repo `farmlang` chưa có) · Trả lời: xong. Người dùng đã đăng nhập lại; A tạo repo public, push main, bật Pages (build ok, HTTP 200).
@@ -441,6 +463,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - [B] Q16 Ở cấp 201, #20 Hoa Ưu Đàm (0,00185%) dễ ra hơn #19 Tuyết liên (0,00172%), có phải lỗi? · Trả lời (A): không phải lỗi, đúng GDD. #20 = P_Quý·r^14 gom cả phần đuôi, #19 = P_Quý·(1−r)·r^13, nên #20 ≥ #19 khi r ≥ 0,5. GDD ghi rõ: ở cấp 1 hai bậc bằng nhau, ở cấp 500 #20 đạt 0,1% (khi đó #19 là 0,064%). Giữ nguyên, đã báo người dùng.
 - [A] Q17 Nhịp lên cấp cây đại thụ (A-08 cân bằng). Mô phỏng C-09 (`node tests/sim.js --hours 80`, người chơi nhặt mọi hạt liên tục): với giá nâng hiện tại 50 × 1,018^n, cây đạt cấp 500 sau khoảng 12–16 giờ, thu 600–700 nghìn xu/giờ. Thử các giá khác: tăng hệ số lên 1,019 thì mất 17–21 giờ; lên 1,02 thì sau 80 giờ mới cấp 497; base 150 thì sau 80 giờ mới cấp khoảng 487. Thời gian nhạy với giá vì thu nhập tăng theo cấp. · Trả lời: người dùng chọn khoảng 30–40 giờ → A-09.
 - [Người dùng] Q18 Đổi luật so với GDD (GDD chỉ đọc nên ghi ở đây, phần này thắng GDD): (1) cây trong vườn thu hoạch vô hạn, không tàn; đứng gần cây có thể nhổ về túi để bán hoặc đặt cây khác. 12 ô đất giữ như cũ. (2) Hạt chia 5 nhóm độ hiếm, mỗi nhóm 4 bậc: Thường #1–4 (aura trắng), Hiếm #5–8 (xanh nước), Sử thi #9–12 (tím), Huyền thoại #13–16 (vàng), Thần thoại #17–20 (đỏ). Chỉ đổi phần hiển thị; công thức tỉ lệ và các ngưỡng giữ như GDD. (3) Bỏ khúc cây giữa lối đi. · Đã giao: A sửa core (bỏ `FARM.harvests`, thêm `uprootFarm`), B-20, C-14, A-09.
+- [Người dùng] Q19 Bộ từ vựng: mỗi cấp (A1, A2, B1, B2) khoảng 500 từ. Cấp nào không đủ từ hợp lệ thì tự căn chỉnh số hợp lý. · Đã giao: C-15.
 
 ## Nhật ký
 - 2026-12-06 [A] A-01, A-02: dựng repo local (main), config.js, odds.js, economy.js, game.js tạm, FarmLangJob.md. Chuyển tài liệu thiết kế cũ sang docs/GDD.md. Giao đợt 1 cho B và C.
@@ -499,3 +522,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [A] Người dùng đổi luật (Q18): vườn thu vô hạn và nhổ được cây, 5 nhóm độ hiếm chỉ để hiển thị, bỏ khúc cây; chọn nhịp cấp 500 khoảng 30–40 giờ (Q17). Core: bỏ `FARM.harvests` và luật cây tàn, thêm `uprootFarm`, save cũ tự bỏ `harvestsLeft`. Commit ở main local, chưa push cho tới khi C-14 sửa 5 test cũ. Giao B-20, C-14, A-09.
 - 2026-12-06 [C] C-14 xong (branch agent-c): `src/data/rarity.js` (RARITIES, rarityOf) và 8 test; bỏ test 50 lượt và cây tàn, thêm test thu vô hạn, save cũ có `harvestsLeft`, `uprootFarm` (bậc, đột biến, túi rồi kho, bag-full, not-found, dùng lại chỗ); sim.js nhổ cây kém nhất khi vườn đầy. 451 test qua. Sim 80 giờ: Vườn (#8+) đạt cấp 500 sau 9,0 giờ, 6,35 triệu xu/giờ.
 - 2026-12-06 [A] Người dùng báo mèo nhặt hạt bị mất. A thử trong node và trình duyệt: hạt vẫn vào túi; lỗi là không có phản hồi nào cho người chơi → B-21. Người dùng muốn bấm E vào cây đang lớn để bón phân → B-21. Đã ghép C-14: 451 qua, 0 hỏng.
+- 2026-12-06 [A] Người dùng muốn mỗi cấp từ vựng khoảng 500 từ (Q19) → C-15.
