@@ -286,7 +286,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: với game thật, chuyển đồ được cả hai chiều và xếp chồng đúng; nâng kho trừ 5.000 rồi 10.000; mèo trong kho chiếm ô; ở 380px vẫn dùng được.
 
-- [ ] B-18 Trang phục · GDD: "Shop trang phục" · Phụ thuộc: B-17
+- [~] B-18 Trang phục · GDD: "Shop trang phục" · Phụ thuộc: B-17
   - Quầy Trang phục bỏ nhãn "Sắp có". Bảng có 5 thẻ: Tóc, Nón, Áo, Quần/váy, Kính. Mỗi thẻ 25 món theo `CLOTHING` (src/data/clothing.js) và `CLOTHING_PRICES`.
   - Món chưa có hiện giá, mua bằng `buyClothing(id)` với id dạng `hair-3`. Món đã có hiện "Mặc" hoặc "Đang mặc", gọi `equip(slot, id)`. Có nút "Bỏ" để tháo, gọi `equip(slot, null)`.
   - Trong bảng có hình nhân vật lớn mặc thử món đang chọn trước khi mua.
