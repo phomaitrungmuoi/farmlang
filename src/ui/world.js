@@ -4,9 +4,10 @@
 import { stallSVG } from './sprites.js';
 import {
   treeSVG, gearSVG, shedSVG, compostSVG, gardenSVG,
-  tuft, flowers, pebble, mushroom, hay, crate, sack, can, pot, lantern, stump, bush, smallTree, scarecrow, barrel,
+  tuft, flowers, hay, crate, sack, can, pot, lantern, stump, bush, smallTree, scarecrow, barrel,
 } from './decor.js';
 import { MAX_PLOTS } from '../core/config.js';
+import { terrainSVG } from './terrain.js';
 
 export const WORLD = { w: 1440, h: 960 };
 export const PLAYER_START = { x: 790, y: 730 };
@@ -28,12 +29,13 @@ export const plotRect = (i) => ({ x: YARD.x + 40 + (i % 4) * (PLOT.w + PLOT.gapX
 export const BELT = { x: 40, y: 840, w: 1150, h: 92 };
 export const TREE = { x: 1090, y: 560, w: 350, h: 397 };
 export const PITY_SIGN = { x: 1000, y: 742 };
+const POND = { x: 1262, y: 268, rx: 92, ry: 46 }; // ao nhỏ góc phải trên (B-14)
 const GATE = 60; // bề rộng cổng hàng rào
 
 // Đồ trang trí đứng (có chiều cao), xếp lớp theo chân: [hình, x, y chân, tỉ lệ, va chạm [rộng, sâu]?]
 const PROPS = [
-  [scarecrow, 1100, 384, 1, [12, 8]], [hay, 1176, 330, 1, [48, 12]], [hay, 1226, 346, 0.8, [38, 10]],
-  [smallTree, 1340, 300, 1, [20, 10]], [bush, 1404, 430, 0.9, [52, 14]], [lantern, 1066, 300, 1, [8, 6]],
+  [scarecrow, 1100, 384, 1, [12, 8]], [hay, 1172, 364, 1, [48, 12]], [hay, 1222, 380, 0.8, [38, 10]],
+  [smallTree, 1404, 318, 1, [20, 10]], [bush, 1404, 430, 0.9, [52, 14]], [lantern, 1066, 300, 1, [8, 6]],
   [crate, 1126, 446, 0.9, [32, 12]], [crate, 1118, 472, 1, [36, 14]], [sack, 1160, 478, 1, [28, 12]], [sack, 1196, 482, 0.9, [26, 10]],
   [can, 1084, 524, 1], [pot, 1240, 470, 0.9], [pot, 1270, 476, 1],
   [barrel, 1190, 150, 0.9, [24, 10]], [crate, 1228, 152, 0.8, [30, 12]], [lantern, 1272, 150, 1, [8, 6]],
@@ -69,29 +71,25 @@ export const COLLIDERS = [
   { x: BELT.x, y: BELT.y + 8, w: BELT.w, h: BELT.h - 8 },
   { x: TREE.x + 118, y: TREE.y + 300, w: 112, h: 97 },
   { x: TREE.x + 50, y: TREE.y + 330, w: 70, h: 40 }, // máng hạt và chân máng
+  // ao: ba khối chữ nhật ôm elip
+  { x: POND.x - POND.rx, y: POND.y - POND.ry * 0.5, w: POND.rx * 2, h: POND.ry },
+  { x: POND.x - POND.rx * 0.7, y: POND.y - POND.ry * 0.9, w: POND.rx * 1.4, h: POND.ry * 1.8 },
   ...PROPS.filter((p) => p[4]).map(([, x, y, s, [w, h]]) => ({ x: x - (w * s) / 2, y: y - h * s, w: w * s, h: h * s })),
 ];
 
-// ---------- Lớp nền tĩnh: cỏ, lối gạch, sân, hàng rào, hoa ----------
-function rng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const gx = (x, y, s, body) => `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`;
+// ---------- Lớp nền tĩnh: đất, lối đi, ao, rừng (terrain.js) + vườn, hàng rào sau ----------
 const SW = 'stroke="#4a2c17" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
 
 /** Hàng rào ngang nhìn từ phía trước; chừa cổng ở `gateAt` nếu có. */
 function fenceSVG(x1, x2, y, gateAt) {
-  const rail = (a, b) => `<rect x="${a}" y="${y - 18}" width="${b - a}" height="5" rx="2" fill="#9a6a3a" ${SW}/><rect x="${a}" y="${y - 8}" width="${b - a}" height="5" rx="2" fill="#9a6a3a" ${SW}/>`;
+  const rail = (a, b) => [y - 18, y - 8].map((ry) => `<rect x="${a}" y="${ry}" width="${b - a}" height="5" rx="2" fill="#9a6a3a" ${SW}/><path d="M${a + 6} ${ry + 2.5} h${(b - a) * 0.3} m8 0 h${(b - a) * 0.4}" stroke="#6b4329" stroke-width=".8" opacity=".6"/>`).join('');
   let s = gateAt == null ? rail(x1, x2) : rail(x1, gateAt - GATE / 2) + rail(gateAt + GATE / 2, x2);
   for (let x = x1; x <= x2; x += 24) {
     if (gateAt != null && Math.abs(x - gateAt) < GATE / 2 + 4) continue;
-    s += `<rect x="${x - 4}" y="${y - 26}" width="8" height="28" rx="3" fill="#b07a43" ${SW}/>`;
+    const k = Math.round(x / 24);
+    s += `<rect x="${x - 4}" y="${y - 26 + (k % 3)}" width="8" height="${28 - (k % 3)}" rx="3" fill="#b07a43" ${SW}/><path d="M${x - 1} ${y - 22} v${14 + (k % 4)}" stroke="#7a4d2b" stroke-width="1" opacity=".6"/>`;
+    if (k % 4 === 1) s += `<ellipse cx="${x + 1}" cy="${y - 12}" rx="1.4" ry="2.2" fill="#7a4d2b"/>`;
+    if (k % 7 === 3) s += `<path d="M${x - 4} ${y} q-6 -10 2 -14 q8 -4 3 -12" stroke="#3f6a2c" stroke-width="2" fill="none"/>` + [[-6, -6], [4, -16], [-1, -25]].map(([dx, dy]) => `<ellipse cx="${x + dx}" cy="${y + dy}" rx="4" ry="2.4" fill="#5e9a3a" stroke="#2f5426" stroke-width="1" transform="rotate(-30 ${x + dx} ${y + dy})"/>`).join('');
   }
   if (gateAt != null) {
     for (const px of [gateAt - GATE / 2, gateAt + GATE / 2]) s += `<rect x="${px - 6}" y="${y - 36}" width="12" height="38" rx="3" fill="#7a4d2b" ${SW}/><circle cx="${px}" cy="${y - 38}" r="5" fill="#c99057" ${SW}/>`;
@@ -109,52 +107,15 @@ function fenceVSVG(x, y1, y2, gateAt) {
   if (gateAt != null) for (const py of [gateAt - GATE / 2, gateAt + GATE / 2]) s += `<rect x="${x - 7}" y="${py - 22}" width="14" height="24" rx="3" fill="#7a4d2b" ${SW}/>`;
   return s;
 }
-const brickPath = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="url(#bricks)" stroke="#6b3a24" stroke-width="2.5"/>`;
-
 function groundSVG() {
-  const r = rng(11);
-  const pick = (a) => a[Math.floor(r() * a.length)];
-  const { w: W, h: H } = WORLD;
-  let patches = '';
-  for (let i = 0; i < 34; i++) {
-    const light = i % 2 === 0;
-    patches += `<ellipse cx="${r() * W}" cy="${r() * H}" rx="${60 + r() * 130}" ry="${30 + r() * 60}" fill="${light ? '#8bb854' : '#46702c'}" opacity="${light ? 0.38 : 0.32}"/>`;
-  }
-  let bits = '';
-  const flowerCols = ['#f49ac1', '#fff8ec', '#c78ae8', '#f2c94c', '#8fd8f2', '#f07a3a'];
-  for (let i = 0; i < 110; i++) bits += gx(r() * W, r() * H, 0.8 + r() * 0.6, tuft(pick(['#4f7a32', '#5e8a3a', '#3f6a2c'])));
-  for (let i = 0; i < 60; i++) bits += gx(r() * W, r() * H, 0.9 + r() * 0.4, flowers([pick(flowerCols), pick(flowerCols), pick(flowerCols)]));
-  for (let i = 0; i < 40; i++) bits += gx(r() * W, r() * H, 0.6 + r() * 0.8, pebble());
-  for (let i = 0; i < 12; i++) bits += gx(r() * W, r() * H, 0.8 + r() * 0.4, mushroom());
-
-  const paths = [
-    `<rect x="${BELT.x - 10}" y="${BELT.y - 76}" width="${BELT.w + 40}" height="88" rx="30" fill="#b98a5a" stroke="#8a5a3b" stroke-width="3" opacity=".9"/>`, // lối đất trước băng chuyền
-    brickPath(400, 170, 790, 44), // lối trước dãy quầy
-    brickPath(YARD_GATE_X - 30, 200, 60, YARD.y - 190), // quầy → sân ô đất
-    brickPath(YARD_GATE_X - 30, YARD.y + YARD.h - 10, 60, BELT.y - 70 - (YARD.y + YARD.h)), // sân → băng chuyền
-    brickPath(GARDEN.x + GARDEN.w - 10, YARD_GATE_Y - 28, YARD.x - GARDEN.x - GARDEN.w + 30, 56), // vườn ↔ sân
-    brickPath(170, 120, 250, 40), // thùng phân → quầy
-    brickPath(440, 200, 50, 580), // dọc mép trái sân xuống băng chuyền
-  ].join('');
-  const yard = `<rect x="${YARD.x}" y="${YARD.y}" width="${YARD.w}" height="${YARD.h}" rx="14" fill="url(#bricks)" stroke="#6b3a24" stroke-width="3"/>` +
-    `<rect x="${YARD.x + 8}" y="${YARD.y + 8}" width="${YARD.w - 16}" height="${YARD.h - 16}" rx="10" fill="none" stroke="#e8a27a" stroke-width="2" opacity=".35"/>`;
-  const garden = `<rect x="${GARDEN.x}" y="${GARDEN.y}" width="${GARDEN.w}" height="${GARDEN.h}" rx="12" fill="#6f9c42" stroke="#3f6a2c" stroke-width="3"/>` +
-    `<svg x="${GARDEN.x}" y="${GARDEN.y}" width="${GARDEN.w}" height="${GARDEN.h}" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${gardenSVG().replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
-  const spots = gardenSpots().map(({ x, y }) => `<ellipse cx="${x}" cy="${y}" rx="34" ry="20" fill="#8a5a3b" ${SW}/><ellipse cx="${x}" cy="${y - 2}" rx="26" ry="13" fill="#6b4329" opacity=".6"/>`).join('');
+  const garden = `<svg x="${GARDEN.x}" y="${GARDEN.y}" width="${GARDEN.w}" height="${GARDEN.h}" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${gardenSVG().replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
+  const spots = gardenSpots().map(({ x, y }) => `<ellipse cx="${x + 4}" cy="${y + 4}" rx="34" ry="18" fill="#3a200e" opacity=".22"/><ellipse cx="${x}" cy="${y}" rx="34" ry="20" fill="#8a5a3b" ${SW}/><ellipse cx="${x}" cy="${y - 2}" rx="26" ry="13" fill="#6b4329" opacity=".6"/>`).join('');
   const fences = fenceSVG(YARD.x, YARD.x + YARD.w, YARD.y, YARD_GATE_X) + fenceVSVG(YARD.x, YARD.y, YARD.y + YARD.h, YARD_GATE_Y) + fenceVSVG(YARD.x + YARD.w, YARD.y, YARD.y + YARD.h) +
     fenceVSVG(GARDEN.x, GARDEN.y + 20, GARDEN.y + GARDEN.h) + fenceVSVG(GARDEN.x + GARDEN.w, GARDEN.y + 20, GARDEN.y + GARDEN.h, GARDEN_GATE_Y);
-  return `<svg class="ground" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <defs>
-      <filter id="g-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20"/></filter>
-      <pattern id="bricks" width="36" height="22" patternUnits="userSpaceOnUse">
-        <rect width="36" height="22" fill="#a9563a"/>
-        <rect x="1" y="1" width="16" height="9" rx="2" fill="#c96f4b"/><rect x="19" y="1" width="16" height="9" rx="2" fill="#bf6646"/>
-        <rect x="-8" y="12" width="16" height="9" rx="2" fill="#c46a4a"/><rect x="10" y="12" width="16" height="9" rx="2" fill="#cc7651"/><rect x="28" y="12" width="16" height="9" rx="2" fill="#c46a4a"/>
-      </pattern>
-    </defs>
-    <rect width="${W}" height="${H}" fill="#5e8a3a"/>
-    <g filter="url(#g-soft)">${patches}</g>${bits}${paths}${yard}${garden}${spots}${fences}
-  </svg>`;
+  return terrainSVG({
+    W: WORLD.w, H: WORLD.h, yard: YARD, garden: GARDEN, belt: BELT, stalls: STALLS, compost: COMPOST, tree: TREE, pond: POND,
+    gateX: YARD_GATE_X, gateY: GARDEN_GATE_Y, extra: garden + spots + fences,
+  });
 }
 
 /** 7 chỗ đặt cây trong vườn (trại cá nhân, M2). */
@@ -163,6 +124,26 @@ export function gardenSpots() {
   return [
     [cx - 66, 320], [cx + 66, 320], [cx - 66, 430], [cx + 66, 430], [cx - 66, 540], [cx + 66, 540], [cx, 650],
   ].map(([x, y]) => ({ x, y }));
+}
+
+// ---------- Sự sống (B-14): chỉ transform/opacity, phần lớn thời gian ẩn để không lấp lánh liên tục ----------
+const SWAY = [[548, 642, 0], [700, 646, 1], [912, 640, 0], [1056, 334, 1], [1064, 604, 0], [432, 604, 1], [124, 300, 0], [126, 708, 1],
+  [1176, 624, 0], [1350, 340, 1], [300, 790, 0], [1010, 205, 1]];
+const BUTTERFLY = '<svg viewBox="-10 -8 20 16" aria-hidden="true"><g class="wings"><path d="M0 0 C-4 -9 -11 -6 -8 0 C-10 5 -4 7 0 1Z" fill="#f2c94c" stroke="#4a2c17" stroke-width="1"/><path d="M0 0 C4 -9 11 -6 8 0 C10 5 4 7 0 1Z" fill="#f2c94c" stroke="#4a2c17" stroke-width="1"/></g><path d="M0 -4 V4" stroke="#4a2c17" stroke-width="1.6"/></svg>';
+const BIRD = '<svg viewBox="-14 -6 28 12" aria-hidden="true"><path class="wings" d="M-13 -2 Q-6 -7 0 0 Q6 -7 13 -2" fill="none" stroke="#3a2a20" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
+function lifeNodes() {
+  const sway = SWAY.map(([x, y, flower], i) => place(el('div', `prop sway${i % 3 === 2 ? ' lite' : ''}`,
+    `<svg viewBox="-14 -26 28 28" aria-hidden="true">${flower ? flowers(['#f49ac1', '#fff8ec', '#c78ae8']) : tuft('#5e8a3a')}</svg>`), { x: x - 14, y: y - 26, w: 28, h: 28 }, y));
+  sway.forEach((n, i) => { n.style.animationDelay = `${(-i * 0.73) % 4}s`; n.style.animationDuration = `${3 + (i % 4) * 0.6}s`; });
+  const flies = [[600, 520, 0], [300, 300, 1], [1250, 420, 2]].map(([x, y, k]) => place(el('div', `butterfly bf-${k}${k === 2 ? ' lite' : ''}`, BUTTERFLY), { x, y, w: 18, h: 14 }, 2000));
+  const bird = place(el('div', 'bird', BIRD), { x: -40, y: 120, w: 28, h: 12 }, 3000);
+  const ripples = [0, 1].map((i) => place(el('div', `ripple rp-${i}`), { x: POND.x - 26 + i * 30, y: POND.y - 8 - i * 10, w: 40, h: 16 }, 1));
+  const lamps = PROPS.filter(([fn]) => fn === lantern).map(([, x, y, s]) => ({ x: x + 14 * s, y: y - 44 * s }));
+  const shade = place(el('div', 'night-shade'), { x: 0, y: 0, w: WORLD.w, h: WORLD.h }, 3900);
+  const lights = lamps.map(({ x, y }) => place(el('div', 'lamp-light'), { x: x - 90, y: y - 70, w: 180, h: 140 }, 3901));
+  const moths = lamps.flatMap(({ x, y }, i) => [0, 1].map((k) => place(el('div', `moth mo-${k}`, '<i></i>'), { x: x - 2, y: y - 2, w: 4, h: 4 }, 3902)).map((n) => { n.style.animationDelay = `${-i * 0.9}s`; return n; }));
+  return [...sway, ...flies, bird, ...ripples, shade, ...lights, ...moths];
 }
 
 // ---------- Dựng DOM ----------
@@ -212,11 +193,13 @@ export function buildWorld(root) {
   const tree = place(el('div', 'prop tree', `${treeSVG()}${[0, 1, 2].map((i) => `<span class="leaf-fall leaf-${i}">${LEAF}</span>`).join('')}`), TREE);
   const pity = place(el('div', 'prop pity-sign', '<b>Bảo hiểm</b><span class="meter"><i></i></span><span class="pity-time"></span>'), { x: PITY_SIGN.x - 60, y: PITY_SIGN.y - 64, w: 120, h: 64 }, PITY_SIGN.y);
 
+  const life = lifeNodes();
+
   const prompt = el('div', 'prompt');
   prompt.hidden = true;
   const player = el('div', 'player');
 
-  world.append(compost, ...stalls, shed, ...plots, ...fences, ...props, belt, tree, pity, player, prompt);
+  world.append(compost, ...stalls, shed, ...plots, ...fences, ...props, belt, tree, pity, ...life, player, prompt);
   viewport.append(world);
   root.append(viewport);
   return { viewport, world, compost, stalls, shed, plots, belt, seeds, tree, pity, prompt, player };

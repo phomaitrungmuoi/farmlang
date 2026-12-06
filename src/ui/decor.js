@@ -4,11 +4,11 @@
 const L = '#4a2c17';
 const SW = 'stroke="#4a2c17" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
 const g = (x, y, s, body) => `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`;
-const sh = (rx, ry = rx * 0.28, o = 0.3) => `<ellipse cx="0" cy="0" rx="${rx}" ry="${ry}" fill="#3a200e" opacity="${o}"/>`;
+const sh = (rx, ry = rx * 0.28, o = 0.3) => `<ellipse cx="${rx * 0.18}" cy="${ry * 0.25}" rx="${rx}" ry="${ry}" fill="#3a200e" opacity="${o}"/>`;
 const circ = (cx, cy, r, c) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" ${SW}/>`;
 
 /** Số ngẫu nhiên có hạt giống để cảnh lần nào cũng giống nhau. */
-function rng(seed) {
+export function rng(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;

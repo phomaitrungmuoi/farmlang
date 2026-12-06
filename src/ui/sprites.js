@@ -34,8 +34,11 @@ export function plotSVG({ state, tier, stage }) {
        <path d="M-7 -2 v-6 a7 7 0 0 1 14 0 v6" fill="none" stroke="#c9ccd6" stroke-width="2.5"/>
        <rect x="-11" y="-3" width="22" height="17" rx="4" fill="#f2c94c" ${SW}/><circle cx="0" cy="4" r="2.4" fill="${L}"/><path d="M0 5 v5" stroke="${L}" stroke-width="2"/></g>`;
   } else {
-    inner = [22, 34, 46, 58].map((y) => `<path d="M16 ${y} Q50 ${y + 3} 84 ${y}" stroke="#6b4329" stroke-width="3" fill="none" stroke-linecap="round"/>` +
-      `<path d="M16 ${y + 2} Q50 ${y + 5} 84 ${y + 2}" stroke="#a8703f" stroke-width="1.5" fill="none" opacity=".6"/>`).join('');
+    // luống đất gợn không đều và cục đất (B-14)
+    inner = [[22, 2, -1], [34, -1, 2], [46, 3, 0], [58, 0, -2]].map(([y, a, b]) => `<path d="M16 ${y + a} Q33 ${y + 4} 50 ${y + b} T84 ${y - a}" stroke="#6b4329" stroke-width="3" fill="none" stroke-linecap="round"/>` +
+      `<path d="M16 ${y + a + 2} Q33 ${y + 6} 50 ${y + b + 2} T84 ${y - a + 2}" stroke="#a8703f" stroke-width="1.5" fill="none" opacity=".6"/>`).join('') +
+      [[24, 28, 2.4], [62, 30, 1.8], [40, 40, 2], [76, 41, 2.6], [28, 52, 1.7], [56, 53, 2.2], [70, 62, 1.8], [20, 63, 2]].map(([x, y, r]) =>
+        `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.7}" fill="${r > 2 ? '#a8703f' : '#5a3620'}"/>`).join('');
   }
   let crop = '';
   if (state === 'growing' || state === 'ripe') {
@@ -53,6 +56,8 @@ export function plotSVG({ state, tier, stage }) {
     <rect x="11" y="10" width="78" height="54" rx="7" fill="${locked ? '#7a6250' : '#8a5a3b'}" ${SW}/>
     <path d="M14 13 h72" stroke="#3a200e" stroke-width="3" opacity=".25"/>
     <path d="M10 7 h20" stroke="#fff" stroke-width="2" opacity=".3" stroke-linecap="round"/>
+    <path d="M36 7 q14 -1.5 26 0 t26 .5 M6 40 q-1 10 0 20 M94 22 q1 9 0 18" stroke="#7a4d2b" stroke-width="1" fill="none" opacity=".55"/>
+    <ellipse cx="80" cy="7" rx="2.6" ry="1.4" fill="none" stroke="#7a4d2b" stroke-width="1"/><ellipse cx="7.5" cy="30" rx="1.2" ry="2.4" fill="none" stroke="#7a4d2b" stroke-width="1"/>
     ${inner}${crop}`);
 }
 
