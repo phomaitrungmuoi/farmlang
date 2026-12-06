@@ -21,9 +21,9 @@ Bốn bộ `a1.json`, `a2.json`, `b1.json`, `b2.json`, mỗi phần tử:
 | `b1` | 500 | 188 từ đầu giữ nguyên, thêm 312 |
 | `b2` | 502 | 157 từ đầu giữ nguyên, thêm 345 |
 
-- Mục tiêu khoảng 500 từ mỗi bộ, cả bốn bộ đều đạt nên không phải dừng sớm. A1 dừng ở 499 vì các từ còn lại của cấp này đã có ở bộ khác hoặc trùng nghĩa.
+- Mục tiêu khoảng 500 từ mỗi bộ. Cả bốn bộ đều đủ từ hợp lệ của cấp mình nên không phải dừng sớm, và không lấy từ cấp khác bù vào.
 - Từ cũ giữ nguyên `id`, chữ và thứ tự; từ mới đánh số tiếp (`a1-239`, ...), nên tiến độ học đã lưu theo `id` không bị ảnh hưởng.
-- Từ mới được soát từng đợt khoảng 50 từ (chữ, pinyin, thanh, nghĩa). Từ nào không chắc cách đọc ở Đài Loan thì bỏ, không đoán. Thanh nhẹ (子, 們, 麼, từ láy như 叔叔) không bỏ dấu ở âm tiết đầu.
+- Từ mới được soát từng đợt khoảng 50 từ (chữ, pinyin, thanh, nghĩa). Từ nào không chắc cách đọc ở Đài Loan thì bỏ, không đoán. Âm tiết thanh nhẹ (子, 們, 麼, chữ thứ hai của từ láy như 叔叔 shúshu) viết không dấu.
 
 ## Nguồn và giấy phép
 
