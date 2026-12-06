@@ -20,6 +20,8 @@
   --font: ui-rounded, "Nunito", "Quicksand", "Segoe UI Rounded", system-ui, sans-serif;
   --gap: 12px;
 }
+/* Thuộc tính hidden luôn thắng display đặt trong CSS (B-16: khung thông báo thời tiết có display:flex) */
+[hidden] { display: none !important; }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
