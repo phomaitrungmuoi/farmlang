@@ -15,7 +15,11 @@ export const PLAYER_START = { x: 790, y: 730 };
 
 /** @typedef {{ x: number, y: number, w: number, h: number }} Rect */
 
-export const COMPOST = { x: 60, y: 60, w: 112, h: 112 };
+// thùng ủ phân đứng trước lối đi từ suối lên cổng vườn, sát hàng rào dưới của vườn (B-25, Q24)
+export const COMPOST = { x: 300, y: 700, w: 112, h: 112 };
+// đền thờ ở góc trái trên, chỗ thùng ủ cũ (B-25); tên khác SHRINE của config.js
+export const SHRINE_SPOT = { x: 60, y: 60, w: 112, h: 112 };
+export const SHRINE_FOOT = { x: SHRINE_SPOT.x + 12, y: SHRINE_SPOT.y + 72, w: 88, h: 32 }; // va chạm: bệ đá
 export const STALLS = [
   { id: 'sell', name: 'Quầy bán' },
   { id: 'upgrade', name: 'Nâng cấp cây' },
@@ -76,6 +80,7 @@ export const COLLIDERS = [
   { x: POND.x - POND.rx, y: POND.y - POND.ry * 0.5, w: POND.rx * 2, h: POND.ry },
   { x: POND.x - POND.rx * 0.7, y: POND.y - POND.ry * 0.9, w: POND.rx * 1.4, h: POND.ry * 1.8 },
   ...PROPS.filter((p) => p[4]).map(([, x, y, s, [w, h]]) => ({ x: x - (w * s) / 2, y: y - h * s, w: w * s, h: h * s })),
+  SHRINE_FOOT,
 ];
 
 // ---------- Lớp nền tĩnh: đất, lối đi, ao, rừng (terrain.js) + vườn, hàng rào sau ----------
