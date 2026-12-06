@@ -180,11 +180,11 @@ PRICE_TABLE.forEach(([plant, produce], i) => {
 check('plantPrice/producePrice không đột biến = giá gốc', plantPrice(7) === 340 && producePrice(7) === 6);
 
 // --- Trại cá nhân ---
-check('trại: 7 cây, 4 mèo, 5 phút, 50 lượt, 3 nông sản (Khổng lồ 4)',
+check('trại: 7 cây, 4 mèo, 5 phút, 3 nông sản (Khổng lồ 4)',
   FARM.maxPlants === 7 && FARM.maxCats === 4 && FARM.cycleMs === 5 * 60_000 &&
-  FARM.harvests === 50 && FARM.yield === 3 && FARM.giantYield === 4);
+  FARM.yield === 3 && FARM.giantYield === 4);
 check('trại: hòa vốn sau 20 lượt (1/60 giá cây)', near(20 * FARM.yield / 60, 1));
-check('trại: 50 lượt ≈ 2,5 lần giá bán', near(FARM.harvests * FARM.yield / 60, 2.5));
+check('trại: thu vô hạn, không còn FARM.harvests (Q18)', !('harvests' in FARM));
 
 // --- Mèo ---
 const CAT_TABLE = [['tabby', 0.30, 2, 12], ['black', 0.20, 3, 12], ['calico', 0.15, 4, 10], ['british', 0.10, 5, 10],
