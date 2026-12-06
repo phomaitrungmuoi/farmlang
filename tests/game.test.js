@@ -83,7 +83,7 @@ loadWith();
   });
   for (; t < hours * 3600_000; t += SPAWN_MS) game.advance(SPAWN_MS);
   off();
-  check(`bảo hiểm: ${hours} giờ, hai hạt #8+ cách nhau không quá 12 phút + 3 giây`, maxGap <= PITY_MS + SPAWN_MS, `xa nhất ${maxGap / 1000}s`);
+  check(`bảo hiểm: ${hours} giờ, hai hạt #${PITY_MIN_TIER}+ cách nhau không quá 12 phút + 3 giây`, maxGap <= PITY_MS + SPAWN_MS, `xa nhất ${maxGap / 1000}s`);
   check('bảo hiểm thực sự kích hoạt (có lần chờ đủ 12 phút)', maxGap >= PITY_MS, `xa nhất ${maxGap / 1000}s`);
 }
 
@@ -536,7 +536,7 @@ loadWith({ money: 100 + 150 + 250_000 });
   check('món đổi: count 3–5, bậc ≥ 1, bậc + 1 ≤ #17', trades.every((d) => Number.isInteger(d.count) && d.count >= 3 && d.count <= 5 &&
     d.tier >= 1 && d.tier + 1 <= MERCHANT.maxTier));
   check('món đổi: gặp đủ count 3, 4, 5', [3, 4, 5].every((c) => trades.some((d) => d.count === c)));
-  check('món bán: bậc 8–17', sells.every((d) => d.tier >= 8 && d.tier <= 17));
+  check(`món bán: bậc ${PITY_MIN_TIER}–17 (theo bảng bảo hiểm)`, sells.every((d) => d.tier >= PITY_MIN_TIER && d.tier <= 17));
   check('món bán: giá = 3 × giá cây cùng bậc', sells.every((d) => d.price === 3 * plantBasePrice(d.tier)));
 }
 {

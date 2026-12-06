@@ -68,26 +68,38 @@ for (const [lvText, row] of Object.entries(LEVEL_TABLE)) {
 {
   const pity = pityOdds(1);
   check('pityOdds: tổng = 1', near(sum(pity), 1, 1e-12));
-  check('pityOdds: bậc dưới #8 bằng 0', pity.slice(0, PITY_MIN_TIER - 1).every((p) => p === 0));
+  check(`pityOdds: bậc dưới #${PITY_MIN_TIER} bằng 0`, pity.slice(0, PITY_MIN_TIER - 1).every((p) => p === 0));
   const base = tierOdds(250);
   const p250 = pityOdds(250);
-  check('pityOdds: giữ đúng tỉ lệ giữa các bậc #8–20', near(p250[9] / p250[7], base[9] / base[7], 1e-12));
-  check('pityOdds cấp 1: #8 chiếm một nửa', near(pity[7], 0.5, 1e-12));
-  // 12 phút = 240 lượt; xác suất cả 240 hạt đều dưới #8
+  const lo = PITY_MIN_TIER - 1;
+  check(`pityOdds: giữ đúng tỉ lệ giữa các bậc #${PITY_MIN_TIER}–20`, near(p250[lo + 3] / p250[lo], base[lo + 3] / base[lo], 1e-12));
+  check(`pityOdds cấp 1: #${PITY_MIN_TIER} chiếm một nửa`, near(pity[lo], 0.5, 1e-12));
+  // 12 phút = 240 lượt; xác suất cả 240 hạt đều dưới bậc bảo hiểm
   const spawns = PITY_MS / SPAWN_MS;
   const needPity = (lv) => (1 - sum(tierOdds(lv).slice(PITY_MIN_TIER - 1))) ** spawns;
-  check('cấp 1: khoảng 15% chu kỳ 12 phút cần bảo hiểm', near(needPity(1), 0.15, 0.01), `thực tế ${needPity(1)}`);
+  // Q23: từ #9 thì khoảng 39% chu kỳ cần bảo hiểm (#8 là 15%). So công thức với quay thật bằng rollTier.
+  setSeed(9);
+  const CYCLES = 3000;
+  let dry = 0;
+  for (let c = 0; c < CYCLES; c++) {
+    let hit = false;
+    for (let k = 0; k < spawns && !hit; k++) hit = rollTier(1) >= PITY_MIN_TIER;
+    if (!hit) dry++;
+  }
+  check(`cấp 1: tỉ lệ chu kỳ 12 phút cần bảo hiểm khớp công thức (${(needPity(1) * 100).toFixed(1)}%)`,
+    near(dry / CYCLES, needPity(1), 0.03), `quay thật ${(dry / CYCLES * 100).toFixed(1)}%`);
+  check('cấp 1: bảo hiểm từ #9 cần nhiều hơn từ #8', needPity(1) > (1 - sum(tierOdds(1).slice(7))) ** spawns);
   check('cấp càng cao càng ít cần bảo hiểm', needPity(100) < needPity(1));
   setSeed(42);
   let low = 0;
   for (let i = 0; i < 2000; i++) if (rollTier(1, true) < PITY_MIN_TIER) low++;
-  check('rollTier(pity) không bao giờ ra dưới #8', low === 0);
+  check(`rollTier(pity) không bao giờ ra dưới #${PITY_MIN_TIER}`, low === 0);
 }
 
 // --- Cây đại thụ, băng chuyền, thông báo hạt hiếm ---
 check('3 giây một hạt, băng chuyền 30 giây, tối đa 10 hạt',
   SPAWN_MS === 3_000 && BELT_MS === 30_000 && BELT_MAX === BELT_MS / SPAWN_MS);
-check('bảo hiểm 12 phút, từ #8', PITY_MS === 12 * 60_000 && PITY_MIN_TIER === 8);
+check('bảo hiểm 12 phút, từ #9 (Q23)', PITY_MS === 12 * 60_000 && PITY_MIN_TIER === 9);
 check('thông báo: #6 viền sáng, #9 góc màn hình, #15 toàn màn hình',
   RARE_NOTICE.glow === 6 && RARE_NOTICE.toast === 9 && RARE_NOTICE.fullscreen === 15);
 check('ngày game 15 phút', DAY_MS === 15 * 60_000);
