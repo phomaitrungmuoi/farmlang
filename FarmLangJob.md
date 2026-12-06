@@ -464,7 +464,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
     - A đã tự kiểm tra bằng script nháp (15 điểm, tất cả qua). C viết test chính thức.
 
   Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A rồi quay lại C-15.
-- [r] C-15 **Làm ngay.** Người dùng: "thêm số từ mỗi cấp khoảng 500 từ, nếu cấp đó k có đủ thì thôi tự căn chỉnh hợp lý". Xem Q19.
+- [x] C-15 **Làm ngay.** Người dùng: "thêm số từ mỗi cấp khoảng 500 từ, nếu cấp đó k có đủ thì thôi tự căn chỉnh hợp lý". Xem Q19.
   - **Mục tiêu:** mỗi bộ `a1`, `a2`, `b1`, `b2` khoảng 500 từ. Hiện có 238 / 229 / 188 / 157.
     - Chỉ thêm từ thật sự thuộc cấp đó theo cách chia của TOCFL 華語八千詞.
     - Nếu một cấp không đủ từ hợp lệ, chẳng hạn vì luật "một chữ Hán chỉ ở một bộ" hay "không trùng nghĩa", thì dừng ở số hợp lý. Không nhét từ cấp khác vào cho đủ.
@@ -577,3 +577,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [C] C-16 xong (branch agent-c): sửa test vườn 7 → 8 chỗ; 25 test thương nhân (600 đêm: đến khoảng 1/6 đêm lúc trời tối, ở suốt đêm, đi lúc sáng, 2 sự kiện; 3 món; món đổi count 3–5, bậc + 1 ≤ #17; món bán #8–17, giá 3 × giá cây; merchantDeal túi trước kho sau, đủ 5 lỗi, túi và kho đầy → bag-full không mất xu và hạt; save/load giữ thương nhân, save cũ → null). 476 test qua.
 - 2026-12-06 [A] Ghép B-22 phần 1 (vườn 8 chỗ) và C-16 (25 test thương nhân), cùng phần C-15 đã làm (a1 499, a2 503, b1 500, b2 352). A soát ngẫu nhiên 72 từ mới, không thấy lỗi. 476 qua, 0 hỏng. Push.
 - 2026-12-06 [C] C-15 xong (branch agent-c): a1 499, a2 503, b1 500, b2 502 từ; từ cũ giữ id, chữ, thứ tự. Thêm test pinyin (khoảng trắng thừa, dấu ' đúng chỗ, mỗi âm tiết nhiều nhất một dấu), nâng ngưỡng lên 495 từ. README ghi số từ và cách soát. 479 test qua.
+- 2026-12-06 [A] Ghép C-15: 4 bộ từ có 499 / 503 / 500 / 502 từ. A soát 40 từ B2 mới và 5 từ C nhờ xem kỹ (逮捕, 不禁, 珍惜, 累積, 質疑), không thấy lỗi. Push.
