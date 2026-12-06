@@ -381,7 +381,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: không còn chỗ nào trong src/ui gọi `setCatCompostThreshold` hay đọc `catCompostThreshold`; với game thật, túi và kho đầy thì mèo ngừng nhặt và có toast. Báo A.
 
-- [ ] B-24 **Làm ngay.** Người dùng: "game chạy trên đt hơi lag". Kèm theo Q23: sửa chữ "#8" trong bảng cây đại thụ (app.js, dòng có "đến hạt #8 trở lên") thành dùng `PITY_MIN_TIER`, vì bảo hiểm giờ là #9+.
+- [~] B-24 **Làm ngay.** Người dùng: "game chạy trên đt hơi lag". Kèm theo Q23: sửa chữ "#8" trong bảng cây đại thụ (app.js, dòng có "đến hạt #8 trở lên") thành dùng `PITY_MIN_TIER`, vì bảo hiểm giờ là #9+.
   - **A đã đo** ở 375×812, trên máy bàn, bằng `/tmp/claude-1000/s/870798730297/scratchpad/perf-probe.js`. Số là thời gian main-thread mỗi khung hình (script + style + layout + paint):
 
     | Trường hợp | ms mỗi khung hình |
