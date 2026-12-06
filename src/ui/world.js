@@ -3,7 +3,7 @@
 // sân 12 ô đất ở giữa, băng chuyền dưới cùng, cây đại thụ góc phải dưới đè lên đầu băng chuyền.
 import { stallSVG } from './sprites.js';
 import {
-  treeSVG, gearSVG, shedSVG, compostSVG, gardenSVG,
+  treeSVG, streamHTML, shedSVG, compostSVG, gardenSVG,
   tuft, flowers, hay, crate, sack, can, pot, lantern, bush, smallTree, scarecrow, barrel,
 } from './decor.js';
 import { MAX_PLOTS } from '../core/config.js';
@@ -185,7 +185,7 @@ export function buildWorld(root) {
     return place(el('div', 'prop deco', `<svg viewBox="-55 -100 110 110" aria-hidden="true">${fn()}</svg>`), { x: x - w / 2, y: y - (h * 100) / 110, w, h }, y);
   });
 
-  const belt = place(el('div', 'prop belt', `<div class="belt-surface"></div><div class="belt-front"></div><span class="gear gear-l">${gearSVG()}</span><span class="gear gear-r">${gearSVG()}</span>`), BELT);
+  const belt = place(el('div', 'prop belt stream', streamHTML(BELT.w)), BELT); // suối (B-22), giữ chỗ và collider của băng chuyền
   const seeds = el('div', 'belt-seeds');
   belt.append(seeds);
   const tree = place(el('div', 'prop tree', `${treeSVG()}${[0, 1, 2].map((i) => `<span class="leaf-fall leaf-${i}">${LEAF}</span>`).join('')}`), TREE);

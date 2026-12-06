@@ -10,6 +10,7 @@ import { mountCompost } from './compost.js';
 import { mountCats } from './catshop.js';
 import { mountWeather } from './weather.js';
 import { openWardrobe } from './wardrobe.js';
+import { mountMerchant } from './merchant.js';
 import { toast, openPanel, mmss, fmt } from './widgets.js';
 import { ERROR_TEXT } from '../core/game.js';
 import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START, MAX_TREE_LEVEL, OFFLINE_CAP_MS, FARM } from '../core/config.js';
@@ -19,6 +20,7 @@ import { PLANTS } from '../data/plants.js';
 import { RARITIES } from '../data/rarity.js';
 
 const LEAVE_MS = 300;
+const SINK_MS = 700; // hạt trôi hết suối thì chìm (B-22)
 const CAT_PICK_MS = 900; // hạt mèo nhặt: chờ dấu chân hiện xong rồi mới gỡ
 const SEED_PX = 48; // ≥ 28px trên màn 380px (camera thu còn 0,6)
 const REACH = 46; // khoảng cách tối đa từ chân tới vật để tương tác
@@ -152,6 +154,7 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
     return el;
   })();
   const { openCatShop } = mountCats({ game, failed, seedEl: seedElFor, catNode: garden.catNode });
+  const merchant = mountMerchant({ world: ui.world, game, failed });
 
   // ---------- Mèo nhặt hạt (B-21): sau dấu chân, hạt bay tới chỗ nó vào; chỗ nhận nảy nhẹ ----------
   let catNoteAt = -Infinity;
@@ -284,6 +287,8 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
     game.state.plots.forEach((_, i) => consider(() => plotTarget(i), plotRect(i)));
     for (const t of fixedTargets) consider(() => t, t.rect);
     for (const [make, rect] of garden.targets()) consider(make, rect);
+    const m = merchant.target();
+    if (m) consider(() => m, m.rect);
     return best && best();
   }
 
@@ -353,6 +358,7 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
   }
 
   // ---------- Băng chuyền: hạt chạy từ cây (phải) sang trái ----------
+  game.on('seedExpired', ({ seed }) => seedEls.get(seed.id)?.classList.add('sink'));
   function renderBelt() {
     const alive = new Set();
     for (const seed of game.state.belt) {
@@ -371,7 +377,7 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
       if (alive.has(id)) continue;
       seedEls.delete(id);
       el.classList.add('picked'); // hạt rơi hoặc đã nhặt: mờ dần rồi gỡ
-      setTimeout(() => el.remove(), el.classList.contains('cat-picked') ? CAT_PICK_MS : LEAVE_MS);
+      setTimeout(() => el.remove(), el.classList.contains('cat-picked') ? CAT_PICK_MS : el.classList.contains('sink') ? SINK_MS : LEAVE_MS);
     }
   }
 
