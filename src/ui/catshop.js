@@ -1,10 +1,9 @@
-// Hộp mèo và quản lý mèo (B-11). Chỉ đọc game.state; ghi qua buyCatBox, placeCat, sellCat, setCatCompostThreshold.
+// Hộp mèo và quản lý mèo (B-11). Chỉ đọc game.state; ghi qua buyCatBox, placeCat, sellCat. Mèo cất hạt vào túi rồi kho (Q22), không có ngưỡng ủ phân.
 import { catSVG } from './cats.js';
 import { seedSVG } from './sprites.js';
 import { toast, openPanel, fmt } from './widgets.js';
-import { CATS, CAT_BOX_PRICE, CAT_SELL_PRICE, CAT_AFFECTION, FARM, TIER_COUNT } from '../core/config.js';
+import { CATS, CAT_BOX_PRICE, CAT_SELL_PRICE, CAT_AFFECTION, FARM } from '../core/config.js';
 import { CAT_INFO } from '../data/cats.js';
-import { PLANTS } from '../data/plants.js';
 
 const L = '#4a2c17';
 const BOX = `<svg viewBox="0 0 100 90" aria-hidden="true">
@@ -48,11 +47,10 @@ export function mountCats({ game, failed, seedEl, catNode }) {
     const off = game.on('inventoryChanged', render);
     const panel = openPanel('Hộp mèo', () => off());
     panel.body.addEventListener('click', onClick);
-    panel.body.addEventListener('change', onChange);
     render();
 
     function render() {
-      const { money, cats, farm, catCompostThreshold } = game.state;
+      const { money, cats, farm } = game.state;
       if (opening && !cats.some((c) => c.id === opening.id)) opening = null;
       const inFarm = cats.filter((c) => farm.cats.includes(c.id));
       const inStore = cats.filter((c) => !farm.cats.includes(c.id));
@@ -66,8 +64,6 @@ export function mountCats({ game, failed, seedEl, catNode }) {
           <button class="btn${asking ? ' danger' : ''}" data-sell="${cat.id}">${asking ? 'Bán thật?' : `Bán · ${fmt(CAT_SELL_PRICE)} xu`}</button></div></div>`;
       };
       const odds = CATS.map((t) => `<li>${CAT_INFO[t.id].name} <span>${pctText(t.chance)}</span></li>`).join('');
-      const thrOpts = Array.from({ length: TIER_COUNT + 1 }, (_, i) => i + 1).map((k) =>
-        `<option value="${k}"${k === catCompostThreshold ? ' selected' : ''}>${k === 1 ? 'Không ủ hạt nào' : `Hạt #1–#${k - 1} (đến ${PLANTS[k - 2].name})`}</option>`).join('');
       const intro = opening
         ? `<p class="catbox-new">Bạn nhận được <b>${catName(opening)}</b>! ${farm.cats.includes(opening.id) ? 'Mèo đã vào vườn.' : 'Vườn đủ 4 con, mèo vào kho.'}</p>`
         : '<p>Mỗi hộp có 1 con mèo ngẫu nhiên. Mèo trong vườn tự nhặt hạt trên băng chuyền.</p>';
@@ -75,8 +71,7 @@ export function mountCats({ game, failed, seedEl, catNode }) {
         <div>${intro}<div class="actions"><button class="btn" data-buy${money < CAT_BOX_PRICE ? ' disabled' : ''}>Mua hộp · ${fmt(CAT_BOX_PRICE)} xu</button></div>
         <details class="cat-odds"><summary>Tỉ lệ ra mèo</summary><ul>${odds}</ul></details></div></div>
         <h3>Trong vườn (${inFarm.length}/${FARM.maxCats})</h3>${inFarm.map((c) => row(c, true)).join('') || '<p class="empty-note">Chưa có mèo trong vườn.</p>'}
-        <h3>Trong kho (${inStore.length})</h3>${inStore.map((c) => row(c, false)).join('') || '<p class="empty-note">Kho chưa có mèo.</p>'}
-        <label class="cat-threshold"><span>Hạt mèo nhặt đi thẳng vào thùng ủ phân</span><select data-threshold>${thrOpts}</select></label>`;
+        <h3>Trong kho (${inStore.length})</h3>${inStore.map((c) => row(c, false)).join('') || '<p class="empty-note">Kho chưa có mèo.</p>'}`;
     }
 
     function onClick(e) {
@@ -101,11 +96,6 @@ export function mountCats({ game, failed, seedEl, catNode }) {
         toast(`Đã bán ${cat ? catName(cat) : 'mèo'} · +${fmt(CAT_SELL_PRICE)} xu`);
         sellAsk = null; render();
       }
-    }
-
-    function onChange(e) {
-      if (!e.target.matches('[data-threshold]')) return;
-      if (!failed(game.setCatCompostThreshold(Number(e.target.value)))) toast('Đã đổi ngưỡng ủ phân cho mèo');
     }
   }
 
