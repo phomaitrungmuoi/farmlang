@@ -302,6 +302,57 @@ svg { display: block; }
 .target[disabled] { opacity: .5; cursor: default; }
 .detail h3 + .targets, .detail h3 + .empty-note { margin-top: 4px; }
 
+/* ---------- Đột biến trên hình cây (B-12) ---------- */
+.mut-twinkle { animation: pulse 1.8s ease-in-out infinite; }
+.mut-flicker > path:nth-child(odd) { animation: flicker .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes flicker { from { transform: scaleY(1); } to { transform: scaleY(.8) scaleX(1.08); } }
+.mut-glow-aura { opacity: .16; }
+.night .mut-glow-aura { opacity: .8; animation: glow-night 2.2s ease-in-out infinite; }
+@keyframes glow-night { 50% { opacity: .45; } }
+
+/* ---------- Thời tiết (B-12): lớp phủ trên thế giới, dưới HUD ---------- */
+.weather-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.wx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.wx-tint { position: absolute; inset: 0; }
+.wx .p { position: absolute; left: var(--x); top: -100%; width: 0; height: 100%; animation: wx-fall var(--t) linear var(--d) infinite; }
+.wx .p::after { content: ''; position: absolute; bottom: 0; left: 0; }
+@keyframes wx-fall { to { transform: translate(-6vh, 200%); } }
+.wx-silt-rain .wx-tint { background: rgba(110, 80, 40, .14); }
+.wx-silt-rain .p::after { width: 2px; height: 18px; border-radius: 2px; background: rgba(196, 160, 110, .75); transform: rotate(14deg); }
+.wx-hail .wx-tint { background: rgba(200, 220, 235, .12); }
+.wx-hail .p { animation-timing-function: cubic-bezier(.5, 0, 1, 1); }
+.wx-hail .p::after { width: 7px; height: 7px; border-radius: 50%; background: #f4fbff; box-shadow: 0 0 0 1.5px rgba(74, 44, 23, .35); }
+.wx-hoarfrost .wx-tint { background: radial-gradient(ellipse at center, transparent 45%, rgba(230, 246, 255, .55)); }
+.wx-hoarfrost .p { top: var(--y); left: -40%; width: 60%; height: 30%; animation: wx-drift var(--t) linear var(--d) infinite;
+  background: radial-gradient(ellipse, rgba(255, 255, 255, .38), transparent 70%); }
+.wx-hoarfrost .p::after { display: none; }
+@keyframes wx-drift { to { transform: translateX(240%); } }
+.wx-golden-sun .wx-tint { background: radial-gradient(circle at 8% 0, rgba(255, 214, 110, .35), rgba(255, 200, 90, .08) 60%, transparent); }
+.wx-golden-sun .p { top: -20%; left: calc(var(--x) * .6); width: 14%; height: 140%; transform-origin: 0 0; transform: rotate(-28deg);
+  background: linear-gradient(rgba(255, 236, 160, .35), transparent 80%); animation: wx-ray var(--t) ease-in-out var(--d) infinite; }
+.wx-golden-sun .p::after { display: none; }
+@keyframes wx-ray { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+.wx-aurora .wx-tint { background: linear-gradient(rgba(20, 30, 70, .25), transparent 55%); }
+.wx-aurora .p { top: calc(var(--y) * .25 - 5%); left: -20%; width: 140%; height: 22%; border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(110, 240, 170, .4), rgba(140, 120, 255, .4), rgba(110, 240, 200, .35), transparent);
+  animation: wx-wave var(--t) ease-in-out var(--d) infinite alternate; }
+.wx-aurora .p::after { display: none; }
+@keyframes wx-wave { from { transform: translateX(-8%) skewX(-12deg); opacity: .5; } to { transform: translateX(8%) skewX(12deg); opacity: 1; } }
+.wx-drought .wx-tint { background: rgba(230, 160, 70, .2); }
+.wx-drought .p { top: var(--y); left: -5%; width: 0; height: 0; animation: wx-dust var(--t) linear var(--d) infinite; }
+.wx-drought .p::after { width: 4px; height: 4px; border-radius: 50%; background: rgba(210, 170, 110, .8); transform: scale(var(--s)); }
+@keyframes wx-dust { 0% { transform: translate(0, 0); opacity: 0; } 10%, 90% { opacity: 1; } 100% { transform: translate(110vw, -6vh); opacity: 0; } }
+.wx-meteor .wx-tint { background: linear-gradient(rgba(30, 20, 70, .3), transparent 60%); }
+.wx-meteor .p { top: calc(var(--y) * .4); left: var(--x); width: 0; height: 0; animation: wx-meteor var(--t) ease-in var(--d) infinite; }
+.wx-meteor .p::after { width: 90px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #fff8d0); transform: rotate(-24deg); }
+@keyframes wx-meteor { 0%, 82% { opacity: 0; transform: translate(0, 0); } 84% { opacity: 1; } 100% { opacity: 0; transform: translate(26vw, 12vw); } }
+.weather-banner { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center;
+  gap: 2px; padding: 10px 18px; border-radius: 16px; background: var(--paper); border: 3px solid var(--line); box-shadow: 0 6px 0 var(--wood-dark);
+  text-align: center; pointer-events: none; max-width: 90vw; }
+.weather-banner b { font-size: 20px; }
+.weather-banner.show { animation: banner 4s ease-in-out forwards; }
+@keyframes banner { 0% { opacity: 0; transform: translate(-50%, -14px); } 10%, 85% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(-50%); } }
+
 /* ---------- Hộp mèo (B-11) ---------- */
 .catbox-buy { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
 .catbox { position: relative; width: 110px; flex: none; }
@@ -493,7 +544,7 @@ svg { display: block; }
   .slots { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .toasts { top: 92px; }
   .prompt { font-size: 13px; }
-  .deco.lite, .sway.lite, .butterfly.lite { display: none; }
+  .deco.lite, .sway.lite, .butterfly.lite, .wx .p.lite { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

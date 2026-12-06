@@ -8,6 +8,7 @@ import { mountRare } from './rare.js';
 import { mountGarden } from './garden.js';
 import { mountCompost } from './compost.js';
 import { mountCats } from './catshop.js';
+import { mountWeather } from './weather.js';
 import { toast, openPanel, mmss, fmt } from './widgets.js';
 import { ERROR_TEXT } from '../core/game.js';
 import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START, MAX_TREE_LEVEL } from '../core/config.js';
@@ -52,6 +53,7 @@ export function mountUI(root, { game, askQuiz }) {
   hud.className = 'hud';
   root.append(hud);
   const updateHud = mountHud(hud, game);
+  mountWeather(ui.viewport, game);
   const seedEls = new Map();
   mountRare(game, { seedEl: (id) => seedEls.get(id) });
 
@@ -263,12 +265,12 @@ export function mountUI(root, { game, askQuiz }) {
     game.state.plots.forEach((p, i) => {
       const b = ui.plots[i];
       const stage = p.crop ? cropStage(p.crop) : null;
-      const key = !p.unlocked ? 'locked' : !p.crop ? 'empty' : `${p.crop.tier}:${stage}`;
+      const key = !p.unlocked ? 'locked' : !p.crop ? 'empty' : `${p.crop.tier}:${stage}:${p.crop.mutations.join(',')}`;
       if (plotKeys[i] !== key) {
         plotKeys[i] = key;
         const state = !p.unlocked ? 'locked' : !p.crop ? 'empty' : stage === 'ripe' ? 'ripe' : 'growing';
         b.className = `prop plot ${state}${b.classList.contains('is-target') ? ' is-target' : ''}`;
-        b.innerHTML = plotSVG({ state, tier: p.crop?.tier, stage }) +
+        b.innerHTML = plotSVG({ state, tier: p.crop?.tier, stage, mutations: p.crop?.mutations }) +
           (state === 'locked' ? `<span class="plot-price">${fmt(plotCost(i + 1))} xu</span>` : '') +
           (p.crop ? '<span class="plot-bar"><i></i></span>' : '');
       }

@@ -24,7 +24,7 @@ const thinStem = (d, c) => `<path d="${d}" fill="none" stroke="${L}" stroke-widt
 
 // ---------- Ô đất: khóa, trống, đang lớn (3 giai đoạn), chín ----------
 /** @param {{ state: 'locked'|'empty'|'growing'|'ripe', tier?: number, stage?: number }} o  stage 1–3 khi đang lớn */
-export function plotSVG({ state, tier, stage }) {
+export function plotSVG({ state, tier, stage, mutations = [] }) {
   const locked = state === 'locked';
   let inner;
   if (locked) {
@@ -42,7 +42,7 @@ export function plotSVG({ state, tier, stage }) {
   }
   let crop = '';
   if (state === 'growing' || state === 'ripe') {
-    crop = `<g transform="translate(17 -12) scale(.66)">${plantBody(tier, state === 'ripe' ? 4 : stage)}</g>`;
+    crop = `<g transform="translate(17 -12) scale(.66)">${plantBody(tier, state === 'ripe' ? 4 : stage, mutations)}</g>`;
     if (state === 'ripe') {
       crop += [[20, 14, 4], [82, 22, 3], [76, 6, 2.5]].map(([x, y, r]) =>
         `<path d="M${x} ${y - r * 2} Q${x} ${y} ${x + r * 2} ${y} Q${x} ${y} ${x} ${y + r * 2} Q${x} ${y} ${x - r * 2} ${y} Q${x} ${y} ${x} ${y - r * 2}Z" fill="#fff6b0" stroke="#d9a520" stroke-width="1"/>`).join('');
@@ -90,8 +90,8 @@ export function stallSVG(kind) {
 /** Hình của một món trong túi/kho. @param {{ kind: string, tier: number|null, mutations: string[] }} item */
 export function itemSVG(item) {
   if (item.kind === 'seed') return seedSVG(item.tier);
-  if (item.kind === 'plant') return plantSVG(item.tier, 4);
-  if (item.kind === 'withered') return plantSVG(item.tier, 4).replace('<g class="plant">', '<g class="plant" style="filter:grayscale(.85) sepia(.5) brightness(.8)">');
+  if (item.kind === 'plant') return plantSVG(item.tier, 4, item.mutations);
+  if (item.kind === 'withered') return plantSVG(item.tier, 4, item.mutations, 'grayscale(.85) sepia(.5) brightness(.8)');
   if (item.kind === 'fertilizer') {
     const c = MUT_COLOR[item.mutations[0]] ?? '#d9b98a';
     return svg('0 0 40 40', `${shadow(20, 35, 12, 3)}<path d="M10 12 Q8 34 12 35 L28 35 Q32 34 30 12Z" fill="#d9b98a" ${SW}/>
