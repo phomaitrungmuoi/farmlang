@@ -220,7 +220,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
   Phụ thuộc: B-06 · Xong khi: `assets/preview.html` hiện đủ 20 hạt, 80 hình cây, 12 mèo, mỗi hình có nhãn tên
   - **Bổ sung 2026-12-06:** người dùng nhắc lại: "render từng hình ảnh riêng cho từng loại hạt". Làm 20 hạt trước. Xong phần hạt thì chụp `.refs/b07-seeds.png` (preview, có nhãn tên) và báo A để chuyển người dùng duyệt, rồi mới làm cây và mèo. Ở 380px, hạt trên băng chuyền và trong túi to tối thiểu 28px để nhận ra loại. Hiệu ứng đột biến chồng lên trên (ánh màu, hạt sáng), không che mất hình hạt.
 
-- [ ] B-14 **Ưu tiên, làm ngay sau B-07, trước B-08.** Người dùng xem ảnh B-06 và yêu cầu: "làm cho các chi tiết tự nhiên hơn, game làm chi tiết hơn". Cảnh hiện còn nhiều đường thẳng, hình chữ nhật và mảng màu phẳng, nhìn giống sân gạch hơn nông trại. Mức cần đạt như 3 ảnh `.refs/ref-*.webp`. Cụ thể:
+- [~] B-14 **Ưu tiên, làm ngay sau B-07, trước B-08.** Người dùng xem ảnh B-06 và yêu cầu: "làm cho các chi tiết tự nhiên hơn, game làm chi tiết hơn". Cảnh hiện còn nhiều đường thẳng, hình chữ nhật và mảng màu phẳng, nhìn giống sân gạch hơn nông trại. Mức cần đạt như 3 ảnh `.refs/ref-*.webp`. Cụ thể:
   - **Bớt gạch, bớt đường thẳng:**
     - Khu ô đất bỏ nền gạch đỏ kín, thay bằng nền đất và cỏ. Gạch chỉ dùng cho vài lối ngắn.
     - Lối chính là đường đất hoặc đá lát rời, mép cong và không đều, cỏ lấn ra mép lối.
