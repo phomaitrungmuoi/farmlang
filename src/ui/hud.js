@@ -1,9 +1,11 @@
-// Thanh trên cùng (xu, ngày, đồng hồ, thời tiết), bảng túi đồ 30 ô và quầy bán.
+// Thanh trên cùng (xu, ngày, đồng hồ, thời tiết), bảng túi đồ 30 ô, quầy bán và nhà kho.
 import { ICON, itemSVG, MUT_COLOR } from './sprites.js';
 import { toast, openPanel, fmt } from './widgets.js';
 import { ERROR_TEXT } from '../core/game.js';
-import { BAG_SLOTS, DAY_MS, NIGHT_START } from '../core/config.js';
-import { plantPrice, producePrice, hasFrostFire } from '../core/economy.js';
+import { BAG_SLOTS, DAY_MS, NIGHT_START, STORAGE } from '../core/config.js';
+import { plantPrice, producePrice, hasFrostFire, storageUpgradeCost } from '../core/economy.js';
+import { catSVG } from './cats.js';
+import { CAT_INFO } from '../data/cats.js';
 import { PLANTS } from '../data/plants.js';
 import { MUTATION_INFO, FROSTFIRE_LABEL } from '../data/mutations.js';
 import { WEATHER_INFO } from '../data/weathers.js';
@@ -95,6 +97,63 @@ export function openBag(game, { sell = false } = {}) {
     }
     const slot = e.target.closest('.slot[data-id]');
     if (slot) { selected = Number(slot.dataset.id); render(); }
+  }
+}
+
+/**
+ * Nhà kho (B-17): hai cột Túi / Kho, chuyển đồ qua moveItem, nâng kho qua upgradeStorage.
+ * Mèo đang ở kho hiện ở cột Kho và chiếm ô (chỉ xem; cất/thả mèo ở Hộp mèo).
+ * @param {*} game
+ */
+export function openStorage(game) {
+  let selected = null;
+  const off = game.on('inventoryChanged', render);
+  const panel = openPanel('Nhà kho', () => off());
+  panel.body.addEventListener('click', onClick);
+  render();
+
+  function render() {
+    const { bag, storage, cats, farm, money } = game.state;
+    const all = [...bag, ...storage.items];
+    if (!all.some((it) => it.id === selected)) selected = null;
+    const storeCats = cats.filter((c) => !farm.cats.includes(c.id));
+    const total = STORAGE.slots + storage.upgrades * STORAGE.step;
+    const cell = (it) => `<button class="slot${it.id === selected ? ' selected' : ''}" data-id="${it.id}" aria-label="${itemName(it)} × ${it.count}" title="${itemName(it)}">${slotHTML(it)}</button>`;
+    const catCell = (c) => `<div class="slot store-cat" title="${CAT_INFO[c.type]?.name ?? 'Mèo'} · chiếm 1 ô">${catSVG(c.type)}</div>`;
+    const col = (title, used, cap, body, empty) => `<section class="store-col"><h3>${title} <small>${used}/${cap}</small></h3>
+      ${body ? `<div class="slots">${body}</div>` : `<p class="empty-note">${empty}</p>`}</section>`;
+    const cost = storageUpgradeCost(storage.upgrades);
+    panel.body.innerHTML = `<div class="store-cols">
+      ${col('Túi', bag.length, BAG_SLOTS, bag.map(cell).join(''), 'Túi trống.')}
+      ${col('Kho', storage.items.length + storeCats.length, total, storage.items.map(cell).join('') + storeCats.map(catCell).join(''), 'Kho trống.')}
+      </div><div class="detail">${detailHTML(all.find((it) => it.id === selected), bag)}</div>
+      <div class="store-up"><span>Nâng kho thêm ${STORAGE.step} ô</span><button class="btn alt" data-up${money < cost ? ' disabled' : ''}>Nâng · ${fmt(cost)} xu</button></div>`;
+  }
+
+  function detailHTML(it, bag) {
+    if (!it) return '<p class="empty-note" style="margin:0">Chọn một món ở Túi để cất, hoặc ở Kho để lấy.</p>';
+    const inBag = bag.includes(it);
+    const [to, one, all] = inBag ? ['storage', 'Cất 1', 'Cất hết'] : ['bag', 'Lấy 1', 'Lấy hết'];
+    return `<h3>${itemName(it)}</h3><p>${KIND_LABEL[it.kind]} · có ${it.count} · đang ở ${inBag ? 'túi' : 'kho'}</p>${mutationTags(it)}
+      <div class="actions"><button class="btn" data-to="${to}" data-n="1">${one}</button>${it.count > 1 ? `<button class="btn alt" data-to="${to}" data-n="${it.count}">${all} ${it.count}</button>` : ''}</div>`;
+  }
+
+  function onClick(e) {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.hasAttribute('data-up')) {
+      const cost = storageUpgradeCost(game.state.storage.upgrades);
+      const r = game.upgradeStorage();
+      if (r.ok) toast(`Kho thêm ${STORAGE.step} ô · −${fmt(cost)} xu`);
+      else toast(ERROR_TEXT[r.error] ?? r.error, 'error');
+      return;
+    }
+    if (b.dataset.to) {
+      const r = game.moveItem(selected, b.dataset.to, Number(b.dataset.n));
+      if (!r.ok) toast(ERROR_TEXT[r.error] ?? r.error, 'error');
+      return;
+    }
+    if (b.dataset.id) { selected = Number(b.dataset.id); render(); }
   }
 }
 
