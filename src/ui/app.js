@@ -177,7 +177,7 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
   // ---------- Bảng chọn hạt (phím 1–9 chọn nhanh) ----------
   function choosePlantSeed(plotIndex) {
     const seeds = game.state.bag.filter((it) => it.kind === 'seed');
-    if (!seeds.length) { toast('Túi chưa có hạt. Ra băng chuyền nhặt hạt nhé!', 'error'); return; }
+    if (!seeds.length) { toast('Túi chưa có hạt. Ra suối nhặt hạt nhé!', 'error'); return; }
     const pick = async (id) => { panel.close(); await withQuiz((opts) => game.plant(plotIndex, id, opts)); };
     const onKey = (e) => { const n = Number(e.key); if (n >= 1 && n <= seeds.length) pick(seeds[n - 1].id); };
     const panel = openPanel('Chọn hạt để trồng', () => document.removeEventListener('keydown', onKey));

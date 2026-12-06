@@ -77,7 +77,7 @@ export function openBag(game, { sell = false } = {}) {
   }
 
   function detailHTML(it) {
-    if (!it) return `<p class="empty-note" style="margin:0">${game.state.bag.length ? 'Chọn một món để xem.' : 'Túi đồ trống. Nhặt hạt trên băng chuyền nhé!'}</p>`;
+    if (!it) return `<p class="empty-note" style="margin:0">${game.state.bag.length ? 'Chọn một món để xem.' : 'Túi đồ trống. Nhặt hạt trên suối nhé!'}</p>`;
     const tierText = it.tier ? ` · bậc #${it.tier}` : '';
     let html = `<h3>${itemName(it)}</h3><p>${KIND_LABEL[it.kind]}${tierText} · có ${it.count}</p>${mutationTags(it)}`;
     const price = unitPrice(it);

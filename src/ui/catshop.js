@@ -66,7 +66,7 @@ export function mountCats({ game, failed, seedEl, catNode }) {
       const odds = CATS.map((t) => `<li>${CAT_INFO[t.id].name} <span>${pctText(t.chance)}</span></li>`).join('');
       const intro = opening
         ? `<p class="catbox-new">Bạn nhận được <b>${catName(opening)}</b>! ${farm.cats.includes(opening.id) ? 'Mèo đã vào vườn.' : 'Vườn đủ 4 con, mèo vào kho.'}</p>`
-        : '<p>Mỗi hộp có 1 con mèo ngẫu nhiên. Mèo trong vườn tự nhặt hạt trên băng chuyền.</p>';
+        : '<p>Mỗi hộp có 1 con mèo ngẫu nhiên. Mèo trong vườn tự nhặt hạt trên suối.</p>';
       panel.body.innerHTML = `<div class="catbox-buy"><div class="catbox${opening ? ' open' : ''}">${BOX}${opening ? `<div class="catbox-cat">${catSVG(opening.type)}</div>` : ''}</div>
         <div>${intro}<div class="actions"><button class="btn" data-buy${money < CAT_BOX_PRICE ? ' disabled' : ''}>Mua hộp · ${fmt(CAT_BOX_PRICE)} xu</button></div>
         <details class="cat-odds"><summary>Tỉ lệ ra mèo</summary><ul>${odds}</ul></details></div></div>
