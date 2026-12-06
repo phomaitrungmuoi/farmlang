@@ -20,6 +20,7 @@ export function newState() {
     day: { index: 1, elapsedMs: 0, weather: rollWeather() },
     clothing: { owned: [], equipped: Object.fromEntries(CLOTHING_SLOTS.map((s) => [s, null])) },
     vocab: null,
+    shrine: { level: 0 }, // đền thờ (Q24)
     merchant: null, // { deals: [{ id, kind: 'trade'|'sell', tier, count?, price?, done }] } khi thương nhân đang ở (Q20)
   };
 }

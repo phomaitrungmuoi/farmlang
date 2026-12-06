@@ -2,13 +2,13 @@
 // UI chỉ đọc game.state, không ghi.
 import {
   AUTOSAVE_MS, OFFLINE_CAP_MS, TICK_MS, LIVE_GAP_MS, DAY_MS, NIGHT_START, MERCHANT, MAX_TREE_LEVEL,
-  SPAWN_MS, BELT_MS, BELT_MAX, PITY_MS, PITY_MIN_TIER, RARE_NOTICE, COMPOST, FARM,
+  SPAWN_MS, BELT_MS, BELT_MAX, PITY_MS, RARE_NOTICE, COMPOST, FARM, SHRINE,
   CATS, CAT_BOX_PRICE, CAT_SELL_PRICE, CAT_INTERACTIONS, CAT_AFFECTION, BAG_SLOTS,
   CLOTHING_SLOTS, CLOTHING_PRICES,
 } from './config.js';
 import { rollTier, rollMutations, rollWeather, rollFertilizer, rollCat, tierOdds, pityOdds } from './odds.js';
 import { random, pickWeighted } from './rng.js';
-import { growMs, plantBasePrice, plantPrice, producePrice, upgradeCost, plotCost, storageUpgradeCost, quizReward } from './economy.js';
+import { growMs, shrineCost, plantBasePrice, plantPrice, producePrice, upgradeCost, plotCost, storageUpgradeCost, quizReward } from './economy.js';
 import { normMutations, storageCapacity, capacityOf, room, addTo, findStack, take } from './inventory.js';
 import { newState, readSave, writeSave } from './state.js';
 
@@ -31,6 +31,7 @@ export const ERROR_TEXT = {
   'bad-spot': 'Chỗ này không trồng được',
   'cat-farm-full': 'Trại đã đủ 4 con mèo',
   'max-level': 'Cây đại thụ đã đạt cấp tối đa',
+  'shrine-max': 'Đền thờ đã đạt cấp tối đa',
   'max-plots': 'Đã mở hết ô đất',
   'has-mutation': 'Cây đã có đột biến này',
   'need-confirm': 'Có hạt từ #8 trở lên, cần xác nhận',
@@ -124,8 +125,9 @@ function noticeLevel(tier) {
 
 function spawnSeed() {
   const { tree } = state;
-  const tier = rollTier(tree.level, tree.pityMs >= PITY_MS);
-  if (tier >= PITY_MIN_TIER) tree.pityMs = 0;
+  const pity = tree.pityMs >= PITY_MS;
+  const tier = rollTier(tree.level, pity);
+  if (pity) tree.pityMs = 0; // hạt hiếm cây tự thả không đặt lại đồng hồ: đủ 12 phút là có hạt bảo hiểm (Q24)
   if (state.belt.length >= BELT_MAX) emit('seedExpired', { seed: state.belt.shift() });
   const seed = { id: state.nextId++, tier, ageMs: 0 };
   state.belt.push(seed);
@@ -164,7 +166,7 @@ function advanceDay(dt) {
     day.index += 1;
     merchantLeave();
     const prev = day.weather;
-    day.weather = rollWeather();
+    day.weather = rollWeather(random, state.shrine.level);
     emit('dayChanged', { day: day.index, weather: day.weather });
     if (day.weather !== prev) emit('weatherChanged', { weather: day.weather });
   }
@@ -174,7 +176,7 @@ function advanceDay(dt) {
 
 const upTo = (odds, maxTier) => odds.map((p, i) => (i + 1 <= maxTier ? p : 0));
 
-// Món đổi lấy bậc theo bảng của cấp hiện tại (hạt người chơi hay có); món bán lấy theo bảng bảo hiểm (PITY_MIN_TIER+) để là hạt hiếm.
+// Món đổi lấy bậc theo bảng của cấp hiện tại (hạt người chơi hay có); món bán lấy theo bảng bảo hiểm (pityMinTier của cấp cây) để là hạt hiếm.
 function newDeal() {
   const id = state.nextId++;
   const level = state.tree.level;
@@ -443,6 +445,17 @@ function upgradeTree() {
   return ok({ level: tree.level });
 }
 
+/** Nâng đền thờ 1 cấp: ngày có thời tiết nhiều hơn từ ngày mai (Q24). */
+function upgradeShrine() {
+  const { shrine } = state;
+  if (shrine.level >= SHRINE.maxLevel) return fail('shrine-max');
+  const cost = shrineCost(shrine.level);
+  if (state.money < cost) return fail('no-money');
+  addMoney(-cost);
+  shrine.level += 1;
+  return ok({ level: shrine.level });
+}
+
 function buyPlot() {
   const i = state.plots.findIndex((p) => !p.unlocked);
   if (i < 0) return fail('max-plots');
@@ -647,7 +660,7 @@ export const game = {
   get state() { return state; },
   on, load, save, start, stop, reset, advance, setVocabState,
   pickSeed, plant, harvestPlot, sell,
-  moveToFarm, harvestFarmAll, uprootFarm, upgradeTree, buyPlot, compost, applyFertilizer,
+  moveToFarm, harvestFarmAll, uprootFarm, upgradeTree, upgradeShrine, buyPlot, compost, applyFertilizer,
   buyCatBox, placeCat, interactCat, sellCat,
   buyClothing, equip, moveItem, upgradeStorage, merchantDeal,
 };

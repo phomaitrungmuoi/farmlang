@@ -27,7 +27,7 @@ export const SPAWN_MS = 3_000;
 export const BELT_MS = 30_000;
 export const BELT_MAX = 10;
 export const PITY_MS = 12 * 60_000;
-export const PITY_MIN_TIER = 9; // GDD: #8. Người dùng đổi thành #9+ (Q23)
+export const PITY_MIN_TIER = 9; // bậc bảo hiểm ở cấp 1–99; GDD: #8, người dùng đổi thành #9+ (Q23), mỗi 100 cấp cây +1 bậc (Q24)
 // Bậc thấp nhất của mỗi mức báo hạt hiếm
 export const RARE_NOTICE = { glow: 6, toast: 9, fullscreen: 15 };
 
@@ -59,6 +59,9 @@ export const FROSTFIRE_BONUS = 5; // nhãn "Băng Hỏa" khi có cả frost và 
 
 // Thời tiết: share = tỉ lệ trong các ngày có thời tiết, rate = tỉ lệ cây nhận đột biến tương ứng
 export const WEATHER_CHANCE = 0.2;
+// Đền thờ (người dùng, Q24): cấp 0–100, mỗi cấp tăng đều tỉ lệ ngày có thời tiết từ WEATHER_CHANCE lên maxWeatherChance.
+// Giá từ cấp k lên k+1 = round(upgradeBase · growth^k): 2.000 xu ở cấp đầu, khoảng 7,7 triệu ở cấp cuối, tổng khoảng 96 triệu.
+export const SHRINE = { maxLevel: 100, maxWeatherChance: 0.6, upgradeBase: 2_000, growth: 1.087 };
 export const WEATHERS = [
   { id: 'silt-rain', mutation: 'giant', share: 0.40, rate: 0.25 },
   { id: 'hoarfrost', mutation: 'frost', share: 0.25, rate: 0.22 },

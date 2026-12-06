@@ -1,11 +1,14 @@
 // Công thức giá và thời gian. Hàm thuần, UI và test được import.
 import {
-  UPGRADE, PLOT_COST, START_PLOTS, GROW, PLANT_PRICE, PRODUCE,
+  UPGRADE, SHRINE, PLOT_COST, START_PLOTS, GROW, PLANT_PRICE, PRODUCE,
   MUTATIONS, FROSTFIRE_BONUS, STORAGE, QUIZ,
 } from './config.js';
 
 /** Giá lên từ cấp `level` sang `level + 1`. */
 export const upgradeCost = (level) => Math.round(UPGRADE.base * UPGRADE.growth ** level);
+
+/** Giá nâng đền thờ từ cấp `level` lên `level + 1` (Q24). */
+export const shrineCost = (level) => Math.round(SHRINE.upgradeBase * SHRINE.growth ** level);
 
 /** Giá mở ô đất thứ n (n từ 5 đến 12). */
 export const plotCost = (n) => Math.round(PLOT_COST.base * PLOT_COST.growth ** (n - START_PLOTS - 1));

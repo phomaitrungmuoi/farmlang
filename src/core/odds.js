@@ -1,7 +1,7 @@
 // Các bảng xác suất và lượt tung ngẫu nhiên. Hàm thuần, UI và test được import.
 import {
   ODDS, TIER_COUNT, COMMON_TIERS, MAX_TREE_LEVEL, PITY_MIN_TIER,
-  MUTATIONS, WEATHERS, WEATHER_CHANCE, CATS,
+  MUTATIONS, WEATHERS, WEATHER_CHANCE, SHRINE, CATS,
 } from './config.js';
 import { random, pickWeighted } from './rng.js';
 
@@ -28,8 +28,12 @@ export function tierOdds(level) {
  * @param {number} level
  * @returns {number[]}
  */
+/** Bậc thấp nhất của hạt bảo hiểm: #9 ở cấp 1–99, mỗi mốc 100 cấp cây +1 bậc, cấp 500 là #14 (Q24). */
+export const pityMinTier = (level) => PITY_MIN_TIER + Math.floor(Math.min(MAX_TREE_LEVEL, level) / 100);
+
 export function pityOdds(level) {
-  const odds = tierOdds(level).map((p, i) => (i + 1 >= PITY_MIN_TIER ? p : 0));
+  const min = pityMinTier(level);
+  const odds = tierOdds(level).map((p, i) => (i + 1 >= min ? p : 0));
   const sum = odds.reduce((a, b) => a + b, 0);
   return odds.map((p) => p / sum);
 }
@@ -52,8 +56,12 @@ export function rollMutations(weatherId, rnd = random) {
 }
 
 /** @returns {string|null} id thời tiết của ngày mới, null nếu không có */
-export function rollWeather(rnd = random) {
-  if (rnd() >= WEATHER_CHANCE) return null;
+/** Tỉ lệ một ngày có thời tiết theo cấp đền thờ (Q24). */
+export const weatherChance = (shrineLevel = 0) =>
+  WEATHER_CHANCE + (SHRINE.maxWeatherChance - WEATHER_CHANCE) * Math.min(SHRINE.maxLevel, shrineLevel) / SHRINE.maxLevel;
+
+export function rollWeather(rnd = random, shrineLevel = 0) {
+  if (rnd() >= weatherChance(shrineLevel)) return null;
   return WEATHERS[pickWeighted(WEATHERS.map((w) => w.share), rnd)].id;
 }
 
