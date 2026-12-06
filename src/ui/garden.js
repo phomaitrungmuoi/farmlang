@@ -137,12 +137,12 @@ export function mountGarden({ world, game, withQuiz, failed }) {
       const p = plantAt(i);
       const n = spotEls[i];
       const ready = Boolean(p && p.cycleMs >= FARM.cycleMs);
-      const key = p ? `${p.id}:${ready}` : '';
+      const key = p ? `${p.id}:${ready}:${p.mutations.join(',')}` : '';
       if (spotKeys[i] !== key) {
         spotKeys[i] = key;
         n.classList.toggle('empty', !p);
         n.classList.toggle('ready', ready);
-        n.innerHTML = p ? `${plantSVG(p.tier, 4)}<span class="plot-bar"><i></i></span><span class="farm-left" title="Lượt còn lại"></span>` : '<span class="farm-plus">+</span>';
+        n.innerHTML = p ? `${plantSVG(p.tier, 4, p.mutations)}<span class="plot-bar"><i></i></span><span class="farm-left" title="Lượt còn lại"></span>` : '<span class="farm-plus">+</span>';
       }
       if (!p) return;
       n.querySelector('.plot-bar > i').style.transform = `scaleX(${Math.min(1, p.cycleMs / FARM.cycleMs)})`;

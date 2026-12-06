@@ -24,6 +24,10 @@
     .demo-belt { position: relative; display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
     .demo-belt .belt { position: relative; width: min(800px, 100%); height: 92px; }
     .demo-belt .tree { position: relative; width: 260px; height: 295px; }
+    .mut-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px; border-radius: 12px; }
+    .mut-row.night { background: #1d2a52; }
+    .wx-box { position: relative; width: 220px; height: 150px; overflow: hidden; border: 3px solid var(--line); border-radius: 12px; background: #5f8c3a; }
+    .wx-box > b { position: absolute; left: 8px; bottom: 6px; z-index: 1; padding: 1px 8px; border-radius: 8px; background: var(--paper); font-size: 12px; }
   </style>
 </head>
 <body>
@@ -38,6 +42,12 @@
   <div class="row" id="plots"></div>
   <h2>20 cây × 4 giai đoạn (mầm · cây non · ra nụ · trưởng thành)</h2>
   <div id="plants"></div>
+  <h2>7 đột biến và Băng Hỏa (Sương giá + Hỏa diễm) — ban ngày</h2>
+  <div class="mut-row" id="muts"></div>
+  <h2>Ban đêm: Huỳnh quang sáng rõ</h2>
+  <div class="mut-row night" id="muts-night"></div>
+  <h2>7 thời tiết</h2>
+  <div class="row" id="weathers"></div>
   <h2>12 mèo (tư thế ngồi)</h2>
   <div class="row" id="cats"></div>
   <h2>Món trong túi đồ</h2>
@@ -58,6 +68,9 @@
     import { mountRare } from '../src/ui/rare.js';
     import { catSVG } from '../src/ui/cats.js';
     import { CAT_INFO } from '../src/data/cats.js';
+    import { MUTATION_INFO, FROSTFIRE_LABEL } from '../src/data/mutations.js';
+    import { WEATHERS } from '../src/core/config.js';
+    import { weatherLayerHTML, weatherText } from '../src/ui/weather.js';
 
     const fig = (cls, html, cap) => `<figure class="${cls}">${html}<figcaption>${cap}</figcaption></figure>`;
     const $ = (id) => document.getElementById(id);
@@ -80,6 +93,13 @@
     const STAGE_NAMES = ['Mầm', 'Cây non', 'Ra nụ', 'Trưởng thành'];
     $('plants').innerHTML = PLANTS.map((p) => `<div class="plant-row"><b>#${p.tier} ${p.name}</b>${
       STAGE_NAMES.map((n, i) => fig('s100', plantSVG(p.tier, i + 1), `${p.name} · ${n}`)).join('')}</div>`).join('');
+
+    const MUTS = [...Object.keys(MUTATION_INFO).map((m) => [[m], MUTATION_INFO[m].name]), [['frost', 'fire'], FROSTFIRE_LABEL]];
+    const mutFigs = (tier) => [fig('s100', plantSVG(tier, 4), 'Thường'), ...MUTS.map(([ms, n]) => fig('s100', plantSVG(tier, 4, ms), n))].join('');
+    $('muts').innerHTML = mutFigs(7) + mutFigs(12);
+    $('muts-night').innerHTML = [fig('s100', plantSVG(7, 4), 'Thường'), fig('s100', plantSVG(7, 4, ['glow']), 'Huỳnh quang'), fig('s100', plantSVG(12, 4, ['glow']), 'Huỳnh quang'),
+      fig('s100', `<div class="plot" style="position:relative;width:90px;height:81px">${plotSVG({ state: 'ripe', tier: 9, mutations: ['glow', 'giant'] })}</div>`, 'Ô đất · Huỳnh quang + Khổng lồ')].join('');
+    $('weathers').innerHTML = WEATHERS.map((w) => `<div class="wx-box">${weatherLayerHTML(w.id)}<b title="${weatherText(w.id)}">${weatherText(w.id).split(' · ')[0]}</b></div>`).join('');
 
     $('cats').innerHTML = Object.entries(CAT_INFO).map(([k, c]) => fig('s100', catSVG(k), c.name)).join('');
 

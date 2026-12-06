@@ -284,23 +284,62 @@ const STAGES = {
 const MOUND = `${shadow(50, 90, 26, 6)}<ellipse cx="50" cy="88" rx="18" ry="5" fill="#6b4329" ${SW}/>`;
 const POND = `${shadow(50, 91, 40, 6)}<ellipse cx="50" cy="85" rx="40" ry="10" fill="#8a5a3b" ${SW}/><ellipse cx="50" cy="82" rx="35" ry="7.5" fill="#6fb8c8" ${SW}/><path d="M30 82 q6 -2 12 0 M60 84 q5 -2 10 0" stroke="#fff" stroke-width="1.3" fill="none" opacity=".6"/>`;
 
+// ---------- Đột biến lên hình cây (B-12) ----------
+// Lọc màu đặt lên nhóm .plant; hình phủ (bông tuyết, lửa, lấp lánh...) vẽ theo các điểm cố định quanh thân cây.
+const MUT_FILTER = {
+  frost: 'saturate(.5) brightness(1.15)',
+  gold: 'sepia(1) saturate(3.4) hue-rotate(-8deg) brightness(1.15)',
+  crystal: 'saturate(.25) brightness(1.35)',
+  nebula: 'hue-rotate(200deg) saturate(1.3) brightness(.95)',
+  fire: 'saturate(1.35) brightness(1.05)',
+};
+const MUT_SPOTS = [[36, 42], [63, 34], [50, 60], [30, 68], [70, 62], [47, 26], [66, 50]];
+const snowflake = (x, y) => `<path d="M${x} ${y - 4}v8M${x - 3.5} ${y - 2}l7 4M${x - 3.5} ${y + 2}l7 -4" stroke="#e8fbff" stroke-width="1.8" stroke-linecap="round"/>`;
+const twinkle = (x, y, r, c) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="${c}"/>`;
+const flame = (x, y) => `<path d="M${x} ${y}q-5 -6 0 -13q5 7 0 13Z" fill="#f07a3a" stroke="#c4471f" stroke-width="1"/><path d="M${x} ${y - 1}q-2 -3 0 -6q2 3 0 6Z" fill="#ffd27a"/>`;
+const facet = (x, y) => `<path d="M${x} ${y - 7}l5 7l-5 7l-5 -7Z" fill="#fff" opacity=".6" stroke="#9fd8ea" stroke-width="1"/>`;
+const MUT_OVER = {
+  frost: () => MUT_SPOTS.slice(0, 5).map(([x, y]) => snowflake(x, y)).join('') + '<path d="M26 86q24 -5 48 0" stroke="#e8fbff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>',
+  gold: () => `<g class="mut-twinkle">${MUT_SPOTS.slice(0, 4).map(([x, y], i) => twinkle(x, y, 4 + (i % 2) * 2, '#fff6b0')).join('')}</g>`,
+  fire: () => `<g class="mut-flicker">${MUT_SPOTS.slice(0, 3).map(([x, y]) => flame(x, y + 6)).join('')}</g>`,
+  crystal: () => MUT_SPOTS.slice(1, 5).map(([x, y]) => facet(x, y)).join(''),
+  nebula: () => `<ellipse cx="50" cy="50" rx="26" ry="32" fill="#8e5fd6" opacity=".18"/><g class="mut-twinkle">${MUT_SPOTS.map(([x, y], i) =>
+    (i % 2 ? twinkle(x, y, 3, '#fff') : `<circle cx="${x}" cy="${y}" r="1.6" fill="#f4c6ff"/>`)).join('')}</g>`,
+};
+const GLOW_AURA = '<ellipse class="mut-glow-aura" cx="50" cy="52" rx="38" ry="40" fill="#c6f25c"/>';
+const FROSTFIRE_RING = '<path d="M14 54a36 38 0 0 1 72 0" fill="none" stroke="#8fd8f2" stroke-width="4" opacity=".7"/><path d="M86 54a36 38 0 0 1 -72 0" fill="none" stroke="#f07a3a" stroke-width="4" opacity=".7"/>';
+
 /**
  * Phần thân cây (không có thẻ <svg>), để ghép vào hình ô đất.
  * @param {number} tier 1–20
  * @param {number} stage 1 mầm · 2 cây non · 3 ra nụ · 4 trưởng thành
+ * @param {string[]} [mutations] đột biến hiện lên hình
+ * @param {string} [extraFilter] lọc thêm (ví dụ cây tàn)
  */
-export function plantBody(tier, stage) {
+export function plantBody(tier, stage, mutations = [], extraFilter = '') {
   const p = LOOK[tier];
   const ground = p.kind === 'lotus' ? POND : MOUND;
-  return `${ground}<g class="plant">${STAGES[p.kind][Math.min(4, Math.max(1, stage)) - 1](p)}</g>`;
+  const body = STAGES[p.kind][Math.min(4, Math.max(1, stage)) - 1](p);
+  const filter = [...mutations.map((m) => MUT_FILTER[m]), extraFilter].filter(Boolean).join(' ');
+  const plant = `<g class="plant"${filter ? ` style="filter:${filter}"` : ''}>${body}</g>`;
+  if (!mutations.length) return `${ground}${plant}`;
+  const giant = mutations.includes('giant') ? ' transform="translate(50 90) scale(1.28) translate(-50 -90)"' : '';
+  const under = (mutations.includes('glow') ? GLOW_AURA : '') + (mutations.includes('frost') && mutations.includes('fire') ? FROSTFIRE_RING : '');
+  const over = mutations.map((m) => MUT_OVER[m]?.() ?? '').join('');
+  return `${ground}<g${giant}>${under}${plant}${over}</g>`;
 }
 
 /**
  * Cây bậc `tier` ở giai đoạn `stage`; giai đoạn 4 (trưởng thành) dùng cho túi đồ và trại.
  * @param {number} tier 1–20
  * @param {number} [stage=4]
+ * @param {string[]} [mutations]
+ * @param {string} [extraFilter]
  */
-export const plantSVG = (tier, stage = 4) => svg('0 0 100 100', plantBody(tier, stage));
+export const plantSVG = (tier, stage = 4, mutations = [], extraFilter = '') => {
+  const out = svg('0 0 100 100', plantBody(tier, stage, mutations, extraFilter));
+  return mutations.includes('giant') ? out.replace('<svg ', '<svg style="overflow:visible" ') : out; // cây khổng lồ được vượt khung
+};
 
 // ---------- 20 hạt: mỗi hạt gắn với cây của nó; bậc càng hiếm càng cầu kỳ và sáng ----------
 const S = 'stroke="#4a2c17" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';

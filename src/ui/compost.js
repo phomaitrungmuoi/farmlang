@@ -76,7 +76,7 @@ export function mountCompost({ game, failed, binEl }) {
       const m = fert.mutations[0];
       const btn = (attrs, tier, mutations, label) => {
         const has = mutations.includes(m);
-        return `<button class="target"${attrs}${has ? ' disabled' : ''} title="${has ? `Đã có ${MUTATION_INFO[m].name}` : `Bón cho ${label}`}">${plantSVG(tier, 4)}<span>${label}${has ? ' · đã có' : ''}</span></button>`;
+        return `<button class="target"${attrs}${has ? ' disabled' : ''} title="${has ? `Đã có ${MUTATION_INFO[m].name}` : `Bón cho ${label}`}">${plantSVG(tier, 4, mutations)}<span>${label}${has ? ' · đã có' : ''}</span></button>`;
       };
       const plots = game.state.plots.map((p, i) => (p.crop ? btn(` data-plot="${i}"`, p.crop.tier, p.crop.mutations, `Ô ${i + 1} · ${PLANTS[p.crop.tier - 1].name}`) : '')).join('');
       const stacks = items.filter((it) => it.kind === 'plant').map((it) => btn(` data-stack="${it.id}"`, it.tier, it.mutations, `${itemName(it)}${it.count > 1 ? ` ×${it.count}` : ''}`)).join('');
