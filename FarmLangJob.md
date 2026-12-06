@@ -413,7 +413,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: đạt mục tiêu; hình nhìn như cũ ở 1280×800 và 380px; test qua. Chụp `.refs/b24-before-after.png` (cùng một khung, trước và sau), báo A kèm bảng số.
 
-- [ ] B-25 **Làm ngay.** Theo Q24 (người dùng 2026-12-07). Core đã có ở main (47702fe): `state.shrine.level`, `game.upgradeShrine()`, `shrineCost`, `weatherChance`, `pityMinTier`, `SHRINE` (xem Hợp đồng).
+- [~] B-25 **Làm ngay.** Theo Q24 (người dùng 2026-12-07). Core đã có ở main (47702fe): `state.shrine.level`, `game.upgradeShrine()`, `shrineCost`, `weatherChance`, `pityMinTier`, `SHRINE` (xem Hợp đồng).
   - **Đền thờ** (vật mới, hình tự vẽ bằng SVG, không lấy hình có bản quyền):
     - Đặt ở chỗ thùng ủ phân cũ (góc trái trên, `{ x: 60, y: 60, w: 112, h: 112 }`) vì thùng ủ sẽ dời đi; B được chọn chỗ khác nếu đẹp hơn.
     - Export vị trí, ví dụ `SHRINE_SPOT` trong world.js (đặt tên khác `SHRINE` của config.js để khỏi trùng khi import), thêm va chạm vào `COLLIDERS` sau các mục hiện có. Đừng đổi thứ tự `COLLIDERS[0]` (thùng ủ) và `COLLIDERS[1..4]` (quầy), vì tests/world.test.js đang dùng chỉ số đó.
