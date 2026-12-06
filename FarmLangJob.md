@@ -484,7 +484,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - **Sửa `tests/sim.js`:** vườn đầy mà nhặt được cây bậc cao hơn cây kém nhất trong vườn thì nhổ cây kém nhất, bán đi, đặt cây mới vào chỗ đó.
 
   Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A số test và bảng `node tests/sim.js --hours 80` mới, để A chỉnh giá nâng cấp (A-09).
-- [r] C-18 **Làm ngay.** Test theo Q23: bảo hiểm giờ là #9+ (`PITY_MIN_TIER = 9`). Bậc hỏi lại khi ủ phân vẫn là #8 (`COMPOST.confirmMinTier`), không đổi.
+- [x] C-18 **Làm ngay.** Test theo Q23: bảo hiểm giờ là #9+ (`PITY_MIN_TIER = 9`). Bậc hỏi lại khi ủ phân vẫn là #8 (`COMPOST.confirmMinTier`), không đổi.
   - Sửa 4 test đang hỏng:
     - `pityOdds` giữ đúng tỉ lệ giữa các bậc #9–20.
     - `pityOdds` cấp 1: #9 chiếm khoảng một nửa.
