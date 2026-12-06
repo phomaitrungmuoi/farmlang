@@ -7,6 +7,7 @@ import { mountHud, openBag, slotHTML, itemName } from './hud.js';
 import { mountRare } from './rare.js';
 import { mountGarden } from './garden.js';
 import { mountCompost } from './compost.js';
+import { mountCats } from './catshop.js';
 import { toast, openPanel, mmss, fmt } from './widgets.js';
 import { ERROR_TEXT } from '../core/game.js';
 import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START, MAX_TREE_LEVEL } from '../core/config.js';
@@ -15,6 +16,7 @@ import { tierOdds } from '../core/odds.js';
 import { PLANTS } from '../data/plants.js';
 
 const LEAVE_MS = 300;
+const CAT_PICK_MS = 900; // hạt mèo nhặt: chờ dấu chân hiện xong rồi mới gỡ
 const SEED_PX = 48; // ≥ 28px trên màn 380px (camera thu còn 0,6)
 const REACH = 46; // khoảng cách tối đa từ chân tới vật để tương tác
 const PICK_TO = { storage: 'Túi đầy, hạt đã vào nhà kho', compost: 'Túi và kho đầy, hạt đã vào thùng ủ phân' };
@@ -73,6 +75,18 @@ export function mountUI(root, { game, askQuiz }) {
 
   const garden = mountGarden({ world: ui.world, game, withQuiz, failed });
   const { openCompost } = mountCompost({ game, failed, binEl: ui.compost });
+  // Mèo đang chờ có thể nhặt hạt ngay khi hạt vừa ra, trước khi kịp vẽ: dựng hạt tạm ở đúng chỗ để hiện dấu chân
+  const seedElFor = (seed) => seedEls.get(seed.id) ?? (() => {
+    const el = document.createElement('div');
+    el.className = 'seed';
+    el.innerHTML = seedSVG(seed.tier);
+    el.style.transform = `translateX(${seedX(seed) - BELT.x}px)`;
+    ui.seeds.append(el);
+    requestAnimationFrame(() => el.classList.add('picked'));
+    setTimeout(() => el.remove(), CAT_PICK_MS);
+    return el;
+  })();
+  const { openCatShop } = mountCats({ game, failed, seedEl: seedElFor, catNode: garden.catNode });
 
   // ---------- Bảng chọn hạt (phím 1–9 chọn nhanh) ----------
   function choosePlantSeed(plotIndex) {
@@ -162,7 +176,7 @@ export function mountUI(root, { game, askQuiz }) {
   const fixedTargets = [
     ...STALLS.map((s, i) => ({
       el: ui.stalls[i], rect: COLLIDERS[1 + i], label: s.soon ? `${s.name} · sắp có` : s.name,
-      act: () => (s.id === 'sell' ? openBag(game, { sell: true }) : s.id === 'upgrade' ? openUpgradePanel() : toast(ERROR_TEXT['not-implemented'])),
+      act: () => (s.id === 'sell' ? openBag(game, { sell: true }) : s.id === 'upgrade' ? openUpgradePanel() : s.id === 'cat' ? openCatShop() : toast(ERROR_TEXT['not-implemented'])),
     })),
     { el: ui.compost, rect: COLLIDERS[0], label: 'Thùng ủ phân · ủ và bón phân', act: openCompost },
     { el: ui.shed, rect: { x: SHED.x + 6, y: SHED.y + 108, w: SHED.w - 14, h: 96 }, label: 'Nhà kho', act: () => toast(ERROR_TEXT['not-implemented']) },
@@ -281,7 +295,7 @@ export function mountUI(root, { game, askQuiz }) {
       if (alive.has(id)) continue;
       seedEls.delete(id);
       el.classList.add('picked'); // hạt rơi hoặc đã nhặt: mờ dần rồi gỡ
-      setTimeout(() => el.remove(), LEAVE_MS);
+      setTimeout(() => el.remove(), el.classList.contains('cat-picked') ? CAT_PICK_MS : LEAVE_MS);
     }
   }
 

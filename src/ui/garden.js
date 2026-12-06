@@ -189,6 +189,8 @@ export function mountGarden({ world, game, withQuiz, failed }) {
 
   return {
     targets,
+    /** Nút DOM của mèo đang ở vườn (để catshop.js gắn hiệu ứng nhặt hạt). */
+    catNode: (id) => catEls.get(id)?.node,
     /** @param {number} dt giây @param {HTMLElement|undefined} targetEl vật đang được nhắm */
     render(dt, targetEl) { renderSpots(); renderCats(dt, targetEl); },
   };
