@@ -279,7 +279,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 ### Agent B — đợt 3 (M3)
 Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 → B-18 → B-19.
 
-- [r] B-17 Nhà kho · GDD: "Túi đồ và nhà kho"
+- [x] B-17 Nhà kho · GDD: "Túi đồ và nhà kho"
   - Đứng gần nhà kho bấm E, mở bảng hai cột: Túi (n/30) và Kho (n/sức chứa). Mèo trong kho hiện ở cột Kho và chiếm ô.
   - Chọn một ô rồi bấm Cất 1 / Cất hết (túi → kho) hoặc Lấy 1 / Lấy hết (kho → túi), gọi `moveItem(stackId, 'storage' | 'bag', count)`. Đồ cùng loại tự xếp chồng. Túi hoặc kho đầy thì hiện lỗi theo `ERROR_TEXT`.
   - Nút nâng cấp kho: +50 ô, giá `storageUpgradeCost(k)` (5.000, 10.000, 20.000…), gọi `upgradeStorage`.
@@ -431,3 +431,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [C] C-13: 41 test mới. tests/game.test.js 38 test: moveItem hai chiều, dồn chồng tối đa 99, chuyển một phần, khác đột biến không chồng, đích đầy trả storage-full/bag-full không mất đồ, đích còn ít chỗ thì chuyển phần vừa đủ, mèo trong kho chiếm ô, upgradeStorage 5.000 rồi 10.000 và +50 ô, no-money; buyClothing đúng giá hàng 1/2/25, owned, no-money, 7 id lạ, equip/tháo/sai ô/chưa có. tests/data.test.js 3 test đọc bảng trang phục trong docs/GDD.md, so đủ 125 tên và 25 giá. Không thấy core lệch GDD. Lưu ý: hợp đồng ghi state ban đầu `clothing.owned = ["hat-2"]` (Nón lá đang đội) nhưng state.js khởi tạo `owned: []`, không đội gì. Tổng 433 qua.
 - 2026-12-06 [A] Gộp agent-c (C-13, 41 test), 433 test qua. Hợp đồng sửa theo state.js: người chơi mới chưa có trang phục nào (trước ghi nhầm là có sẵn Nón lá; GDD không ghi đồ có sẵn).
 - 2026-12-06 [B] B-17: nhà kho (E ở nhà kho) hai cột Túi/Kho, Cất/Lấy 1 và hết qua moveItem, mèo trong kho chiếm ô, nâng kho 5.000→10.000→20.000; thử với game thật và 380px.
+- 2026-12-06 [A] Gộp agent-b (B-17 nhà kho), 433 test qua sau khi gộp.
