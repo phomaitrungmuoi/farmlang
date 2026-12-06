@@ -307,7 +307,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   Xong khi: đổi bộ từ thì câu hỏi sau dùng bộ mới; chơi lại về save mới; đóng tab hơn 1 phút rồi mở lại thì thấy bảng tóm tắt.
 
 ### Agent B — đợt 4 (M3, theo phản hồi người dùng 2026-12-06)
-- [ ] B-20 Phản hồi của người dùng: "bỏ khúc cây giữa lối đi, phân loại hạt giống cứ 4 hạt gom thành 1 loại độ hiếm cho dễ nhìn (common aura trắng, rare aura xanh nước, epic aura tím, legend aura vàng, mythical aura đỏ), cây giờ cho số lần thu hoạch là vô hạn, có thể nhổ cây để bán và trồng cây mới". Xem Q18. · Phụ thuộc: C-14 (file `src/data/rarity.js`)
+- [~] B-20 Phản hồi của người dùng: "bỏ khúc cây giữa lối đi, phân loại hạt giống cứ 4 hạt gom thành 1 loại độ hiếm cho dễ nhìn (common aura trắng, rare aura xanh nước, epic aura tím, legend aura vàng, mythical aura đỏ), cây giờ cho số lần thu hoạch là vô hạn, có thể nhổ cây để bán và trồng cây mới". Xem Q18. · Phụ thuộc: C-14 (file `src/data/rarity.js`)
   - **Bỏ khúc cây** (gốc cây) nằm giữa lối đất bên phải vườn. Chạy lại test C-11 để chắc lối đi vẫn thông.
   - **Aura theo nhóm độ hiếm**, dùng `RARITIES` và `rarityOf(tier)` trong `src/data/rarity.js`:
     - Có ở mọi chỗ hiện hạt: băng chuyền, túi, kho, bảng chọn hạt để trồng, thùng ủ phân, hạt treo trên cây đại thụ, thông báo hạt hiếm.
