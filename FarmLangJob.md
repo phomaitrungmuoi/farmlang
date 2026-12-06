@@ -47,7 +47,7 @@ Luật chơi và mọi con số: `docs/GDD.md` (chỉ đọc, không ai sửa). 
 {
   v: 1, savedAt: 1765000000000, nextId: 1,   // savedAt = epoch ms
   money: 0, quizStreak: 0,
-  tree: { level: 1, spawnMs: 0, pityMs: 0 }, // pityMs: thời gian từ hạt #8+ gần nhất; còn lại = PITY_MS - pityMs
+  tree: { level: 1, spawnMs: 0, pityMs: 0 }, // pityMs: thời gian từ hạt bảo hiểm gần nhất (hạt hiếm cây tự thả không đặt lại, Q24); còn lại = PITY_MS - pityMs
   belt: [{ id, tier, ageMs }],               // vị trí trên băng chuyền = ageMs / BELT_MS (0 = ở cây, 1 = rơi)
   plots: [{ unlocked, crop: null | { tier, grownMs, growMs, weather, mutations } }],  // luôn 12 phần tử; chín khi grownMs >= growMs
   bag: [Item],                               // tối đa BAG_SLOTS ô
@@ -55,6 +55,7 @@ Luật chơi và mọi con số: `docs/GDD.md` (chỉ đọc, không ai sửa). 
   farm: { plants: [{ id, spot, tier, mutations, cycleMs }], cats: [catId] },  // đầy khi cycleMs >= FARM.cycleMs; spot 0..6 là chỗ trong vườn; cây thu vô hạn, rời vườn khi bị nhổ (Q18)
   cats: [{ id, type, affection, cooldowns: { pet, hug, brush }, pickMs }],  // mọi mèo đang có; con không nằm trong farm.cats là đang ở kho
   compost: { progress: 0 },                  // 0–99
+  shrine: { level: 0 },                      // đền thờ (Q24): 0..SHRINE.maxLevel; tỉ lệ ngày có thời tiết = weatherChance(level)
   day: { index: 1, elapsedMs: 0, weather: null },  // đêm khi elapsedMs / DAY_MS >= NIGHT_START
   clothing: { owned: [], equipped: { hair: null, hat: null, top: null, bottom: null, glasses: null } },  // người chơi mới chưa có món nào (GDD không ghi đồ có sẵn)
   vocab: null,                               // của C, core chỉ lưu và nạp
@@ -87,7 +88,10 @@ Luật chơi và mọi con số: `docs/GDD.md` (chỉ đọc, không ai sửa). 
 | `placeCat(catId, inFarm)` / `interactCat(catId, kind)` / `sellCat(catId)` | | `kind = 'pet' \| 'hug' \| 'brush'` |
 | `buyClothing(itemId)` / `equip(slot, itemId \| null)` | | |
 | `moveItem(stackId, to, count?)` / `upgradeStorage()` | | `to = 'bag' \| 'storage'` |
+| `upgradeShrine()` → `{ ok, level }` | `shrine-max`, `no-money` | Trừ `shrineCost(level)` xu, đền thờ lên 1 cấp (Q24). Không hỏi từ vựng |
 | `merchantDeal(dealId)` → `{ ok, item }` | `no-merchant`, `not-found`, `deal-done`, `not-enough`, `no-money`, `bag-full` | Món đổi: lấy `count` hạt bậc `tier` (túi trước, kho sau), cho 1 hạt bậc `tier + 1`. Món bán: trừ `price` xu, cho 1 hạt bậc `tier`. Không hỏi từ vựng (Q20) |
+
+**Số tính sẵn cho UI** (Q24): `pityMinTier(level)` và `weatherChance(shrineLevel)` trong `src/core/odds.js`; `shrineCost(level)` trong `src/core/economy.js`; hằng số `SHRINE` trong config.js. Bậc bảo hiểm thấp nhất giờ là `pityMinTier(game.state.tree.level)`, đừng dùng `PITY_MIN_TIER` để hiển thị nữa (đó chỉ là bậc ở cấp 1–99).
 
 **Câu hỏi từ vựng.** `plant`, `harvestPlot` và `harvestFarmAll` nhận `opts`:
 1. UI gọi hàm với `{ check: true }`. Hàm chỉ kiểm tra, không làm gì cả, trả `{ ok }` hoặc lỗi.
@@ -409,6 +413,18 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: đạt mục tiêu; hình nhìn như cũ ở 1280×800 và 380px; test qua. Chụp `.refs/b24-before-after.png` (cùng một khung, trước và sau), báo A kèm bảng số.
 
+- [ ] B-25 **Làm ngay.** Theo Q24 (người dùng 2026-12-07). Core đã có ở main (47702fe): `state.shrine.level`, `game.upgradeShrine()`, `shrineCost`, `weatherChance`, `pityMinTier`, `SHRINE` (xem Hợp đồng).
+  - **Đền thờ** (vật mới, hình tự vẽ bằng SVG, không lấy hình có bản quyền):
+    - Đặt ở chỗ thùng ủ phân cũ (góc trái trên, `{ x: 60, y: 60, w: 112, h: 112 }`) vì thùng ủ sẽ dời đi; B được chọn chỗ khác nếu đẹp hơn.
+    - Export vị trí, ví dụ `SHRINE_SPOT` trong world.js (đặt tên khác `SHRINE` của config.js để khỏi trùng khi import), thêm va chạm vào `COLLIDERS` sau các mục hiện có. Đừng đổi thứ tự `COLLIDERS[0]` (thùng ủ) và `COLLIDERS[1..4]` (quầy), vì tests/world.test.js đang dùng chỉ số đó.
+    - Vẽ sẵn thành ảnh như các cảnh tĩnh khác (`bakeSVG`), không dùng CSS filter. Có thể sáng hơn một chút theo cấp, ví dụ vài mốc 25/50/75/100.
+    - Đứng gần bấm E mở bảng: "Đền thờ · cấp x/100", tỉ lệ ngày có thời tiết hiện tại → cấp sau (`weatherChance(level)` và `weatherChance(level + 1)`, hiện dạng phần trăm), giá `shrineCost(level)`, nút nâng cấp gọi `game.upgradeShrine()`, lỗi hiện bằng `ERROR_TEXT`. Ở cấp 100 hiện "Đã tối đa" và ẩn nút.
+  - **Dời thùng ủ phân** tới trước lối đi từ suối vào vườn. Hiện lối đi là dải đất giữa vườn (x ≤ 420) và ruộng (x ≥ 520), chạy từ bờ suối (y ≈ 840) lên cổng vườn (cạnh phải, y ≈ 438). Gợi ý: đặt sát mép lối đi, khoảng giữa hàng rào dưới của vườn (y = 752) và suối, để đi từ suối lên là thấy ngay. Không được chặn lối: chạy lại test lối đi C-11 (`tests/world.test.js`).
+    - `COMPOST` (world.js) đổi tọa độ; va chạm vẫn ở `COLLIDERS[0]`. Đèn lồng ở (470, 770) có thể dời nếu vướng.
+  - **Bảng cây đại thụ** (app.js dòng "Bảo hiểm: còn ... đến hạt #..."): dùng `pityMinTier(game.state.tree.level)` thay cho `PITY_MIN_TIER`, để cấp 100 hiện #10, cấp 500 hiện #14. Bỏ import `PITY_MIN_TIER` nếu không còn dùng. Kiểm tra cả bảng bảo hiểm cạnh băng chuyền nếu có ghi bậc.
+
+  Xong khi: chơi được đền thờ (nâng cấp, hết tiền, tối đa); thùng ủ ở chỗ mới, mở được bằng E; test qua (trừ test của C-19 nếu C chưa xong). Chụp `.refs/b25-shrine.png` (bảng mở), `.refs/b25-compost.png` (chỗ mới) ở 1280×800 và 380px, báo A.
+
 ### Agent C — đợt 1 (M1)
 - [x] C-01 Bộ test đầy đủ trong `tests/run.js` (không dùng thư viện), gồm:
   - Tổng xác suất mỗi cấp 1–500 bằng 1. Cấp 500 cho #20 = 0,1% và nhóm Thường = 1%. Mỗi bậc từ #6 trở lên không giảm qua từng cấp.
@@ -484,6 +500,21 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - **Sửa `tests/sim.js`:** vườn đầy mà nhặt được cây bậc cao hơn cây kém nhất trong vườn thì nhổ cây kém nhất, bán đi, đặt cây mới vào chỗ đó.
 
   Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A số test và bảng `node tests/sim.js --hours 80` mới, để A chỉnh giá nâng cấp (A-09).
+- [ ] C-19 **Làm ngay.** Test theo Q24. Core ở main (47702fe). A đã tự kiểm 12 điểm bằng `/tmp/claude-1000/s/870798730297/scratchpad/q24-check.mjs`, C đọc để tham khảo.
+  - **Sửa test đang hỏng:** "pityOdds: giữ đúng tỉ lệ giữa các bậc #9–20" (core.test.js dòng 75) hỏng vì ở cấp 250 bậc thấp nhất giờ là #11. Lấy bậc từ `pityMinTier(level)`, không từ `PITY_MIN_TIER`. Rà các test khác dùng `PITY_MIN_TIER` ở cấp ≥ 100.
+  - **Thêm:**
+    - `pityMinTier`: cấp 1 và 99 → 9, 100 → 10, 199 → 10, 500 → 14.
+    - Đồng hồ bảo hiểm chỉ đặt lại khi ra hạt bảo hiểm: hạt hiếm cây tự thả không đặt lại. Chạy vài giờ, có đúng 1 hạt bảo hiểm mỗi 12 phút (A đo: 10 hạt trong 2 giờ, cách nhau 720 giây).
+    - Hạt bảo hiểm có bậc ≥ `pityMinTier(level)` ở vài cấp, ví dụ 1, 150, 500.
+    - Món bán của thương nhân có bậc từ `pityMinTier(level)` đến 17.
+    - `shrineCost(0) === 2000`; tổng 100 cấp khoảng 96 triệu.
+    - `weatherChance`: 0 → 20%, 50 → 40%, 100 → 60%, quá 100 vẫn 60%.
+    - Đền thờ cấp 100: khoảng 60% số ngày có thời tiết (đếm nhiều ngày, dung sai hợp lý).
+    - `upgradeShrine`: trừ đúng giá, lên 1 cấp; thiếu tiền → `no-money`, không đổi gì; cấp 100 → `shrine-max`.
+    - Save cũ không có `shrine` → nạp ra `shrine.level === 0`.
+  - **Sau khi B-25 ghép:** thêm `reach('đền thờ', ...)` trong tests/world.test.js với va chạm B export.
+
+  Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A số test.
 - [x] C-18 **Làm ngay.** Test theo Q23: bảo hiểm giờ là #9+ (`PITY_MIN_TIER = 9`). Bậc hỏi lại khi ủ phân vẫn là #8 (`COMPOST.confirmMinTier`), không đổi.
   - Sửa 4 test đang hỏng:
     - `pityOdds` giữ đúng tỉ lệ giữa các bậc #9–20.
@@ -570,6 +601,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - [Người dùng] Q21 Vườn có 8 chỗ thay vì 7 (`FARM.maxPlants = 8`). · Đã giao: A làm core, B-22, C-16.
 - [Người dùng] Q22 Mèo nhặt hạt thì bỏ thẳng vào túi, túi đầy thì vào kho. Bỏ hẳn ngưỡng ủ phân của mèo (GDD có, người dùng bỏ). Túi và kho đều đầy thì mèo ngừng nhặt và báo cho người chơi. Người chơi tự nhặt vẫn theo GDD: túi, rồi kho, rồi thùng ủ. · Đã giao: A làm core, B-23, C-17.
 - [Người dùng] Q23 Bảo hiểm 12 phút cho hạt #9 trở lên (GDD: #8+). Hỏi lại khi ủ phân vẫn từ #8. Món bán của thương nhân theo bảng bảo hiểm nên giờ là #9–17. Mô phỏng 2 seed: cấp 500 sau 35–40 giờ, vẫn trong mục tiêu Q17. · Đã giao: A làm core, C-18, B-24 (sửa chữ #8).
+- [Người dùng] Q24 (2026-12-07, thêm mới, GDD không có): (1) Bậc bảo hiểm thấp nhất tăng 1 sau mỗi 100 cấp cây đại thụ: cấp 1–99 #9, 100–199 #10, …, cấp 500 #14 (`pityMinTier`). (2) Hạt hiếm cây tự thả trước khi tới hạn không đặt lại đồng hồ bảo hiểm, nên cứ đủ 12 phút là có 1 hạt bảo hiểm. (3) Đền thờ, tối đa 100 cấp: tỉ lệ ngày có thời tiết tăng đều từ 20% (cấp 0) lên 60% (cấp 100). Giá 2.000 × 1,087^cấp, tổng khoảng 96 triệu xu (người dùng chọn khoảng 100 triệu). (4) Dời thùng ủ phân tới trước lối đi từ suối vào vườn. Mô phỏng 60 giờ, 2 seed: cấp 500 sau 24–32 giờ (vườn) và 37–38 giờ (vườn + mèo). · Đã giao: A làm core, B-25, C-19.
 
 ## Nhật ký
 - 2026-12-06 [A] A-01, A-02: dựng repo local (main), config.js, odds.js, economy.js, game.js tạm, FarmLangJob.md. Chuyển tài liệu thiết kế cũ sang docs/GDD.md. Giao đợt 1 cho B và C.
@@ -650,3 +682,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [A] Ghép chữ bảo hiểm #9+ của B (ab02f86). 489 qua, 0 hỏng. Push Q23.
 - 2026-12-06 [B] B-24: cảnh tĩnh (nền, hàng rào, đồ trang trí, quầy, kho, thùng ủ, cây đại thụ, xe thương nhân, bờ suối, ô đất không có hiệu ứng đột biến) vẽ sẵn thành <img> qua src/ui/bake.js, bóng đổ nằm trong ảnh. Phần động (tán cây, quầng sáng, khói, hơi, đèn) tách thành lớp ảnh riêng chạy bằng CSS animation trên compositor. Bỏ 60+ CSS drop-shadow; người chơi, hạt, mèo, thanh tiến độ có lớp riêng (will-change). Đồ họa nhẹ: tự bật trên màn cảm ứng hoặc khi khung hình chậm, có công tắc trong ⚙ (key farmlang-ui). Bảng cây đại thụ dùng PITY_MIN_TIER. Đo bằng chromium headless 375×812 trước/sau cùng công cụ: đứng yên 7,7–11 → 1,0–1,6 ms, đang đi 8,4–21,5 → 1,3–2,5 ms; CPU chậm 4 lần: khoảng 33 → 6 ms. 489 qua. Branch agent-b.
 - 2026-12-06 [A] Ghép B-24. A đo lại ở 375×812 gần cây đại thụ, trời Nắng vàng, đồ họa thường: đứng yên 16 → 1,3 ms, đang đi 16,7 → 1,9 ms. Đồ họa nhẹ tự bật khi màn cảm ứng: 1,0 / 1,2 ms. Số nút SVG 5.104 → 252, filter trong khung nhìn 61 → 0. 489 qua. Push.
+- 2026-12-07 [A] Người dùng thêm Q24: bảo hiểm +1 bậc mỗi 100 cấp, hạt hiếm tự ra không đặt lại đồng hồ, đền thờ tăng tỉ lệ thời tiết (tối đa 100 cấp, tổng khoảng 96 triệu xu), dời thùng ủ phân. Core (47702fe): `pityMinTier`, `weatherChance`, `shrineCost`, `SHRINE`, `state.shrine`, `upgradeShrine`, lỗi `shrine-max`. A tự kiểm 12 điểm qua. Test: 488 qua, 1 hỏng (tỉ lệ pityOdds, C-19 sửa). Chưa push. Giao B-25, C-19.
