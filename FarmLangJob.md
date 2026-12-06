@@ -307,7 +307,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   Xong khi: đổi bộ từ thì câu hỏi sau dùng bộ mới; chơi lại về save mới; đóng tab hơn 1 phút rồi mở lại thì thấy bảng tóm tắt.
 
 ### Agent B — đợt 4 (M3, theo phản hồi người dùng 2026-12-06)
-- [r] B-20 Phản hồi của người dùng: "bỏ khúc cây giữa lối đi, phân loại hạt giống cứ 4 hạt gom thành 1 loại độ hiếm cho dễ nhìn (common aura trắng, rare aura xanh nước, epic aura tím, legend aura vàng, mythical aura đỏ), cây giờ cho số lần thu hoạch là vô hạn, có thể nhổ cây để bán và trồng cây mới". Xem Q18. · Phụ thuộc: C-14 (file `src/data/rarity.js`)
+- [x] B-20 Phản hồi của người dùng: "bỏ khúc cây giữa lối đi, phân loại hạt giống cứ 4 hạt gom thành 1 loại độ hiếm cho dễ nhìn (common aura trắng, rare aura xanh nước, epic aura tím, legend aura vàng, mythical aura đỏ), cây giờ cho số lần thu hoạch là vô hạn, có thể nhổ cây để bán và trồng cây mới". Xem Q18. · Phụ thuộc: C-14 (file `src/data/rarity.js`)
   - **Bỏ khúc cây** (gốc cây) nằm giữa lối đất bên phải vườn. Chạy lại test C-11 để chắc lối đi vẫn thông.
   - **Aura theo nhóm độ hiếm**, dùng `RARITIES` và `rarityOf(tier)` trong `src/data/rarity.js`:
     - Có ở mọi chỗ hiện hạt: băng chuyền, túi, kho, bảng chọn hạt để trồng, thùng ủ phân, hạt treo trên cây đại thụ, thông báo hạt hiếm.
@@ -525,3 +525,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [A] Người dùng muốn mỗi cấp từ vựng khoảng 500 từ (Q19) → C-15.
 - 2026-12-06 [A] A-09: `UPGRADE.growth` 1,018 → 1,026. Mô phỏng 60 giờ, 4 seed: chiến lược nhanh nhất lên cấp 500 sau 25–35 giờ, vườn + mèo 31–43 giờ. Từ cấp 1 lên 500 giờ tốn khoảng 720 triệu xu. A sửa bảng giá trong tests/core.test.js cho khớp (ngoại lệ vùng của C, chỉ đổi số).
 - 2026-12-06 [B] B-20: bỏ khúc cây ở lối bên phải vườn; aura 5 nhóm độ hiếm trên mọi hạt (băng chuyền, túi, kho, bảng chọn, thùng ủ, cây đại thụ, thông báo hiếm), tên nhóm cạnh tên hạt, bảng tỉ lệ chia 5 nhóm có dòng tổng; vườn bỏ nhãn lượt, E mở menu Thu hoạch tất cả / Nhổ cây / Đóng. Ảnh .refs/b20-belt.png, .refs/b20-odds-380.png, .refs/b20-garden.png (commit 07931eb).
+- 2026-12-06 [A] Đã ghép B-20: bỏ khúc cây trên lối đất (A so ảnh trước/sau), aura 5 nhóm, bảng tỉ lệ 5 nhóm, menu E vườn có Nhổ cây. 451 qua, 0 hỏng. Push lên Pages.
