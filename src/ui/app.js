@@ -26,9 +26,9 @@ const SEED_PX = 48; // ≥ 28px trên màn 380px (camera thu còn 0,6)
 const REACH = 46; // khoảng cách tối đa từ chân tới vật để tương tác
 const FLY_DELAY_MS = 450; // chờ dấu chân hiện
 const FLY_MS = 650;
-const CAT_NOTE_MS = 60_000; // toast kho/thùng ủ của mèo tối đa 1 lần mỗi phút
+const CAT_NOTE_MS = 60_000; // toast kho / hết chỗ của mèo tối đa 1 lần mỗi phút
 // mèo bỏ vào thùng ủ cả khi hạt dưới ngưỡng ủ đã chọn, không chỉ khi túi và kho đầy
-const CAT_PICK_TO = { storage: 'Túi đầy, hạt mèo nhặt đã vào nhà kho', compost: 'Hạt mèo nhặt đã vào thùng ủ phân' };
+const CAT_PICK_TO = { storage: 'Túi đầy, hạt mèo nhặt đã vào nhà kho' };
 const PICK_TO = { storage: 'Túi đầy, hạt đã vào nhà kho', compost: 'Túi và kho đầy, hạt đã vào thùng ủ phân' };
 
 /** Hạt bay từ chỗ trên băng chuyền tới nút/vật nhận, rồi vật nhận nảy nhẹ. Chỉ dùng transform và opacity. */
@@ -161,12 +161,17 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
   game.on('seedPicked', ({ seed, by, to }) => {
     if (by === 'player') return;
     const from = seedEls.get(seed.id) ?? ui.seeds.lastElementChild; // mountCats vừa dựng hạt tạm nếu hạt chưa kịp vẽ
-    const dest = to === 'storage' ? ui.shed : to === 'compost' ? ui.compost : hud.querySelector('.hud-bag');
+    const dest = to === 'storage' ? ui.shed : hud.querySelector('.hud-bag');
     setTimeout(() => flySeed(seed.tier, from, dest), FLY_DELAY_MS);
     if (CAT_PICK_TO[to] && performance.now() - catNoteAt >= CAT_NOTE_MS) {
       catNoteAt = performance.now();
       toast(CAT_PICK_TO[to]);
     }
+  });
+  game.on('catsFull', () => {
+    if (performance.now() - catNoteAt < CAT_NOTE_MS) return;
+    catNoteAt = performance.now();
+    toast('Túi và kho đầy, mèo tạm nghỉ nhặt');
   });
 
   // ---------- Bảng chọn hạt (phím 1–9 chọn nhanh) ----------
