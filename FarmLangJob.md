@@ -259,7 +259,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   - Vẽ cây theo `p.spot` thay cho thứ tự trong mảng, để cây tàn rời vườn thì các cây khác không bị dồn chỗ.
 
   Xong khi: đặt cây vào chỗ thứ 5 thì cây hiện ở chỗ thứ 5; một cây tàn thì các cây còn lại đứng yên.
-- [~] B-09 Quầy bán và Nâng cấp cây: bỏ nhãn "Sắp có". Bảng nâng cấp hiện cấp, giá (`upgradeCost`), nút nâng, và bảng xác suất của cấp hiện tại cạnh cấp kế tiếp (`tierOdds`) · Phụ thuộc: B-07 · Xong khi: nâng cấp trừ đúng tiền, bảng xác suất đổi theo cấp
+- [r] B-09 Quầy bán và Nâng cấp cây: bỏ nhãn "Sắp có". Bảng nâng cấp hiện cấp, giá (`upgradeCost`), nút nâng, và bảng xác suất của cấp hiện tại cạnh cấp kế tiếp (`tierOdds`) · Phụ thuộc: B-07 · Xong khi: nâng cấp trừ đúng tiền, bảng xác suất đổi theo cấp
 - [ ] B-10 Thùng ủ phân và phân bón · Phụ thuộc: B-07 · Xong khi: ủ đủ 100 hạt ra gói, bón được cho cả 3 loại mục tiêu
   - Bấm thùng mở bảng chọn hạt hoặc cây tàn để ủ (`compost`; gặp `need-confirm` thì hỏi xác nhận).
   - Hiệu ứng khi có sự kiện `fertilizerMade`.
@@ -374,3 +374,4 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - 2026-12-06 [B] B-15: garden.js vẽ cây theo p.spot. Đứng gần chỗ trống bấm E ("Đặt cây vào chỗ này") gọi moveToFarm(id, { spot }); đặt từ biển Vườn thì bỏ spot. Đã thử với game thật: đặt cây ở chỗ thứ 5 (spot 4) thì cây hiện đúng chỗ đó. Cho cây ở chỗ 0 tàn thì cây ở chỗ 1 và chỗ 4 đứng yên (vẽ ra -P--P--). 378 test qua.
 - 2026-12-06 [C] C-12: 14 test spot trong tests/game.test.js: save cũ thiếu spot xếp 0,1,2; save lẫn cũ/mới không đè chỗ; đặt đúng chỗ; spot-busy; bad-spot với -1, 7, 1.5, "2", NaN và túi không bị trừ; bỏ spot vào chỗ trống đầu tiên; cây tàn rời vườn, cây khác giữ spot, chỗ trống dùng lại được. Ghi chú: `spot: null` được coi như bỏ spot (do `??`). Test Q15 (đèn lồng) giờ đã qua sau khi gộp main. Tổng 392 qua, 0 hoãn.
 - 2026-12-06 [A] Gộp B-15 (vườn vẽ và đặt theo spot) và C-12 (14 test spot), 392 test qua. `{ spot: null }` được coi như không truyền spot, giữ nguyên.
+- 2026-12-06 [B] B-09: quầy Nâng cấp cây bỏ nhãn "Sắp có" (quầy bán vốn đã mở), bấm E mở bảng nâng cấp. Bảng hiện cấp hiện tại → cấp sau, giá (upgradeCost), số xu đang có, nút nâng (mờ khi thiếu tiền hoặc đã cấp 500), và bảng xác suất 20 hạt của cấp này cạnh cấp sau (tierOdds), có ▲/▼ khi số hiện ra đổi. Nâng xong bảng tự vẽ lại. Đã thử với game thật: cấp 1→2 trừ 51 xu, cấp 201→202 trừ 1.772 xu, bảng đổi theo cấp. 392 test qua. Ảnh: `.refs/b09-380.png`.
