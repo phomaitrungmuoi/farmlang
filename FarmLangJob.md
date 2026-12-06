@@ -264,7 +264,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   - Bấm thùng mở bảng chọn hạt hoặc cây tàn để ủ (`compost`; gặp `need-confirm` thì hỏi xác nhận).
   - Hiệu ứng khi có sự kiện `fertilizerMade`.
   - Dùng phân bón: chọn gói, rồi chọn mục tiêu (ô đất / cây trong túi / cây trong vườn) → `applyFertilizer`.
-- [r] B-11 Hộp mèo và quản lý mèo · Phụ thuộc: B-08 · Xong khi: mua, đặt, bán mèo chạy đúng; mèo nhặt hạt có hiệu ứng
+- [x] B-11 Hộp mèo và quản lý mèo · Phụ thuộc: B-08 · Xong khi: mua, đặt, bán mèo chạy đúng; mèo nhặt hạt có hiệu ứng
   - Quầy Hộp mèo: `buyCatBox`, hiệu ứng mở hộp hiện con mèo.
   - Danh sách mèo (ở vườn / ở kho): `placeCat`, `sellCat` (600 xu), thanh thân thiết. Ô chỉnh ngưỡng thùng phân cho mèo (`setCatCompostThreshold`).
   - Hiệu ứng mèo nhặt hạt trên băng chuyền (sự kiện `seedPicked` có `by` là id mèo).
@@ -380,3 +380,4 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - 2026-12-06 [B] B-10: src/ui/compost.js. Bấm E ở thùng ủ phân mở bảng có 2 thẻ. "Ủ phân": thanh điểm p/100, chọn hạt hoặc cây tàn trong túi và kho, nút Ủ 1 hoặc Ủ hết (compost). Hạt #8+ trả need-confirm thì hỏi "Ủ thật không?" rồi gọi lại với confirmed. "Bón phân": chọn gói, rồi chọn mục tiêu theo 3 nhóm Ô đất / Cây trong túi và kho / Cây trong vườn (applyFertilizer với plot, stackId, farmPlantId); cây đã có đột biến đó thì nút mờ. Sự kiện fertilizerMade: gói phân bay lên khỏi thùng, thùng nảy, kèm toast. Đã thử với game thật: hạt #9 bị hỏi lại, cây tàn +10, vượt 100 ra 1 gói Sương giá có hiệu ứng, bón được cho cả 3 loại mục tiêu. 392 test qua. Ảnh: `.refs/b10-380.png`. Đột biến chưa lên hình cây (thuộc B-12).
 - 2026-12-06 [A] Gộp agent-b (B-10 thùng ủ phân, bón phân 3 loại mục tiêu), 392 test qua.
 - 2026-12-06 [B] B-11: src/ui/catshop.js. Quầy Hộp mèo bỏ nhãn Sắp có. Bấm E mở bảng: nút mua hộp (buyCatBox) với hiệu ứng hộp lắc, nắp bật, mèo nhảy ra, kèm báo mèo vào vườn hay vào kho; có tỉ lệ ra mèo. Danh sách mèo Trong vườn (n/4) và Trong kho: hình, tên, nhặt đến #, chu kỳ, thanh thân thiết, nút Ra vườn / Cất vào kho (placeCat), nút Bán 600 xu bấm 2 lần mới bán (sellCat). Ô chọn ngưỡng ủ phân cho mèo (setCatCompostThreshold, từ "Không ủ hạt nào" đến #1–#20). Sự kiện seedPicked của mèo: dấu chân trên hạt ở băng chuyền, bong bóng hạt trên đầu mèo trong vườn. Nếu mèo nhặt hạt ngay lúc hạt vừa ra, chưa kịp vẽ, thì dựng hạt tạm ở đúng chỗ. Đã thử với game thật: mua hộp (-2.000, vườn đủ nên vào kho), đổi chỗ 2 con, bán (+600 sau khi hỏi lại), đổi ngưỡng 4, mèo nhặt hạt có cả 2 hiệu ứng. 392 test qua. Ảnh: `.refs/b11-shop.png`.
+- 2026-12-06 [A] Gộp agent-b (B-11 hộp mèo: mua, đặt, cất, bán, ngưỡng ủ, hiệu ứng mèo nhặt hạt), 392 test qua.
