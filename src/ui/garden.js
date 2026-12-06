@@ -1,5 +1,5 @@
 // Vườn — trại cá nhân (B-08): 7 chỗ cây trưởng thành cho nông sản mỗi 5 phút, tối đa 4 mèo đi lại.
-// Chỉ đọc game.state; mọi thay đổi qua moveToFarm, harvestFarmAll, interactCat.
+// Chỉ đọc game.state; mọi thay đổi qua moveToFarm, harvestFarmAll, interactCat. Cây vẽ theo p.spot (B-15).
 import { gardenSpots, GARDEN } from './world.js';
 import { plantSVG } from './sprites.js';
 import { catSVG } from './cats.js';
@@ -40,7 +40,7 @@ export function mountGarden({ world, game, withQuiz, failed }) {
 
   /** @type {Map<number, { node: HTMLElement, x: number, y: number, tx: number, ty: number, wait: number }>} */
   const catEls = new Map();
-  const plantAt = (i) => game.state.farm.plants[i];
+  const plantAt = (i) => game.state.farm.plants.find((p) => p.spot === i);
   const readyCount = () => game.state.farm.plants.filter((p) => p.cycleMs >= FARM.cycleMs).length;
 
   // ---------- Hành động ----------
@@ -51,10 +51,11 @@ export function mountGarden({ world, game, withQuiz, failed }) {
     toast(`Đã thu ${total} nông sản từ ${r.items.length} cây`);
   }
 
-  function choosePlant() {
+  /** @param {number} [spot] chỗ người chơi đang đứng; bỏ trống thì core chọn chỗ trống đầu tiên */
+  function choosePlant(spot) {
     const plants = game.state.bag.filter((it) => it.kind === 'plant');
     if (!plants.length) { toast('Túi chưa có cây. Thu hoạch ở ô đất rồi đem vào vườn nhé!', 'error'); return; }
-    const pick = (id) => { panel.close(); if (!failed(game.moveToFarm(id))) toast('Đã đặt cây vào vườn'); };
+    const pick = (id) => { panel.close(); if (!failed(game.moveToFarm(id, spot == null ? {} : { spot }))) toast('Đã đặt cây vào vườn'); };
     const onKey = (e) => { const n = Number(e.key); if (n >= 1 && n <= plants.length) pick(plants[n - 1].id); };
     const panel = openPanel(`Đặt cây vào vườn (${game.state.farm.plants.length}/${FARM.maxPlants})`, () => document.removeEventListener('keydown', onKey));
     document.addEventListener('keydown', onKey);
@@ -102,7 +103,7 @@ export function mountGarden({ world, game, withQuiz, failed }) {
     const { x, y } = spots[i];
     const base = { el: spotEls[i], rect: { x: x - 34, y: y - 20, w: 68, h: 40 } };
     const p = plantAt(i);
-    if (!p) return { ...base, label: 'Đặt cây vào vườn', act: choosePlant };
+    if (!p) return { ...base, label: 'Đặt cây vào chỗ này', act: () => choosePlant(i) };
     if (p.cycleMs >= FARM.cycleMs) return { ...base, label: `Thu hoạch tất cả (${readyCount()} cây)`, act: harvestAll };
     const name = PLANTS[p.tier - 1].name;
     const left = mmss(FARM.cycleMs - p.cycleMs);
@@ -113,7 +114,7 @@ export function mountGarden({ world, game, withQuiz, failed }) {
     return {
       el: sign, rect: { x: SIGN.x - 50, y: SIGN.y - 14, w: 100, h: 14 },
       label: n ? `Thu hoạch tất cả (${n} cây)` : 'Đặt cây vào vườn',
-      act: n ? harvestAll : choosePlant,
+      act: n ? harvestAll : () => choosePlant(),
     };
   }
 
