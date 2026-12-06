@@ -5,6 +5,7 @@ const L = '#4a2c17';
 const SW = 'stroke="#4a2c17" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
 export const SPEED = 320; // px/giây: đi hết bề ngang map 1440px trong khoảng 4,5 giây
 const FOOT = { w: 22, h: 10 }; // hộp va chạm quanh chân
+const MAX_SUBSTEP = 8; // px
 
 const SKIN = '#f1c6a0';
 const DEFAULT = { hair: '#6b3f22', top: '#f5f1e8', bottom: '#c9a26a', shoes: '#5c3a20' };
@@ -155,8 +156,15 @@ export function blocked(x, y) {
  * @param {{ x: number, y: number }} pos toạ độ chân
  */
 export function step(pos, move, dt) {
-  const tx = pos.x + move.x * SPEED * dt;
-  const x = blocked(tx, pos.y) ? pos.x : tx;
-  const ty = pos.y + move.y * SPEED * dt;
-  return { x, y: blocked(x, ty) ? pos.y : ty };
+  // Chia bước thành đoạn ≤ MAX_SUBSTEP để máy giật cũng không đi xuyên vật mỏng (đèn lồng 8×6)
+  const dist = Math.hypot(move.x, move.y) * SPEED * dt;
+  const n = Math.max(1, Math.ceil(dist / MAX_SUBSTEP));
+  let { x, y } = pos;
+  for (let i = 0; i < n; i++) {
+    const tx = x + (move.x * SPEED * dt) / n;
+    if (!blocked(tx, y)) x = tx;
+    const ty = y + (move.y * SPEED * dt) / n;
+    if (!blocked(x, ty)) y = ty;
+  }
+  return { x, y };
 }
