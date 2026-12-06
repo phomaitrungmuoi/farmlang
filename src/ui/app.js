@@ -19,6 +19,7 @@ import { PLANTS } from '../data/plants.js';
 import { RARITIES } from '../data/rarity.js';
 
 const LEAVE_MS = 300;
+const SINK_MS = 700; // hạt trôi hết suối thì chìm (B-22)
 const CAT_PICK_MS = 900; // hạt mèo nhặt: chờ dấu chân hiện xong rồi mới gỡ
 const SEED_PX = 48; // ≥ 28px trên màn 380px (camera thu còn 0,6)
 const REACH = 46; // khoảng cách tối đa từ chân tới vật để tương tác
@@ -353,6 +354,7 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
   }
 
   // ---------- Băng chuyền: hạt chạy từ cây (phải) sang trái ----------
+  game.on('seedExpired', ({ seed }) => seedEls.get(seed.id)?.classList.add('sink'));
   function renderBelt() {
     const alive = new Set();
     for (const seed of game.state.belt) {
@@ -371,7 +373,7 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
       if (alive.has(id)) continue;
       seedEls.delete(id);
       el.classList.add('picked'); // hạt rơi hoặc đã nhặt: mờ dần rồi gỡ
-      setTimeout(() => el.remove(), el.classList.contains('cat-picked') ? CAT_PICK_MS : LEAVE_MS);
+      setTimeout(() => el.remove(), el.classList.contains('cat-picked') ? CAT_PICK_MS : el.classList.contains('sink') ? SINK_MS : LEAVE_MS);
     }
   }
 

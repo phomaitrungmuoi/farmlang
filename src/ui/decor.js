@@ -104,11 +104,29 @@ export function treeSVG() {
 }
 
 /** Bánh răng ở hai đầu băng chuyền. */
-export const gearSVG = () => `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <circle cx="20" cy="20" r="15" fill="none" stroke="${L}" stroke-width="10" stroke-dasharray="5.2 4.2"/>
-  <circle cx="20" cy="20" r="15" fill="none" stroke="#9aa0a8" stroke-width="7" stroke-dasharray="5.2 4.2"/>
-  <circle cx="20" cy="20" r="12" fill="#9aa0a8" ${SW}/><circle cx="20" cy="20" r="4" fill="#5c5c66" ${SW}/>
-  <path d="M20 10 V14 M20 26 V30 M10 20 H14 M26 20 H30" stroke="#5c5c66" stroke-width="2"/></svg>`;
+/**
+ * Suối chảy thay cho băng chuyền (B-22): bờ cỏ trên, bờ đất và đá dưới; mặt nước có lớp gợn và bọt trôi sang trái (CSS).
+ * @param {number} w bề rộng khung (px) — cao cố định 92px như băng chuyền cũ
+ */
+export function streamHTML(w) {
+  const r = rng(11);
+  const stone = (x, y, rx) => `<ellipse cx="${x}" cy="${y + 2}" rx="${rx}" ry="${rx * 0.55}" fill="#3a2a1a" opacity=".3"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * 0.55}" fill="#b9b1a1" ${SW}/><ellipse cx="${x - rx * 0.3}" cy="${y - rx * 0.2}" rx="${rx * 0.4}" ry="${rx * 0.15}" fill="#fff" opacity=".45"/>`;
+  let top = '';
+  let bot = '';
+  let grass = '';
+  for (let x = 10; x < w; x += 34 + r() * 40) top += stone(x, 9 + r() * 2, 5 + r() * 4);
+  for (let x = 8; x < w; x += 22 + r() * 26) bot += stone(x, 79 + r() * 5, 7 + r() * 6);
+  for (let x = 20; x < w; x += 46 + r() * 50) grass += g(x, 8, 0.6 + r() * 0.3, tuft(r() > 0.5 ? '#4f7a32' : '#3f6a2c'));
+  let wave = 'M0 10';
+  for (let x = 0; x < w; x += 40) wave += ` Q${x + 20} ${13 + r() * 4} ${x + 40} 10`;
+  let shore = `M0 76`;
+  for (let x = 0; x < w; x += 36) shore += ` Q${x + 18} ${71 + r() * 4} ${x + 36} 75`;
+  return `<div class="stream-water"><div class="flow"></div><div class="flow flow-2"></div><div class="foam"></div></div>
+    <svg class="stream-banks" viewBox="0 0 ${w} 92" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M0 0 L${wave.slice(1)} V0 Z" fill="#6f9c42"/><path d="${wave}" fill="none" ${SW}/>
+      <path d="M0 92 L${shore.slice(1)} V92 Z" fill="#8a6a48"/><path d="${shore}" fill="none" ${SW}/>
+      ${grass}${top}${bot}</svg>`;
+}
 
 // ---------- Nhà kho: mái ngói, cửa sổ sáng, ống khói ----------
 export function shedSVG() {
