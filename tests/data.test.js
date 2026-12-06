@@ -7,6 +7,7 @@ import { MUTATION_INFO, FROSTFIRE_LABEL } from '../src/data/mutations.js';
 import { WEATHER_INFO } from '../src/data/weathers.js';
 import { CAT_INFO } from '../src/data/cats.js';
 import { CLOTHING } from '../src/data/clothing.js';
+import { RARITIES, rarityOf } from '../src/data/rarity.js';
 
 const sameKeys = (obj, ids) => Object.keys(obj).sort().join() === [...ids].sort().join();
 const named = (obj) => Object.values(obj).every((v) => typeof v.name === 'string' && v.name.length > 0);
@@ -58,4 +59,19 @@ check('CLOTHING: tên khớp GDD (góc bảng)', byId['hair-1'] === 'Tóc ngắn
   check('CLOTHING: đủ 125 tên khớp từng ô bảng GDD', wrong.length === 0, wrong.join('; '));
   check('giá trang phục theo hàng khớp cột Giá của GDD',
     rows.every((r, i) => Number(r[1].replace(/\./g, '')) === CLOTHING_PRICES[i]));
+}
+
+// ---------- nhóm độ hiếm (Q18) ----------
+{
+  const tiers = Array.from({ length: TIER_COUNT }, (_, i) => i + 1);
+  check('RARITIES: 5 nhóm đúng thứ tự id', RARITIES.map((r) => r.id).join() === 'common,rare,epic,legend,mythic');
+  check('RARITIES: tên khớp Q18', RARITIES.map((r) => r.name).join() === 'Thường,Hiếm,Sử thi,Huyền thoại,Thần thoại');
+  check('RARITIES: mỗi nhóm đúng 4 bậc', RARITIES.every((r) => r.to - r.from + 1 === 4));
+  check('RARITIES: liền nhau, không chồng, phủ #1–20',
+    RARITIES[0].from === 1 && RARITIES.at(-1).to === TIER_COUNT && RARITIES.every((r, i) => i === 0 || r.from === RARITIES[i - 1].to + 1));
+  check('RARITIES: aura là màu hex, không trùng', RARITIES.every((r) => /^#[0-9a-f]{6}$/.test(r.aura)) && new Set(RARITIES.map((r) => r.aura)).size === 5);
+  check('rarityOf: mọi bậc 1–20 có đúng 1 nhóm', tiers.every((t) => RARITIES.filter((r) => t >= r.from && t <= r.to).length === 1 && rarityOf(t)));
+  check('rarityOf: biên #4/#5, #16/#17, #20', rarityOf(4).id === 'common' && rarityOf(5).id === 'rare' &&
+    rarityOf(16).id === 'legend' && rarityOf(17).id === 'mythic' && rarityOf(20).id === 'mythic');
+  check('rarityOf: bậc ngoài 1–20 không có nhóm', rarityOf(0) === undefined && rarityOf(21) === undefined);
 }
