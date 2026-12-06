@@ -206,7 +206,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
   - Core không đổi. Vị trí nhân vật là state riêng của UI, không lưu vào bản lưu.
 
   Phụ thuộc: B-06 · Xong khi: chơi trọn vòng M1 chỉ bằng bàn phím trên máy tính, và chỉ bằng điều khiển ảo cùng nút hành động ở 380px; không lỗi console
-- [r] B-07 **Ưu tiên, làm sau B-06.** Người dùng yêu cầu: "nhớ làm hình ảnh riêng cho từng hạt, từng cây khi lớn, từng con mèo nhé". Không dùng chung một khung rồi chỉ đổi màu. Mỗi hình phải nhận ra được là loại nào:
+- [x] B-07 **Ưu tiên, làm sau B-06.** Người dùng yêu cầu: "nhớ làm hình ảnh riêng cho từng hạt, từng cây khi lớn, từng con mèo nhé". Không dùng chung một khung rồi chỉ đổi màu. Mỗi hình phải nhận ra được là loại nào:
   - **20 hạt**, mỗi bậc một hình gắn với cây của nó: hạt hướng dương có sọc, đài sen có lỗ, bào tử dương xỉ, củ sâm tí hon, nụ quỳnh, v.v. Bậc càng hiếm thì hình càng cầu kỳ và sáng hơn.
   - **20 cây × 4 giai đoạn** (mầm → cây non → ra nụ → trưởng thành), mỗi giai đoạn là hình riêng của đúng cây đó: dáng lá, màu, hoa, quả. Ví dụ: tre vươn đốt, sen nổi trên chậu nước, xương rồng mọc tay, lan hài có túi hoa, hoa xác thối nở to đỏ đốm trắng, Ưu Đàm là chùm hoa trắng li ti phát sáng. Ô đất chọn giai đoạn theo `grownMs / growMs` (dưới 25%, dưới 60%, dưới 100%, chín). Hình trưởng thành dùng lại trong túi đồ và trong trại.
   - **12 mèo**, mỗi giống một hình riêng đúng đặc điểm:
@@ -354,3 +354,4 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - 2026-12-06 [A] Gộp agent-c (C-11), 377 test qua, 1 hoãn chờ Q15. Giao B sửa Q15 trong B-14.
 - 2026-12-06 [A] Gộp agent-b: 20 hạt hình riêng (B-07 phần hạt), bản nháp 80 hình cây, sửa Q15. 378 test qua, 0 hoãn. Gửi người dùng duyệt `.refs/b07-seeds.png`. B-07 còn hoàn thiện cây và 12 mèo.
 - 2026-12-06 [B] B-07: 20 hạt riêng (gắn với cây, càng hiếm càng lấp lánh), 20 cây × 4 giai đoạn riêng (ô đất chọn theo 25/60/100%, sen nằm trong chậu nước), 12 mèo ngồi khác dáng, tai, mặt, lông, hoa văn. `assets/preview.html` có đủ nhãn. Ảnh: `.refs/b07-seeds.png`, `.refs/b07-plants.png`, `.refs/b07-cats.png`. Sửa luôn Q15 (step() chia đoạn ≤ 8px).
+- 2026-12-06 [A] Gộp agent-b: B-07 xong (80 hình cây, 12 mèo trong src/ui/cats.js), 378 test qua. Gửi người dùng duyệt `.refs/b07-plants.png`, `.refs/b07-cats.png`. B làm tiếp B-14.
