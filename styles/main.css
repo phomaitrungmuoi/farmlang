@@ -279,6 +279,34 @@ svg { display: block; }
 .night .night-shade, .night .lamp-light, .night .moth { opacity: 1; }
 .night .lamp-glow { animation: none; opacity: .9; }
 
+/* ---------- Vườn (B-08) ---------- */
+.farm-spot { filter: drop-shadow(3px 4px 2px var(--shadow)); }
+.farm-spot > svg { width: 100%; height: 100%; transform-origin: 50% 100%; animation: grass-sway 5s ease-in-out infinite; }
+.farm-spot:nth-child(2n) > svg { animation-duration: 6.3s; animation-delay: -2s; }
+.farm-spot.ready > svg { animation: bob 1.6s ease-in-out infinite; }
+.farm-spot .plot-bar { position: absolute; left: 12px; right: 12px; bottom: -6px; }
+.farm-left { position: absolute; right: -4px; top: 6px; min-width: 24px; padding: 1px 5px; border-radius: 10px; background: var(--paper, #fbefd5);
+  border: 2px solid var(--line); font: 800 14px/1.2 inherit; text-align: center; }
+.farm-plus { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font: 900 26px/1 inherit; color: #fff8ec; opacity: .55; text-shadow: 0 2px 0 var(--line); }
+.farm-sign { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; text-align: center;
+  background: #b07a43; border: 3px solid var(--line); border-radius: 10px; color: #fff8ec; font-size: 13px; font-weight: 800;
+  text-shadow: 0 1px 0 var(--line); filter: drop-shadow(3px 4px 2px var(--shadow)); }
+.farm-sign b { font-size: 15px; }
+.farm-sign.ready { box-shadow: 0 0 0 3px var(--gold); }
+.farm-cat { left: 0; top: 0; width: 56px; height: 56px; transition: none; filter: drop-shadow(2px 3px 1px var(--shadow)); }
+.farm-cat > svg { width: 100%; height: 100%; }
+.farm-cat.flip > svg { transform: scaleX(-1); }
+.farm-cat.walking > svg { animation: walk-bob .35s ease-in-out infinite; }
+.farm-cat.flip.walking > svg { animation-name: walk-bob-flip; }
+@keyframes walk-bob-flip { 0%, 100% { transform: scaleX(-1); } 50% { transform: scaleX(-1) translateY(-2px); } }
+.farm-cat.purr > svg { animation: pop .45s ease-in-out 2; }
+.cat-card { display: flex; gap: 12px; align-items: center; }
+.cat-pic { width: 96px; flex: none; }
+.cat-pic svg { width: 100%; height: auto; }
+.cat-info { flex: 1; }
+.cat-info .meter { display: block; height: 12px; border: 2px solid var(--line); border-radius: 8px; background: rgba(0, 0, 0, .15); overflow: hidden; }
+.cat-info .meter > i { background: #f49ac1; }
+
 /* ---------- Biển gỗ bảo hiểm cạnh cây ---------- */
 .pity-sign {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;

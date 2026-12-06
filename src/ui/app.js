@@ -5,6 +5,7 @@ import { characterSVG, createInput, step } from './player.js';
 import { plotSVG, seedSVG } from './sprites.js';
 import { mountHud, openBag, slotHTML, itemName } from './hud.js';
 import { mountRare } from './rare.js';
+import { mountGarden } from './garden.js';
 import { toast, openPanel, mmss, fmt } from './widgets.js';
 import { ERROR_TEXT } from '../core/game.js';
 import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START } from '../core/config.js';
@@ -66,6 +67,8 @@ export function mountUI(root, { game, askQuiz }) {
       busy = false;
     }
   }
+
+  const garden = mountGarden({ world: ui.world, game, withQuiz, failed });
 
   // ---------- Bảng chọn hạt (phím 1–9 chọn nhanh) ----------
   function choosePlantSeed(plotIndex) {
@@ -161,6 +164,7 @@ export function mountUI(root, { game, askQuiz }) {
     }
     game.state.plots.forEach((_, i) => consider(() => plotTarget(i), plotRect(i)));
     for (const t of fixedTargets) consider(() => t, t.rect);
+    for (const [make, rect] of garden.targets()) consider(make, rect);
     return best && best();
   }
 
@@ -276,6 +280,7 @@ export function mountUI(root, { game, askQuiz }) {
     renderBelt();
     renderPlots();
     renderSigns();
+    garden.render(dt, target?.el);
     renderPlayer(move);
     renderCamera();
     renderTarget(nearestTarget(pos));
