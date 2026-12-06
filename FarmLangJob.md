@@ -279,7 +279,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 ### Agent B — đợt 3 (M3)
 Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 → B-18 → B-19.
 
-- [ ] B-17 Nhà kho · GDD: "Túi đồ và nhà kho"
+- [~] B-17 Nhà kho · GDD: "Túi đồ và nhà kho"
   - Đứng gần nhà kho bấm E, mở bảng hai cột: Túi (n/30) và Kho (n/sức chứa). Mèo trong kho hiện ở cột Kho và chiếm ô.
   - Chọn một ô rồi bấm Cất 1 / Cất hết (túi → kho) hoặc Lấy 1 / Lấy hết (kho → túi), gọi `moveItem(stackId, 'storage' | 'bag', count)`. Đồ cùng loại tự xếp chồng. Túi hoặc kho đầy thì hiện lỗi theo `ERROR_TEXT`.
   - Nút nâng cấp kho: +50 ô, giá `storageUpgradeCost(k)` (5.000, 10.000, 20.000…), gọi `upgradeStorage`.
