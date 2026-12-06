@@ -1,4 +1,4 @@
-// Vườn — trại cá nhân (B-08): 7 chỗ cây trưởng thành cho nông sản mỗi 5 phút, tối đa 4 mèo đi lại.
+// Vườn — trại cá nhân (B-08): 8 chỗ cây trưởng thành cho nông sản mỗi 5 phút, tối đa 4 mèo đi lại.
 // Cây thu vô hạn, nhổ được về túi (Q18). Chỉ đọc game.state; mọi thay đổi qua moveToFarm, harvestFarmAll, uprootFarm, interactCat. Cây vẽ theo p.spot (B-15).
 import { gardenSpots, GARDEN } from './world.js';
 import { plantSVG } from './sprites.js';
