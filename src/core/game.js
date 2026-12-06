@@ -174,7 +174,7 @@ function advanceDay(dt) {
 
 const upTo = (odds, maxTier) => odds.map((p, i) => (i + 1 <= maxTier ? p : 0));
 
-// Món đổi lấy bậc theo bảng của cấp hiện tại (hạt người chơi hay có); món bán lấy theo bảng #8+ để là hạt hiếm.
+// Món đổi lấy bậc theo bảng của cấp hiện tại (hạt người chơi hay có); món bán lấy theo bảng bảo hiểm (PITY_MIN_TIER+) để là hạt hiếm.
 function newDeal() {
   const id = state.nextId++;
   const level = state.tree.level;

@@ -27,7 +27,7 @@ export const SPAWN_MS = 3_000;
 export const BELT_MS = 30_000;
 export const BELT_MAX = 10;
 export const PITY_MS = 12 * 60_000;
-export const PITY_MIN_TIER = 8;
+export const PITY_MIN_TIER = 9; // GDD: #8. Người dùng đổi thành #9+ (Q23)
 // Bậc thấp nhất của mỗi mức báo hạt hiếm
 export const RARE_NOTICE = { glow: 6, toast: 9, fullscreen: 15 };
 

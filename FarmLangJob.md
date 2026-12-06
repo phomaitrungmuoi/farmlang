@@ -381,6 +381,34 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: không còn chỗ nào trong src/ui gọi `setCatCompostThreshold` hay đọc `catCompostThreshold`; với game thật, túi và kho đầy thì mèo ngừng nhặt và có toast. Báo A.
 
+- [ ] B-24 **Làm ngay.** Người dùng: "game chạy trên đt hơi lag". Kèm theo Q23: sửa chữ "#8" trong bảng cây đại thụ (app.js, dòng có "đến hạt #8 trở lên") thành dùng `PITY_MIN_TIER`, vì bảo hiểm giờ là #9+.
+  - **A đã đo** ở 375×812, trên máy bàn, bằng `/tmp/claude-1000/s/870798730297/scratchpad/perf-probe.js`. Số là thời gian main-thread mỗi khung hình (script + style + layout + paint):
+
+    | Trường hợp | ms mỗi khung hình |
+    | --- | --- |
+    | Đứng yên gần cây đại thụ, trời Nắng vàng | 16 |
+    | Đứng yên, vùng ruộng | 7,7 |
+    | Dừng hết animation CSS, đứng yên | 1,3 |
+    | Dừng hết animation, đang đi (camera chạy) | 16,2 |
+    | Dừng hết animation và bỏ mọi filter, đang đi | 6,6 |
+
+    Script của game chỉ khoảng 1,3–1,6 ms. Phần còn lại là vẽ lại (paint): thế giới có khoảng 5.100 nút SVG và 61 phần tử dùng CSS `filter: drop-shadow(...)` (cộng 1 `url(#g-soft)`). Mỗi lần animation trang trí chạy hay nhân vật/hạt di chuyển, vùng đó của lớp thế giới bị vẽ lại kèm filter. Điện thoại chậm hơn máy bàn 4–10 lần, nên 16 ms ở đây thành khoảng 60–150 ms, tức là giật.
+  - **Hướng sửa** (B chọn cách làm, giữ nguyên hình như cũ):
+    1. **Cảnh tĩnh thành ảnh.** Nền đất, cỏ, hàng rào, nhà, các vật không chuyển động: vẽ một lần thành ảnh, ví dụ SVG tuần tự hóa thành `<img src="data:image/svg+xml,...">` hoặc vẽ vào `<canvas>`, thay cho hàng nghìn nút SVG sống. Bóng đổ vẽ sẵn vào hình, không dùng CSS filter.
+    2. **Tách vật chuyển động khỏi lớp tĩnh.** Nhân vật, hạt trên suối, mèo, thương nhân và các animation trang trí nằm trên lớp compositor riêng (`will-change: transform`), để chúng di chuyển mà lớp tĩnh không phải vẽ lại. Đừng tạo quá nhiều lớp, vì điện thoại ít bộ nhớ.
+    3. **Bỏ CSS `drop-shadow` và `url(#g-soft)`** trên các hình lớn, thay bằng bóng vẽ sẵn.
+    4. **Đồ họa nhẹ trên điện thoại:**
+       - Tự bật khi `(pointer: coarse)` hoặc khi đo thấy khung hình chậm trong vài giây đầu.
+       - Bớt animation trang trí: cỏ lay, bướm đêm, lá rơi, chim, bướm.
+       - Lớp thời tiết nhẹ hơn. `wx-ray` đang là 5 lớp cao toàn màn hình, giảm còn 1–2.
+       - Thêm công tắc "Đồ họa nhẹ" trong ⚙, lưu ở key riêng của UI, ví dụ `farmlang-ui`, không ghi vào save game.
+  - **Mục tiêu** (đo bằng script trên, 375×812, ban ngày, trời Nắng vàng, đứng gần cây đại thụ):
+    - Đứng yên: p50 ≤ 3 ms.
+    - Đang đi: p50 ≤ 5 ms.
+    - Báo số trước/sau ở 4 chỗ: vườn, ruộng, cây đại thụ, ban đêm có thương nhân.
+
+  Xong khi: đạt mục tiêu; hình nhìn như cũ ở 1280×800 và 380px; test qua. Chụp `.refs/b24-before-after.png` (cùng một khung, trước và sau), báo A kèm bảng số.
+
 ### Agent C — đợt 1 (M1)
 - [x] C-01 Bộ test đầy đủ trong `tests/run.js` (không dùng thư viện), gồm:
   - Tổng xác suất mỗi cấp 1–500 bằng 1. Cấp 500 cho #20 = 0,1% và nhóm Thường = 1%. Mỗi bậc từ #6 trở lên không giảm qua từng cấp.
@@ -456,6 +484,16 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - **Sửa `tests/sim.js`:** vườn đầy mà nhặt được cây bậc cao hơn cây kém nhất trong vườn thì nhổ cây kém nhất, bán đi, đặt cây mới vào chỗ đó.
 
   Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A số test và bảng `node tests/sim.js --hours 80` mới, để A chỉnh giá nâng cấp (A-09).
+- [ ] C-18 **Làm ngay.** Test theo Q23: bảo hiểm giờ là #9+ (`PITY_MIN_TIER = 9`). Bậc hỏi lại khi ủ phân vẫn là #8 (`COMPOST.confirmMinTier`), không đổi.
+  - Sửa 4 test đang hỏng:
+    - `pityOdds` giữ đúng tỉ lệ giữa các bậc #9–20.
+    - `pityOdds` cấp 1: #9 chiếm khoảng một nửa.
+    - Ở cấp 1, khoảng 39% chu kỳ 12 phút cần bảo hiểm (trước là 15%). Lấy số từ công thức, không gõ tay.
+    - `PITY_MIN_TIER === 9`.
+  - Test món bán của thương nhân đổi thành bậc 9–17, vì món bán lấy theo bảng bảo hiểm.
+  - Đổi tên test "hai hạt #8+" thành "#9+" cho khớp.
+
+  Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A.
 - [x] C-17 **Làm ngay** (main đang lỗi: `tests/game.test.js:231` gọi `setCatCompostThreshold` đã bỏ). Test theo Q22:
   - **Bỏ:** test "hạt dưới ngưỡng đi thẳng vào thùng phân" và mọi chỗ gọi `setCatCompostThreshold`.
   - **Thêm:**
@@ -531,6 +569,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - [Người dùng] Q20 Thương nhân ban đêm (thêm mới, GDD không có): đến khoảng 1/6 số đêm, ở tới sáng, mỗi lần mang 3 món. Món đổi: 3–5 hạt bậc n lấy 1 hạt bậc n+1, hạt nhận được tối đa #17. Món bán: thương nhân bán hạt cho người chơi, tối đa #17, giá gấp 3 giá cây cùng bậc. A chọn thêm: không hỏi từ vựng (như bón phân); món đổi lấy bậc theo bảng tỉ lệ của cấp hiện tại; món bán lấy theo bảng #8+. Hằng số ở `MERCHANT` trong config.js. · Đã giao: A làm core, B-22, C-16.
 - [Người dùng] Q21 Vườn có 8 chỗ thay vì 7 (`FARM.maxPlants = 8`). · Đã giao: A làm core, B-22, C-16.
 - [Người dùng] Q22 Mèo nhặt hạt thì bỏ thẳng vào túi, túi đầy thì vào kho. Bỏ hẳn ngưỡng ủ phân của mèo (GDD có, người dùng bỏ). Túi và kho đều đầy thì mèo ngừng nhặt và báo cho người chơi. Người chơi tự nhặt vẫn theo GDD: túi, rồi kho, rồi thùng ủ. · Đã giao: A làm core, B-23, C-17.
+- [Người dùng] Q23 Bảo hiểm 12 phút cho hạt #9 trở lên (GDD: #8+). Hỏi lại khi ủ phân vẫn từ #8. Món bán của thương nhân theo bảng bảo hiểm nên giờ là #9–17. Mô phỏng 2 seed: cấp 500 sau 35–40 giờ, vẫn trong mục tiêu Q17. · Đã giao: A làm core, C-18, B-24 (sửa chữ #8).
 
 ## Nhật ký
 - 2026-12-06 [A] A-01, A-02: dựng repo local (main), config.js, odds.js, economy.js, game.js tạm, FarmLangJob.md. Chuyển tài liệu thiết kế cũ sang docs/GDD.md. Giao đợt 1 cho B và C.
@@ -606,3 +645,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [B] B-23: catshop.js bỏ ô chọn ngưỡng ủ phân (và CSS .cat-threshold, import thừa); app.js bỏ nhánh compost của mèo (toast, đích bay); sự kiện catsFull hiện toast "Túi và kho đầy, mèo tạm nghỉ nhặt", tối đa 1 lần mỗi 60 giây, dùng chung bộ đếm với toast kho. Đã thử trong game: túi và kho đầy thì mèo ngừng nhặt, toast hiện 1 lần. src/ui không còn catCompostThreshold. tests/run.js còn lỗi ở game.test.js:231 cho tới khi C-17 xong. Branch agent-b.
 - 2026-12-06 [A] Ghép B-23. A mở Hộp mèo trong trình duyệt: không còn ô ngưỡng, không lỗi console. 488 qua, 0 hỏng. Push các thay đổi theo Q22.
 - 2026-12-06 [A] Ghép B: chữ "băng chuyền" ở giao diện đổi thành "suối" (4 chỗ). 488 qua. Push.
+- 2026-12-06 [A] Người dùng báo game lag trên điện thoại. A đo ở 375×812: 16 ms mỗi khung hình đứng yên gần cây đại thụ, 1,3 ms khi dừng animation; chủ yếu là vẽ lại SVG kèm drop-shadow → B-24. Core theo Q23: `PITY_MIN_TIER` 8 → 9 → C-18. Chưa push cho tới khi C-18 xong.
