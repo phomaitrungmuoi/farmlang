@@ -381,7 +381,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: không còn chỗ nào trong src/ui gọi `setCatCompostThreshold` hay đọc `catCompostThreshold`; với game thật, túi và kho đầy thì mèo ngừng nhặt và có toast. Báo A.
 
-- [r] B-24 **Làm ngay.** Người dùng: "game chạy trên đt hơi lag". Kèm theo Q23: sửa chữ "#8" trong bảng cây đại thụ (app.js, dòng có "đến hạt #8 trở lên") thành dùng `PITY_MIN_TIER`, vì bảo hiểm giờ là #9+.
+- [x] B-24 **Làm ngay.** Người dùng: "game chạy trên đt hơi lag". Kèm theo Q23: sửa chữ "#8" trong bảng cây đại thụ (app.js, dòng có "đến hạt #8 trở lên") thành dùng `PITY_MIN_TIER`, vì bảo hiểm giờ là #9+.
   - **A đã đo** ở 375×812, trên máy bàn, bằng `/tmp/claude-1000/s/870798730297/scratchpad/perf-probe.js`. Số là thời gian main-thread mỗi khung hình (script + style + layout + paint):
 
     | Trường hợp | ms mỗi khung hình |
@@ -649,3 +649,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [C] C-18 xong (branch agent-c): test bảo hiểm theo `PITY_MIN_TIER` (#9): tỉ lệ giữa các bậc, #9 chiếm một nửa ở cấp 1, tỉ lệ chu kỳ cần bảo hiểm so công thức với 3.000 chu kỳ quay thật (khoảng 39%), món bán của thương nhân từ #9. Bậc hỏi lại khi ủ vẫn #8. 489 test qua.
 - 2026-12-06 [A] Ghép chữ bảo hiểm #9+ của B (ab02f86). 489 qua, 0 hỏng. Push Q23.
 - 2026-12-06 [B] B-24: cảnh tĩnh (nền, hàng rào, đồ trang trí, quầy, kho, thùng ủ, cây đại thụ, xe thương nhân, bờ suối, ô đất không có hiệu ứng đột biến) vẽ sẵn thành <img> qua src/ui/bake.js, bóng đổ nằm trong ảnh. Phần động (tán cây, quầng sáng, khói, hơi, đèn) tách thành lớp ảnh riêng chạy bằng CSS animation trên compositor. Bỏ 60+ CSS drop-shadow; người chơi, hạt, mèo, thanh tiến độ có lớp riêng (will-change). Đồ họa nhẹ: tự bật trên màn cảm ứng hoặc khi khung hình chậm, có công tắc trong ⚙ (key farmlang-ui). Bảng cây đại thụ dùng PITY_MIN_TIER. Đo bằng chromium headless 375×812 trước/sau cùng công cụ: đứng yên 7,7–11 → 1,0–1,6 ms, đang đi 8,4–21,5 → 1,3–2,5 ms; CPU chậm 4 lần: khoảng 33 → 6 ms. 489 qua. Branch agent-b.
+- 2026-12-06 [A] Ghép B-24. A đo lại ở 375×812 gần cây đại thụ, trời Nắng vàng, đồ họa thường: đứng yên 16 → 1,3 ms, đang đi 16,7 → 1,9 ms. Đồ họa nhẹ tự bật khi màn cảm ứng: 1,0 / 1,2 ms. Số nút SVG 5.104 → 252, filter trong khung nhìn 61 → 0. 489 qua. Push.
