@@ -250,7 +250,7 @@ Chỉ có tên và mô tả. Mọi con số nằm trong `config.js`, khớp vớ
 
 ### Agent B — đợt 2 (M2), làm sau B-07 và B-14
 Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B-07.
-- [ ] B-08 Vườn (trại cá nhân) · Phụ thuộc: B-07 · Xong khi: với game thật, đặt cây, thu tất cả và tương tác mèo đều chạy đúng; dùng được ở 380px
+- [~] B-08 Vườn (trại cá nhân) · Phụ thuộc: B-07 · Xong khi: với game thật, đặt cây, thu tất cả và tương tác mèo đều chạy đúng; dùng được ở 380px
   - 7 chỗ hiện cây trưởng thành, mỗi chỗ có thanh chu kỳ 5 phút và số lượt còn lại.
   - Đặt cây từ túi vào vườn bằng `moveToFarm`. Nút "Thu hoạch tất cả": `check` → `askQuiz` → `harvestFarmAll`.
   - Tối đa 4 mèo đi lại trong vườn. Bấm mèo mở menu sờ/ôm/chải (`interactCat`, hiện thời gian chờ) kèm thanh thân thiết.
