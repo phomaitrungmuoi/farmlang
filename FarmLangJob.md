@@ -324,7 +324,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: với game thật, aura đúng màu ở băng chuyền, túi và bảng tỉ lệ; nhổ cây về túi rồi đặt cây khác vào đúng chỗ đó. Chụp `.refs/b20-belt.png`, `.refs/b20-odds-380.png`, `.refs/b20-garden.png`, báo A.
 
-- [~] B-21 Phản hồi của người dùng: "lỗi: mèo nhặt hạt xong mất, không về túi đồ, thêm khi cây đang lớn có thể bấm e vào cây để bón phân đang có". Làm ngay sau B-20, vì cùng sửa menu E.
+- [r] B-21 Phản hồi của người dùng: "lỗi: mèo nhặt hạt xong mất, không về túi đồ, thêm khi cây đang lớn có thể bấm e vào cây để bón phân đang có". Làm ngay sau B-20, vì cùng sửa menu E.
   - **Mèo nhặt hạt phải thấy hạt đi đâu.**
     - A đã thử: trong game, hạt mèo nhặt vẫn vào túi (hoặc vào kho khi túi đầy, vào thùng ủ khi kho cũng đầy hoặc dưới ngưỡng ủ). Lỗi nằm ở chỗ người chơi không thấy gì:
       - hạt chỉ in dấu chân rồi mờ đi;
@@ -526,3 +526,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [A] A-09: `UPGRADE.growth` 1,018 → 1,026. Mô phỏng 60 giờ, 4 seed: chiến lược nhanh nhất lên cấp 500 sau 25–35 giờ, vườn + mèo 31–43 giờ. Từ cấp 1 lên 500 giờ tốn khoảng 720 triệu xu. A sửa bảng giá trong tests/core.test.js cho khớp (ngoại lệ vùng của C, chỉ đổi số).
 - 2026-12-06 [B] B-20: bỏ khúc cây ở lối bên phải vườn; aura 5 nhóm độ hiếm trên mọi hạt (băng chuyền, túi, kho, bảng chọn, thùng ủ, cây đại thụ, thông báo hiếm), tên nhóm cạnh tên hạt, bảng tỉ lệ chia 5 nhóm có dòng tổng; vườn bỏ nhãn lượt, E mở menu Thu hoạch tất cả / Nhổ cây / Đóng. Ảnh .refs/b20-belt.png, .refs/b20-odds-380.png, .refs/b20-garden.png (commit 07931eb).
 - 2026-12-06 [A] Đã ghép B-20: bỏ khúc cây trên lối đất (A so ảnh trước/sau), aura 5 nhóm, bảng tỉ lệ 5 nhóm, menu E vườn có Nhổ cây. 451 qua, 0 hỏng. Push lên Pages.
+- 2026-12-06 [B] B-21: hạt mèo nhặt bay từ băng chuyền tới nút Túi đồ / nhà kho / thùng ủ (theo `to`), chỗ nhận nảy nhẹ, toast kho/thùng ủ tối đa 1 lần mỗi 60 giây; E ở ô đang lớn mở bảng bón phân (gói trong túi và kho, gói trùng đột biến mờ "đã có"), menu cây trong vườn thêm "Bón phân". Ảnh .refs/b21-cat.png, .refs/b21-fert.png (commit ea6115a).
