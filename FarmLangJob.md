@@ -647,3 +647,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [A] Ghép B: chữ "băng chuyền" ở giao diện đổi thành "suối" (4 chỗ). 488 qua. Push.
 - 2026-12-06 [A] Người dùng báo game lag trên điện thoại. A đo ở 375×812: 16 ms mỗi khung hình đứng yên gần cây đại thụ, 1,3 ms khi dừng animation; chủ yếu là vẽ lại SVG kèm drop-shadow → B-24. Core theo Q23: `PITY_MIN_TIER` 8 → 9 → C-18. Chưa push cho tới khi C-18 xong.
 - 2026-12-06 [C] C-18 xong (branch agent-c): test bảo hiểm theo `PITY_MIN_TIER` (#9): tỉ lệ giữa các bậc, #9 chiếm một nửa ở cấp 1, tỉ lệ chu kỳ cần bảo hiểm so công thức với 3.000 chu kỳ quay thật (khoảng 39%), món bán của thương nhân từ #9. Bậc hỏi lại khi ủ vẫn #8. 489 test qua.
+- 2026-12-06 [A] Ghép chữ bảo hiểm #9+ của B (ab02f86). 489 qua, 0 hỏng. Push Q23.
