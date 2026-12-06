@@ -22,7 +22,33 @@ const LEAVE_MS = 300;
 const CAT_PICK_MS = 900; // hạt mèo nhặt: chờ dấu chân hiện xong rồi mới gỡ
 const SEED_PX = 48; // ≥ 28px trên màn 380px (camera thu còn 0,6)
 const REACH = 46; // khoảng cách tối đa từ chân tới vật để tương tác
+const FLY_DELAY_MS = 450; // chờ dấu chân hiện
+const FLY_MS = 650;
+const CAT_NOTE_MS = 60_000; // toast kho/thùng ủ của mèo tối đa 1 lần mỗi phút
+// mèo bỏ vào thùng ủ cả khi hạt dưới ngưỡng ủ đã chọn, không chỉ khi túi và kho đầy
+const CAT_PICK_TO = { storage: 'Túi đầy, hạt mèo nhặt đã vào nhà kho', compost: 'Hạt mèo nhặt đã vào thùng ủ phân' };
 const PICK_TO = { storage: 'Túi đầy, hạt đã vào nhà kho', compost: 'Túi và kho đầy, hạt đã vào thùng ủ phân' };
+
+/** Hạt bay từ chỗ trên băng chuyền tới nút/vật nhận, rồi vật nhận nảy nhẹ. Chỉ dùng transform và opacity. */
+function flySeed(tier, fromEl, toEl) {
+  if (!fromEl?.isConnected || !toEl) return;
+  const a = fromEl.getBoundingClientRect();
+  const b = toEl.getBoundingClientRect();
+  const fly = document.createElement('div');
+  fly.className = 'seed-fly';
+  fly.innerHTML = seedSVG(tier);
+  Object.assign(fly.style, { left: `${a.x}px`, top: `${a.y}px`, width: `${a.width}px`, height: `${a.height}px` });
+  document.body.append(fly);
+  void fly.offsetWidth; // bắt đầu transition từ chỗ cũ
+  fly.style.transform = `translate(${b.x + b.width / 2 - a.x - a.width / 2}px, ${b.y + b.height / 2 - a.y - a.height / 2}px) scale(.45)`;
+  fly.style.opacity = '.3';
+  setTimeout(() => {
+    fly.remove();
+    toEl.classList.remove('got');
+    void toEl.offsetWidth;
+    toEl.classList.add('got');
+  }, FLY_MS);
+}
 
 /** Báo lỗi bằng toast; trả về true nếu lỗi. */
 function failed(r) {
@@ -112,8 +138,8 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
     }
   }
 
-  const garden = mountGarden({ world: ui.world, game, withQuiz, failed });
-  const { openCompost } = mountCompost({ game, failed, binEl: ui.compost });
+  const { openCompost, openFertilize } = mountCompost({ game, failed, binEl: ui.compost });
+  const garden = mountGarden({ world: ui.world, game, withQuiz, failed, openFertilize });
   // Mèo đang chờ có thể nhặt hạt ngay khi hạt vừa ra, trước khi kịp vẽ: dựng hạt tạm ở đúng chỗ để hiện dấu chân
   const seedElFor = (seed) => seedEls.get(seed.id) ?? (() => {
     const el = document.createElement('div');
@@ -126,6 +152,19 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
     return el;
   })();
   const { openCatShop } = mountCats({ game, failed, seedEl: seedElFor, catNode: garden.catNode });
+
+  // ---------- Mèo nhặt hạt (B-21): sau dấu chân, hạt bay tới chỗ nó vào; chỗ nhận nảy nhẹ ----------
+  let catNoteAt = -Infinity;
+  game.on('seedPicked', ({ seed, by, to }) => {
+    if (by === 'player') return;
+    const from = seedEls.get(seed.id) ?? ui.seeds.lastElementChild; // mountCats vừa dựng hạt tạm nếu hạt chưa kịp vẽ
+    const dest = to === 'storage' ? ui.shed : to === 'compost' ? ui.compost : hud.querySelector('.hud-bag');
+    setTimeout(() => flySeed(seed.tier, from, dest), FLY_DELAY_MS);
+    if (CAT_PICK_TO[to] && performance.now() - catNoteAt >= CAT_NOTE_MS) {
+      catNoteAt = performance.now();
+      toast(CAT_PICK_TO[to]);
+    }
+  });
 
   // ---------- Bảng chọn hạt (phím 1–9 chọn nhanh) ----------
   function choosePlantSeed(plotIndex) {
@@ -198,7 +237,7 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
     const name = PLANTS[plot.crop.tier - 1].name;
     if (cropStage(plot.crop) !== 'ripe') {
       const left = mmss(plot.crop.growMs - plot.crop.grownMs);
-      return { ...base, label: `${name} · còn ${left}`, act: () => toast(`${name} chưa lớn xong, còn ${left}`) };
+      return { ...base, label: `${name} · còn ${left} · bón phân`, act: () => openFertilize({ plot: i }, `Ô ${i + 1} · ${name}`, `${name} chưa lớn xong, còn ${left}.`) };
     }
     return {
       ...base,
