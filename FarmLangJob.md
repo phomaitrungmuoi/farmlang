@@ -520,7 +520,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - **Sửa `tests/sim.js`:** vườn đầy mà nhặt được cây bậc cao hơn cây kém nhất trong vườn thì nhổ cây kém nhất, bán đi, đặt cây mới vào chỗ đó.
 
   Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A số test và bảng `node tests/sim.js --hours 80` mới, để A chỉnh giá nâng cấp (A-09).
-- [ ] C-19 **Làm ngay.** Test theo Q24. Core ở main (47702fe). A đã tự kiểm 12 điểm bằng `/tmp/claude-1000/s/870798730297/scratchpad/q24-check.mjs`, C đọc để tham khảo.
+- [r] C-19 **Làm ngay.** Test theo Q24. Core ở main (47702fe). A đã tự kiểm 12 điểm bằng `/tmp/claude-1000/s/870798730297/scratchpad/q24-check.mjs`, C đọc để tham khảo.
   - **Sửa test đang hỏng:** "pityOdds: giữ đúng tỉ lệ giữa các bậc #9–20" (core.test.js dòng 75) hỏng vì ở cấp 250 bậc thấp nhất giờ là #11. Lấy bậc từ `pityMinTier(level)`, không từ `PITY_MIN_TIER`. Rà các test khác dùng `PITY_MIN_TIER` ở cấp ≥ 100.
   - **Thêm:**
     - `pityMinTier`: cấp 1 và 99 → 9, 100 → 10, 199 → 10, 500 → 14.
@@ -705,3 +705,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [A] Ghép B-24. A đo lại ở 375×812 gần cây đại thụ, trời Nắng vàng, đồ họa thường: đứng yên 16 → 1,3 ms, đang đi 16,7 → 1,9 ms. Đồ họa nhẹ tự bật khi màn cảm ứng: 1,0 / 1,2 ms. Số nút SVG 5.104 → 252, filter trong khung nhìn 61 → 0. 489 qua. Push.
 - 2026-12-07 [A] Người dùng thêm Q24: bảo hiểm +1 bậc mỗi 100 cấp, hạt hiếm tự ra không đặt lại đồng hồ, đền thờ tăng tỉ lệ thời tiết (tối đa 100 cấp, tổng khoảng 96 triệu xu), dời thùng ủ phân. Core (47702fe): `pityMinTier`, `weatherChance`, `shrineCost`, `SHRINE`, `state.shrine`, `upgradeShrine`, lỗi `shrine-max`. A tự kiểm 12 điểm qua. Test: 488 qua, 1 hỏng (tỉ lệ pityOdds, C-19 sửa). Chưa push. Giao B-25, C-19.
 - 2026-12-07 [A] Người dùng thêm Q25: người dân và thú vật thỉnh thoảng đi qua, suối sinh động hơn. Chỉ trang trí, không đụng core. Giao B-26, làm sau B-25.
+- 2026-12-07 [C] C-19 xong (branch agent-c), trừ phần chờ B-25: sửa test tỉ lệ bảo hiểm ở cấp 250 theo `pityMinTier`; thêm 22 test Q24 (pityMinTier 1/99/100/199/500; rollTier bảo hiểm và hạt bảo hiểm thật ở cấp 1, 150, 500 từ pityMinTier trở lên; 2 giờ ra đúng 10 hạt bảo hiểm cách nhau 720 giây, hạt hiếm tự thả không đặt lại đồng hồ; món bán cấp 1 và cấp 450 từ pityMinTier; shrineCost(0) = 2.000, tổng 100 cấp 96.463.200; weatherChance 20/40/60/60%; đền thờ cấp 100 khoảng 60% ngày có thời tiết trong 1.500 ngày; upgradeShrine trừ đúng giá, no-money, shrine-max; save cũ → shrine.level 0). 511 test qua. `reach('đền thờ')` trong world.test.js thêm khi B-25 ghép.
