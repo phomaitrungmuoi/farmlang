@@ -8,6 +8,7 @@ import {
 } from './decor.js';
 import { MAX_PLOTS } from '../core/config.js';
 import { terrainSVG } from './terrain.js';
+import { bakeSVG } from './bake.js';
 
 export const WORLD = { w: 1440, h: 960 };
 export const PLAYER_START = { x: 790, y: 730 };
@@ -166,15 +167,15 @@ export function buildWorld(root) {
   root.textContent = '';
   const viewport = el('main', 'viewport');
   viewport.setAttribute('aria-label', 'Nông trại');
-  const world = el('div', 'world', groundSVG());
+  const world = el('div', 'world', bakeSVG(groundSVG(), { cls: 'ground' })); // nền tĩnh vẽ sẵn một lần (B-24)
   world.style.width = `${WORLD.w}px`;
   world.style.height = `${WORLD.h}px`;
 
-  const compost = place(el('div', 'prop compost', `${compostSVG()}<div class="compost-meter"><i></i></div>`), COMPOST);
-  const stalls = STALLS.map((s) => place(el('div', `prop stall${s.soon ? ' soon' : ''}`, `${stallSVG(s.id)}<span class="stall-name">${s.name}</span>${s.soon ? '<span class="stall-soon">Sắp có</span>' : ''}`), s));
-  const shed = place(el('div', 'prop shed', shedSVG()), SHED);
+  const compost = place(el('div', 'prop compost', `${bakeSVG(compostSVG(), { shadow: [4, 5, 3], box: COMPOST.w, anim: '.steam' })}<div class="compost-meter"><i></i></div>`), COMPOST);
+  const stalls = STALLS.map((s) => place(el('div', `prop stall${s.soon ? ' soon' : ''}`, `${bakeSVG(stallSVG(s.id), { shadow: [5, 7, 4], box: s.w })}<span class="stall-name">${s.name}</span>${s.soon ? '<span class="stall-soon">Sắp có</span>' : ''}`), s));
+  const shed = place(el('div', 'prop shed', bakeSVG(shedSVG(), { shadow: [4, 5, 3], box: SHED.w, anim: '.smoke' })), SHED);
   const plots = Array.from({ length: MAX_PLOTS }, (_, i) => place(el('div', 'prop plot'), plotRect(i)));
-  const fenceFront = (x1, x2, y, gate) => place(el('div', 'prop fence', `<svg viewBox="${x1 - 10} ${y - 44} ${x2 - x1 + 20} 50" aria-hidden="true">${fenceSVG(x1, x2, y, gate)}</svg>`), { x: x1 - 10, y: y - 44, w: x2 - x1 + 20, h: 50 }, y);
+  const fenceFront = (x1, x2, y, gate) => place(el('div', 'prop fence', bakeSVG(`<svg viewBox="${x1 - 10} ${y - 44} ${x2 - x1 + 20} 50">${fenceSVG(x1, x2, y, gate)}</svg>`, { shadow: [3, 4, 2], box: x2 - x1 + 20 })), { x: x1 - 10, y: y - 44, w: x2 - x1 + 20, h: 50 }, y);
   const fences = [
     fenceFront(YARD.x, YARD.x + YARD.w, YARD.y + YARD.h, YARD_GATE_X),
     fenceFront(GARDEN.x, GARDEN.x + GARDEN.w, GARDEN.y + 12),
@@ -182,13 +183,13 @@ export function buildWorld(root) {
   ];
   const props = PROPS.map(([fn, x, y, s]) => {
     const w = 110 * s; const h = 110 * s;
-    return place(el('div', 'prop deco', `<svg viewBox="-55 -100 110 110" aria-hidden="true">${fn()}</svg>`), { x: x - w / 2, y: y - (h * 100) / 110, w, h }, y);
+    return place(el('div', 'prop deco', bakeSVG(`<svg viewBox="-55 -100 110 110">${fn()}</svg>`, { shadow: [3, 4, 2], box: w, anim: '.lamp-glow' })), { x: x - w / 2, y: y - (h * 100) / 110, w, h }, y);
   });
 
   const belt = place(el('div', 'prop belt stream', streamHTML(BELT.w)), BELT); // suối (B-22), giữ chỗ và collider của băng chuyền
   const seeds = el('div', 'belt-seeds');
   belt.append(seeds);
-  const tree = place(el('div', 'prop tree', `${treeSVG()}${[0, 1, 2].map((i) => `<span class="leaf-fall leaf-${i}">${LEAF}</span>`).join('')}`), TREE);
+  const tree = place(el('div', 'prop tree', `${bakeSVG(treeSVG(), { shadow: [9, 12, 8], box: TREE.w, anim: '.canopy, .hollow-glow, .hang-glow' })}${[0, 1, 2].map((i) => `<span class="leaf-fall leaf-${i}">${LEAF}</span>`).join('')}`), TREE);
   const pity = place(el('div', 'prop pity-sign', '<b>Bảo hiểm</b><span class="meter"><i></i></span><span class="pity-time"></span>'), { x: PITY_SIGN.x - 60, y: PITY_SIGN.y - 64, w: 120, h: 64 }, PITY_SIGN.y);
 
   const life = lifeNodes();

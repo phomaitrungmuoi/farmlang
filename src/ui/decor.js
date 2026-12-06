@@ -2,6 +2,7 @@
 // Trang trí tĩnh gom vào vài lớp SVG lớn. Animation chỉ dùng transform/opacity (xem styles/main.css).
 
 import { RARITIES } from '../data/rarity.js';
+import { bakeSVG } from './bake.js';
 
 const L = '#4a2c17';
 const SW = 'stroke="#4a2c17" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
@@ -103,7 +104,6 @@ export function treeSVG() {
   </svg>`;
 }
 
-/** Bánh răng ở hai đầu băng chuyền. */
 /**
  * Suối chảy thay cho băng chuyền (B-22): bờ cỏ trên, bờ đất và đá dưới; mặt nước có lớp gợn và bọt trôi sang trái (CSS).
  * @param {number} w bề rộng khung (px) — cao cố định 92px như băng chuyền cũ
@@ -122,10 +122,10 @@ export function streamHTML(w) {
   let shore = `M0 76`;
   for (let x = 0; x < w; x += 36) shore += ` Q${x + 18} ${71 + r() * 4} ${x + 36} 75`;
   return `<div class="stream-water"><div class="flow"></div><div class="flow flow-2"></div><div class="foam"></div></div>
-    <svg class="stream-banks" viewBox="0 0 ${w} 92" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    ${bakeSVG(`<svg viewBox="0 0 ${w} 92" preserveAspectRatio="none">
       <path d="M0 0 L${wave.slice(1)} V0 Z" fill="#6f9c42"/><path d="${wave}" fill="none" ${SW}/>
       <path d="M0 92 L${shore.slice(1)} V92 Z" fill="#8a6a48"/><path d="${shore}" fill="none" ${SW}/>
-      ${grass}${top}${bot}</svg>`;
+      ${grass}${top}${bot}</svg>`, { cls: 'stream-banks' })}`;
 }
 
 // ---------- Nhà kho: mái ngói, cửa sổ sáng, ống khói ----------

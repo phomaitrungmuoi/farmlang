@@ -1,6 +1,7 @@
 // Thương nhân ban đêm (B-22, Q20): xe hàng có đèn lồng đứng cạnh suối khi state.merchant khác null.
 // Chỉ đọc game.state; mọi thay đổi qua game.merchantDeal. Tự vẽ, không dựa theo nhân vật có sẵn.
 import { seedSVG } from './sprites.js';
+import { bakeSVG } from './bake.js';
 import { itemName } from './hud.js';
 import { toast, openPanel, fmt } from './widgets.js';
 import { PLANTS } from '../data/plants.js';
@@ -44,7 +45,7 @@ export const merchantSVG = () => `<svg viewBox="0 0 150 120" xmlns="http://www.w
 export function mountMerchant({ world, game, failed }) {
   const node = document.createElement('div');
   node.className = 'prop merchant';
-  node.innerHTML = merchantSVG();
+  node.innerHTML = bakeSVG(merchantSVG(), { anim: '.merchant-glow' });
   Object.assign(node.style, {
     left: `${MERCHANT_SPOT.x}px`, top: `${MERCHANT_SPOT.y}px`, width: `${MERCHANT_SPOT.w}px`, height: `${MERCHANT_SPOT.h}px`,
     zIndex: String(MERCHANT_SPOT.y + MERCHANT_SPOT.h),

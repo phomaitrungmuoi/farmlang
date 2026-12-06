@@ -1,9 +1,10 @@
 // Giao diện chính (Agent B). Chỉ đọc game.state; mọi thay đổi đi qua hàm hành động của game.
 // Thế giới đi lại (B-06/B-13): nhân vật đi bằng phím/cần ảo, đến gần vật rồi bấm E/Space hoặc nút hành động.
-import { buildWorld, WORLD, PLAYER_START, BELT, COMPOST, SHED, TREE, PITY_SIGN, STALLS, COLLIDERS, plotRect } from './world.js';
+import { buildWorld, WORLD, PLAYER_START, BELT, COMPOST, SHED, TREE, PITY_SIGN, STALLS, COLLIDERS, PLOT, plotRect } from './world.js';
 import { characterSVG, createInput, step } from './player.js';
 import { plotSVG, seedSVG } from './sprites.js';
-import { mountHud, openBag, openStorage, slotHTML, itemName } from './hud.js';
+import { bakeSVG } from './bake.js';
+import { mountHud, openBag, openStorage, slotHTML, itemName, initLiteGraphics } from './hud.js';
 import { mountRare } from './rare.js';
 import { mountGarden } from './garden.js';
 import { mountCompost } from './compost.js';
@@ -22,6 +23,7 @@ import { RARITIES } from '../data/rarity.js';
 const LEAVE_MS = 300;
 const SINK_MS = 700; // hạt trôi hết suối thì chìm (B-22)
 const CAT_PICK_MS = 900; // hạt mèo nhặt: chờ dấu chân hiện xong rồi mới gỡ
+const LIVE_FX = /class="[^"]*\b(fx-|mut-|aura-pulse)/;
 const SEED_PX = 48; // ≥ 28px trên màn 380px (camera thu còn 0,6)
 const REACH = 46; // khoảng cách tối đa từ chân tới vật để tương tác
 const FLY_DELAY_MS = 450; // chờ dấu chân hiện
@@ -113,6 +115,7 @@ const isFrozen = () => Boolean(document.querySelector('[aria-modal="true"], .rar
  * @param {{ game: *, askQuiz: () => Promise<{ firstTry: boolean }>, offlineMs?: number }} deps
  */
 export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
+  initLiteGraphics();
   const ui = buildWorld(root);
   const hud = document.createElement('header');
   hud.className = 'hud';
@@ -354,7 +357,10 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
         plotKeys[i] = key;
         const state = !p.unlocked ? 'locked' : !p.crop ? 'empty' : stage === 'ripe' ? 'ripe' : 'growing';
         b.className = `prop plot ${state}${b.classList.contains('is-target') ? ' is-target' : ''}`;
-        b.innerHTML = plotSVG({ state, tier: p.crop?.tier, stage, mutations: p.crop?.mutations }) +
+        const art = plotSVG({ state, tier: p.crop?.tier, stage, mutations: p.crop?.mutations });
+        const live = LIVE_FX.test(art); // hiệu ứng đột biến co giãn quanh tâm từng chi tiết nên giữ SVG sống
+        b.classList.toggle('live', live);
+        b.innerHTML = (live ? art : bakeSVG(art, { shadow: [4, 5, 3], box: PLOT.w, anim: '.plant' })) +
           (state === 'locked' ? `<span class="plot-price">${fmt(plotCost(i + 1))} xu</span>` : '') +
           (p.crop ? '<span class="plot-bar"><i></i></span>' : '');
       }

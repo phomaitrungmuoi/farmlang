@@ -209,7 +209,37 @@ export function mountHud(el, game) {
   };
 }
 
-/** Bảng cài đặt (B-19): bộ từ, thống kê từ vựng, chơi lại từ đầu (hỏi 2 lần). */
+// ---------- Đồ họa nhẹ (B-24): lưu ở key riêng của giao diện, không vào save game ----------
+const UI_KEY = 'farmlang-ui';
+const uiPrefs = () => { try { return JSON.parse(localStorage.getItem(UI_KEY)) ?? {}; } catch { return {}; } };
+const SLOW_FRAME_MS = 24; // khung hình trung vị chậm hơn mức này (dưới ~40 khung/giây) thì tự bật đồ họa nhẹ
+
+/** Bật/tắt đồ họa nhẹ; `remember` ghi lựa chọn của người chơi (lần sau không tự quyết nữa). */
+export function setLiteGraphics(on, remember = false) {
+  document.documentElement.classList.toggle('gfx-lite', on);
+  if (!remember) return;
+  try { localStorage.setItem(UI_KEY, JSON.stringify({ ...uiPrefs(), lite: on })); } catch { /* trình duyệt chặn lưu: chỉ áp dụng lần này */ }
+}
+
+/** Lúc vào game: theo lựa chọn đã lưu; chưa chọn thì bật trên màn cảm ứng, hoặc khi vài giây đầu khung hình chậm. */
+export function initLiteGraphics() {
+  const saved = uiPrefs().lite;
+  if (typeof saved === 'boolean') { setLiteGraphics(saved); return; }
+  if (matchMedia('(pointer: coarse)').matches) { setLiteGraphics(true); return; }
+  const gaps = [];
+  let last = 0;
+  const tick = (now) => {
+    if (document.visibilityState !== 'visible') return; // tab ẩn: không đo được
+    if (last) gaps.push(now - last);
+    last = now;
+    if (gaps.length < 120) { requestAnimationFrame(tick); return; }
+    gaps.sort((x, y) => x - y);
+    if (gaps[gaps.length >> 1] > SLOW_FRAME_MS && typeof uiPrefs().lite !== 'boolean') setLiteGraphics(true);
+  };
+  setTimeout(() => requestAnimationFrame(tick), 1500); // bỏ qua lúc trang mới tải
+}
+
+/** Bảng cài đặt (B-19): bộ từ, thống kê từ vựng, chơi lại từ đầu (hỏi 2 lần); đồ họa nhẹ (B-24). */
 export function openSettings(game) {
   let step = 0; // 0: bình thường, 1–2: đang hỏi lại trước khi chơi lại
   const panel = openPanel('Cài đặt');
@@ -232,10 +262,13 @@ export function openSettings(game) {
     panel.body.innerHTML = `<h3>Bộ từ vựng</h3><p class="empty-note">Câu hỏi lấy từ các bộ được chọn. Luôn giữ ít nhất 1 bộ.</p>
       <div class="deck-opts">${deckBoxes}</div>
       <div class="actions"><button class="btn" data-stats>Thống kê từ vựng</button></div>
+      <h3>Đồ họa</h3><label class="deck-opt"><input type="checkbox" data-lite${document.documentElement.classList.contains('gfx-lite') ? ' checked' : ''}> Đồ họa nhẹ</label>
+      <p class="empty-note">Bớt hiệu ứng trang trí cho game mượt hơn trên điện thoại.</p>
       <h3>Chơi lại</h3>${resetHTML}`;
   }
 
   panel.body.addEventListener('change', (e) => {
+    if (e.target.matches('[data-lite]')) { setLiteGraphics(e.target.checked, true); return; }
     const box = e.target.closest('[data-deck]');
     if (!box) return;
     const next = QUIZ.decks.filter((d) => (d === box.dataset.deck ? box.checked : getDecks().includes(d)));
