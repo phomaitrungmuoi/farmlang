@@ -456,7 +456,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - **Sửa `tests/sim.js`:** vườn đầy mà nhặt được cây bậc cao hơn cây kém nhất trong vườn thì nhổ cây kém nhất, bán đi, đặt cây mới vào chỗ đó.
 
   Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A số test và bảng `node tests/sim.js --hours 80` mới, để A chỉnh giá nâng cấp (A-09).
-- [ ] C-17 **Làm ngay** (main đang lỗi: `tests/game.test.js:231` gọi `setCatCompostThreshold` đã bỏ). Test theo Q22:
+- [r] C-17 **Làm ngay** (main đang lỗi: `tests/game.test.js:231` gọi `setCatCompostThreshold` đã bỏ). Test theo Q22:
   - **Bỏ:** test "hạt dưới ngưỡng đi thẳng vào thùng phân" và mọi chỗ gọi `setCatCompostThreshold`.
   - **Thêm:**
     - Hạt mèo nhặt vào túi; túi đầy thì vào kho.
@@ -602,3 +602,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [B] B-22: suối chảy thay băng chuyền (gợn sóng, bọt, bờ cỏ và đá, hạt nổi bập bềnh, hạt hết hạn chìm, có reduced-motion); thương nhân ban đêm (xe đèn lồng ở (590,650), không thêm collider; toast đến/đi; bảng 3 món đổi/mua, nút mờ ghi lý do; tự đóng khi thương nhân đi); sửa cỡ icon toast chung. Đã thử 1 lần đổi, 1 lần mua và 380px. 479 qua. Branch agent-b.
 - 2026-12-06 [A] Ghép B-22: dòng suối thay băng chuyền, thương nhân ban đêm. A thử trong trình duyệt: tới đêm thứ 3 thì gặp thương nhân, mua Hạt Hoa sen (−5.952 xu), đổi 5 Bồ công anh lấy 1 Cỏ ba lá, trời sáng thì xe ẩn, bảng đóng, có toast, không lỗi console. 479 qua, 0 hỏng. Push.
 - 2026-12-06 [A] Core theo Q22: mèo chỉ cất hạt vào túi rồi kho, hết chỗ thì ngừng nhặt (sự kiện `catsFull`); bỏ `setCatCompostThreshold` và `catCompostThreshold`. Main có test lỗi cho tới khi C-17 xong. Chưa push cho tới khi B-23 và C-17 xong. Giao B-23, C-17.
+- 2026-12-06 [C] C-17 xong (branch agent-c): bỏ test ngưỡng ủ của mèo; thêm 10 test Q22 (túi đầy → kho; túi và kho đầy → không nhặt, hạt còn trên băng chuyền, thùng phân không tăng, catsFull đúng 1 lần và báo lại sau khi nhặt rồi đầy lại; chồng cùng bậc dưới 99 vẫn nhặt được; save cũ bỏ catCompostThreshold). 488 test qua. src/ui/catshop.js (của B) vẫn gọi setCatCompostThreshold, đã báo A.
