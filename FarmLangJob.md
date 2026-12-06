@@ -425,6 +425,26 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: chơi được đền thờ (nâng cấp, hết tiền, tối đa); thùng ủ ở chỗ mới, mở được bằng E; test qua (trừ test của C-19 nếu C chưa xong). Chụp `.refs/b25-shrine.png` (bảng mở), `.refs/b25-compost.png` (chỗ mới) ở 1280×800 và 380px, báo A.
 
+- [ ] B-26 **Làm sau B-25.** Theo Q25. Chỉ là trang trí: không bấm được, không vào `game.state`, không lưu save, không cần core.
+  - **Người qua đường và thú vật:**
+    - Thỉnh thoảng (ngẫu nhiên, khoảng 20–40 giây một lượt) một nhân vật đi từ mép này sang mép kia thế giới rồi biến mất. Cùng lúc tối đa 2–3 nhân vật.
+    - Người dân: 3–4 kiểu tự vẽ, ví dụ bác nông dân gánh rổ, em bé chạy, bà cụ chống gậy, người đẩy xe. Không lấy nhân vật có bản quyền.
+    - Thú vật: 3–4 kiểu, ví dụ gà mẹ dắt gà con, đàn vịt, chó, thỏ. Đừng dùng mèo, để khỏi lẫn với mèo của người chơi.
+    - Đi theo vài tuyến cố định trên lối đất trống. Không xuyên hàng rào, nhà, quầy (theo `COLLIDERS`); không đi qua ruộng và vườn. Đi xuyên qua người chơi được (không va chạm). Tránh chỗ xe thương nhân (`MERCHANT_SPOT`).
+    - Ban đêm ít hơn hẳn, ví dụ chỉ thỉnh thoảng một người cầm đèn lồng.
+    - Tab ẩn thì không sinh thêm (lấy thời gian theo vòng vẽ), để khi quay lại không ùa ra một đám.
+  - **Dòng suối sinh động hơn** (`streamHTML`, lớp `.belt.stream`):
+    - Gợn nước chảy liên tục theo hướng dòng (phải sang trái, cùng hướng hạt).
+    - Thỉnh thoảng: cá nhảy lên rồi lặn, lá hoặc cánh hoa trôi, vòng sóng loang, lấp lánh nắng ban ngày, ánh trăng ban đêm.
+    - Hạt đang trôi có gợn nước nhẹ quanh.
+    - Hạt vẫn nổi rõ và nhặt dễ như cũ; hiệu ứng không che hạt.
+  - **Giữ không lag (B-24):**
+    - Hình vẽ sẵn bằng `bakeSVG`; chuyển động bằng CSS `transform`/`opacity` trên lớp compositor; không dùng CSS filter. Gỡ phần tử khỏi DOM khi đi khỏi màn.
+    - Đồ họa nhẹ: tối đa 1 nhân vật cùng lúc; tắt hiệu ứng phụ của suối (cá, lá, lấp lánh), giữ gợn nước chính.
+    - Đo bằng `/tmp/claude-1000/s/870798730297/scratchpad/perf-probe.js` ở 375×812, ở bờ suối và lúc có người đi qua, cả đồ họa thường và nhẹ: đứng yên p50 ≤ 3 ms, đang đi p50 ≤ 5 ms. Báo số trước/sau.
+
+  Xong khi: thấy người và thú đi qua lại, suối động hơn; đạt mục tiêu đo; test qua. Chụp `.refs/b26-walkers.png` và `.refs/b26-stream.png` (1280×800 và 380px), báo A kèm bảng số.
+
 ### Agent C — đợt 1 (M1)
 - [x] C-01 Bộ test đầy đủ trong `tests/run.js` (không dùng thư viện), gồm:
   - Tổng xác suất mỗi cấp 1–500 bằng 1. Cấp 500 cho #20 = 0,1% và nhóm Thường = 1%. Mỗi bậc từ #6 trở lên không giảm qua từng cấp.
@@ -602,6 +622,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - [Người dùng] Q22 Mèo nhặt hạt thì bỏ thẳng vào túi, túi đầy thì vào kho. Bỏ hẳn ngưỡng ủ phân của mèo (GDD có, người dùng bỏ). Túi và kho đều đầy thì mèo ngừng nhặt và báo cho người chơi. Người chơi tự nhặt vẫn theo GDD: túi, rồi kho, rồi thùng ủ. · Đã giao: A làm core, B-23, C-17.
 - [Người dùng] Q23 Bảo hiểm 12 phút cho hạt #9 trở lên (GDD: #8+). Hỏi lại khi ủ phân vẫn từ #8. Món bán của thương nhân theo bảng bảo hiểm nên giờ là #9–17. Mô phỏng 2 seed: cấp 500 sau 35–40 giờ, vẫn trong mục tiêu Q17. · Đã giao: A làm core, C-18, B-24 (sửa chữ #8).
 - [Người dùng] Q24 (2026-12-07, thêm mới, GDD không có): (1) Bậc bảo hiểm thấp nhất tăng 1 sau mỗi 100 cấp cây đại thụ: cấp 1–99 #9, 100–199 #10, …, cấp 500 #14 (`pityMinTier`). (2) Hạt hiếm cây tự thả trước khi tới hạn không đặt lại đồng hồ bảo hiểm, nên cứ đủ 12 phút là có 1 hạt bảo hiểm. (3) Đền thờ, tối đa 100 cấp: tỉ lệ ngày có thời tiết tăng đều từ 20% (cấp 0) lên 60% (cấp 100). Giá 2.000 × 1,087^cấp, tổng khoảng 96 triệu xu (người dùng chọn khoảng 100 triệu). (4) Dời thùng ủ phân tới trước lối đi từ suối vào vườn. Mô phỏng 60 giờ, 2 seed: cấp 500 sau 24–32 giờ (vườn) và 37–38 giờ (vườn + mèo). · Đã giao: A làm core, B-25, C-19.
+- [Người dùng] Q25 (2026-12-07, thêm mới): thỉnh thoảng có thú vật và người dân đi qua đi lại cho sinh động; dòng suối sinh động hơn. A chọn thêm: chỉ trang trí, không tương tác, không lưu; không dùng mèo (khỏi lẫn mèo người chơi); ban đêm ít hơn; đồ họa nhẹ thì bớt; giữ mục tiêu khung hình của B-24. · Đã giao: B-26.
 
 ## Nhật ký
 - 2026-12-06 [A] A-01, A-02: dựng repo local (main), config.js, odds.js, economy.js, game.js tạm, FarmLangJob.md. Chuyển tài liệu thiết kế cũ sang docs/GDD.md. Giao đợt 1 cho B và C.
@@ -683,3 +704,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [B] B-24: cảnh tĩnh (nền, hàng rào, đồ trang trí, quầy, kho, thùng ủ, cây đại thụ, xe thương nhân, bờ suối, ô đất không có hiệu ứng đột biến) vẽ sẵn thành <img> qua src/ui/bake.js, bóng đổ nằm trong ảnh. Phần động (tán cây, quầng sáng, khói, hơi, đèn) tách thành lớp ảnh riêng chạy bằng CSS animation trên compositor. Bỏ 60+ CSS drop-shadow; người chơi, hạt, mèo, thanh tiến độ có lớp riêng (will-change). Đồ họa nhẹ: tự bật trên màn cảm ứng hoặc khi khung hình chậm, có công tắc trong ⚙ (key farmlang-ui). Bảng cây đại thụ dùng PITY_MIN_TIER. Đo bằng chromium headless 375×812 trước/sau cùng công cụ: đứng yên 7,7–11 → 1,0–1,6 ms, đang đi 8,4–21,5 → 1,3–2,5 ms; CPU chậm 4 lần: khoảng 33 → 6 ms. 489 qua. Branch agent-b.
 - 2026-12-06 [A] Ghép B-24. A đo lại ở 375×812 gần cây đại thụ, trời Nắng vàng, đồ họa thường: đứng yên 16 → 1,3 ms, đang đi 16,7 → 1,9 ms. Đồ họa nhẹ tự bật khi màn cảm ứng: 1,0 / 1,2 ms. Số nút SVG 5.104 → 252, filter trong khung nhìn 61 → 0. 489 qua. Push.
 - 2026-12-07 [A] Người dùng thêm Q24: bảo hiểm +1 bậc mỗi 100 cấp, hạt hiếm tự ra không đặt lại đồng hồ, đền thờ tăng tỉ lệ thời tiết (tối đa 100 cấp, tổng khoảng 96 triệu xu), dời thùng ủ phân. Core (47702fe): `pityMinTier`, `weatherChance`, `shrineCost`, `SHRINE`, `state.shrine`, `upgradeShrine`, lỗi `shrine-max`. A tự kiểm 12 điểm qua. Test: 488 qua, 1 hỏng (tỉ lệ pityOdds, C-19 sửa). Chưa push. Giao B-25, C-19.
+- 2026-12-07 [A] Người dùng thêm Q25: người dân và thú vật thỉnh thoảng đi qua, suối sinh động hơn. Chỉ trang trí, không đụng core. Giao B-26, làm sau B-25.
