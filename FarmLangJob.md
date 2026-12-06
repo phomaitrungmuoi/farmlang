@@ -254,7 +254,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   - 7 chỗ hiện cây trưởng thành, mỗi chỗ có thanh chu kỳ 5 phút và số lượt còn lại.
   - Đặt cây từ túi vào vườn bằng `moveToFarm`. Nút "Thu hoạch tất cả": `check` → `askQuiz` → `harvestFarmAll`.
   - Tối đa 4 mèo đi lại trong vườn. Bấm mèo mở menu sờ/ôm/chải (`interactCat`, hiện thời gian chờ) kèm thanh thân thiết.
-- [r] B-15 **Làm ngay, trước B-09.** Theo lưu ý của B ở B-08, core đã thêm `spot` cho cây trong vườn (xem Hợp đồng module). Việc cần làm:
+- [x] B-15 **Làm ngay, trước B-09.** Theo lưu ý của B ở B-08, core đã thêm `spot` cho cây trong vườn (xem Hợp đồng module). Việc cần làm:
   - Đứng gần chỗ trống rồi bấm E: gọi `moveToFarm(id, { spot })` để cây vào đúng chỗ đó. Đặt từ biển "Vườn" thì bỏ `spot`.
   - Vẽ cây theo `p.spot` thay cho thứ tự trong mảng, để cây tàn rời vườn thì các cây khác không bị dồn chỗ.
 
@@ -313,7 +313,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   Nếu module UI cần DOM khi import thì báo A, không sửa `src/ui`. Test này giúp B-14 sửa bản đồ mà không chặn mất lối.
 
   Xong khi: test chạy trong `node tests/run.js`, báo A số test
-- [r] C-12 Test cho `spot` của cây trong vườn, viết trong tests/game.test.js:
+- [x] C-12 Test cho `spot` của cây trong vườn, viết trong tests/game.test.js:
   - Save cũ thiếu `spot` được xếp chỗ 0, 1, 2… theo thứ tự.
   - `moveToFarm(id, { spot })` đặt đúng chỗ. Chỗ đã có cây trả `spot-busy`; chỗ ngoài 0..6 hoặc không phải số nguyên trả `bad-spot`, và không trừ cây trong túi.
   - Bỏ `spot` thì cây vào chỗ trống đầu tiên.
@@ -373,3 +373,4 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - 2026-12-06 [A] Gộp agent-b (B-08 vườn), 378 test qua. A chơi thử: đi tới biển Vườn, đặt cây qua bảng (phím 1), thu hoạch tất cả qua câu hỏi (cây khổng lồ cho 4), không lỗi console. Core thêm `spot` cho cây trong vườn (`moveToFarm(id, { spot })`, lỗi `spot-busy`/`bad-spot`, save cũ tự xếp chỗ). Giao B-15 (UI dùng spot) và C-12 (test).
 - 2026-12-06 [B] B-15: garden.js vẽ cây theo p.spot. Đứng gần chỗ trống bấm E ("Đặt cây vào chỗ này") gọi moveToFarm(id, { spot }); đặt từ biển Vườn thì bỏ spot. Đã thử với game thật: đặt cây ở chỗ thứ 5 (spot 4) thì cây hiện đúng chỗ đó. Cho cây ở chỗ 0 tàn thì cây ở chỗ 1 và chỗ 4 đứng yên (vẽ ra -P--P--). 378 test qua.
 - 2026-12-06 [C] C-12: 14 test spot trong tests/game.test.js: save cũ thiếu spot xếp 0,1,2; save lẫn cũ/mới không đè chỗ; đặt đúng chỗ; spot-busy; bad-spot với -1, 7, 1.5, "2", NaN và túi không bị trừ; bỏ spot vào chỗ trống đầu tiên; cây tàn rời vườn, cây khác giữ spot, chỗ trống dùng lại được. Ghi chú: `spot: null` được coi như bỏ spot (do `??`). Test Q15 (đèn lồng) giờ đã qua sau khi gộp main. Tổng 392 qua, 0 hoãn.
+- 2026-12-06 [A] Gộp B-15 (vườn vẽ và đặt theo spot) và C-12 (14 test spot), 392 test qua. `{ spot: null }` được coi như không truyền spot, giữ nguyên.
