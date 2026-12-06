@@ -1,6 +1,6 @@
 # FarmLangJob
 
-Mốc hiện tại: **M2** (M1 xong 2026-12-06) · Link chơi: https://phomaitrungmuoi.github.io/farmlang/ · Repo: https://github.com/phomaitrungmuoi/farmlang
+Mốc hiện tại: **M3** (M1 xong 2026-12-06, M2 xong 2026-12-06) · Link chơi: https://phomaitrungmuoi.github.io/farmlang/ · Repo: https://github.com/phomaitrungmuoi/farmlang
 
 Luật chơi và mọi con số: `docs/GDD.md` (chỉ đọc, không ai sửa). File này là nơi duy nhất ghi task, trạng thái và quyết định.
 
@@ -275,7 +275,35 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - [x] B-16 **Sửa ngay, chặn việc đóng M2.** `.weather-banner` có `display: flex` nên thuộc tính `hidden` không ẩn được nó. Ngoài lúc thông báo đầu ngày, khung vẫn hiện thành một ô trắng rỗng khoảng 41×25px ở trên các ô đất (A thấy trên Pages ở 380px). Sửa sao cho `[hidden]` ẩn được khung, ví dụ thêm `.weather-banner[hidden] { display: none }`. Kiểm tra luôn các phần tử khác dùng `hidden` mà có đặt `display` trong CSS.
 
   Xong khi: ngoài 4 giây thông báo đầu ngày thì không thấy khung; trong 4 giây đó khung vẫn hiện đúng.
-- Dự kiến M3: nhà kho (`moveItem`, `upgradeStorage`, mèo trong kho) · nhân vật 5 ô trang phục và shop 125 món · cài đặt (`setDecks`, nút mở `openVocabStats`, chơi lại bằng `reset`) · hoàn thiện.
+
+### Agent B — đợt 3 (M3)
+Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 → B-18 → B-19.
+
+- [ ] B-17 Nhà kho · GDD: "Túi đồ và nhà kho"
+  - Đứng gần nhà kho bấm E, mở bảng hai cột: Túi (n/30) và Kho (n/sức chứa). Mèo trong kho hiện ở cột Kho và chiếm ô.
+  - Chọn một ô rồi bấm Cất 1 / Cất hết (túi → kho) hoặc Lấy 1 / Lấy hết (kho → túi), gọi `moveItem(stackId, 'storage' | 'bag', count)`. Đồ cùng loại tự xếp chồng. Túi hoặc kho đầy thì hiện lỗi theo `ERROR_TEXT`.
+  - Nút nâng cấp kho: +50 ô, giá `storageUpgradeCost(k)` (5.000, 10.000, 20.000…), gọi `upgradeStorage`.
+
+  Xong khi: với game thật, chuyển đồ được cả hai chiều và xếp chồng đúng; nâng kho trừ 5.000 rồi 10.000; mèo trong kho chiếm ô; ở 380px vẫn dùng được.
+
+- [ ] B-18 Trang phục · GDD: "Shop trang phục" · Phụ thuộc: B-17
+  - Quầy Trang phục bỏ nhãn "Sắp có". Bảng có 5 thẻ: Tóc, Nón, Áo, Quần/váy, Kính. Mỗi thẻ 25 món theo `CLOTHING` (src/data/clothing.js) và `CLOTHING_PRICES`.
+  - Món chưa có hiện giá, mua bằng `buyClothing(id)` với id dạng `hair-3`. Món đã có hiện "Mặc" hoặc "Đang mặc", gọi `equip(slot, id)`. Có nút "Bỏ" để tháo, gọi `equip(slot, null)`.
+  - Trong bảng có hình nhân vật lớn mặc thử món đang chọn trước khi mua.
+  - Nhân vật ngoài map vẽ theo lớp đủ 5 ô ở cả 4 hướng. Mỗi món một hình riêng, nhận ra được theo tên trong GDD, ví dụ nón lá, mũ tai mèo, áo bà ba, áo dài, kính 3D, quần yếm làm vườn. Hướng nghiêng và hướng sau được vẽ đơn giản hơn nhưng phải cùng màu và dáng.
+  - Đội nón vẫn thấy tóc lộ ra.
+  - Hàng 21–25 mang chủ đề đột biến, có hiệu ứng riêng: sương, ánh vàng, lửa, pha lê, sao.
+
+  Xong khi: `assets/preview.html` hiện đủ 125 món mặc trên nhân vật (hướng trước, có nhãn tên); mua, mặc, tháo chạy đúng với game thật. Chụp `.refs/b18-clothes.png` (preview) và `.refs/b18-game.png` (nhân vật mặc đồ ngoài map), báo A để chuyển người dùng duyệt.
+
+- [ ] B-19 Cài đặt, thống kê, quay lại sau khi vắng · Phụ thuộc: B-18
+  - Nút bánh răng trên HUD mở bảng cài đặt:
+    - Chọn bộ từ A1, A2, B1, B2 (`getDecks` / `setDecks`), luôn còn ít nhất 1 bộ.
+    - Nút "Thống kê từ vựng" gọi `openVocabStats()`.
+    - Nút "Chơi lại từ đầu" gọi `game.reset()`. Phải hỏi lại 2 lần và nói rõ là mất hết tiến độ.
+  - Quay lại sau khi vắng: `mountUI` nhận thêm `offlineMs` (A đã truyền từ main.js). Nếu vắng từ 1 phút trở lên thì hiện bảng tóm tắt, ví dụ "Bạn vắng 2 giờ 15 phút · 3 ô đất đã chín · vườn có 2 cây cho nông sản". Ghi rõ khi bị giới hạn 12 giờ.
+
+  Xong khi: đổi bộ từ thì câu hỏi sau dùng bộ mới; chơi lại về save mới; đóng tab hơn 1 phút rồi mở lại thì thấy bảng tóm tắt.
 
 ### Agent C — đợt 1 (M1)
 - [x] C-01 Bộ test đầy đủ trong `tests/run.js` (không dùng thư viện), gồm:
@@ -323,6 +351,18 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   - Cây tàn rời vườn thì các cây khác giữ nguyên `spot`.
 
   Xong khi: test chạy trong `node tests/run.js`, báo A số test
+- [ ] C-13 Test lõi cho nhà kho và trang phục (M3), viết trong tests/game.test.js:
+  - Nhà kho:
+    - `moveItem` chạy cả hai chiều, xếp chồng đúng loại + bậc + bộ đột biến, tối đa 99 mỗi ô.
+    - Chuyển một phần (`count`). Đích đầy thì trả `storage-full` hoặc `bag-full` và không mất đồ.
+    - Mèo trong kho chiếm ô.
+    - `upgradeStorage` trừ 5.000 × 2^k và thêm 50 ô; thiếu tiền trả `no-money`.
+  - Trang phục:
+    - `buyClothing` trừ đúng giá theo hàng; mua lại trả `owned`; thiếu tiền trả `no-money`; id lạ trả lỗi.
+    - `equip` món đã có; món chưa có trả `not-owned`; `equip(slot, null)` tháo được; món sai ô bị từ chối.
+  - Kiểm tra lại `src/data/clothing.js` đủ 125 tên khớp GDD.
+
+  Xong khi: test chạy trong `node tests/run.js`, báo A số test và lỗi core nếu có (không sửa src/core).
 
 ## Câu hỏi mở
 - [A] Q0 Chưa có quyền GitHub (token `gh` hết hạn, repo `farmlang` chưa có) · Trả lời: xong. Người dùng đã đăng nhập lại; A tạo repo public, push main, bật Pages (build ok, HTTP 200).
@@ -387,3 +427,4 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - 2026-12-06 [B] B-12: plantBody/plantSVG(tier, stage, mutations, extraFilter) trong flora.js vẽ đột biến lên hình cây ở ô đất, túi, kho, vườn và bảng bón phân. Khổng lồ: cây to 1,28 lần, được vượt khung. Sương giá: bông tuyết và viền băng. Hoàng kim: ánh vàng kèm lấp lánh. Huỳnh quang: quầng xanh vàng, mờ ban ngày, sáng và nhấp nháy khi .night. Hỏa diễm: lửa lay động. Pha lê: trong và có mặt cắt. Tinh vân: tím kèm sao. Băng Hỏa: vòng nửa xanh nửa cam. Cây tàn vẫn xám. Thời tiết trong src/ui/weather.js: 7 lớp phủ CSS (mưa phù sa, sương muối, nắng vàng, cực quang, hạn hán, mưa đá, mưa sao băng), ẩn bớt hạt ở 380px. Sự kiện dayChanged hiện bảng "Ngày N · thời tiết · dễ ra đột biến gì" trong 4 giây. Ngày/đêm theo đồng hồ đã có từ B-14. preview.html có thêm 2 cây × 7 đột biến + Băng Hỏa, một hàng ban đêm, và 7 ô thời tiết. Đã thử với game thật: sang ngày ra Sương muối thì có bảng và lớp sương; ô có cây frost hiện bông tuyết; cây gold trong vườn lấp lánh; không lỗi console. 392 test qua. Ảnh: `.refs/b12-mutations.png`, `.refs/b12-weather.png`, `.refs/b12-game.png`.
 - 2026-12-06 [A] Gộp agent-b (B-12), 392 test qua, Pages build 197f676. A chơi thử M2 trên Pages, bắt đầu từ save mới: nhặt hạt bằng E, trồng qua câu hỏi (+3 xu), thu hoạch, bán (+18 xu), nâng cây 1→2 (−51), mua hộp mèo (−2.000, mèo vào vườn), đặt cây vào vườn, vuốt ve mèo (5/100, chờ 10:00), ủ phân ra gói Hoàng kim, bón cho cây trong vườn, mở ô 5 (−500), sang ngày 3 trời Hạn hán. Ở 380px không tràn, save giữ sau khi tải lại, không lỗi console. Lỗi tìm thấy: khung thông báo thời tiết không ẩn được (B-16).
 - 2026-12-06 [B] B-16: thêm luật chung `[hidden] { display: none !important; }` ở đầu styles/main.css, nên mọi phần tử dùng hidden đều ẩn được dù CSS đặt display. Rà các chỗ dùng hidden: chỉ có .weather-banner (display:flex, là lỗi này) và .prompt (không đặt display). Đã thử: lúc thường khung thông báo 0×0 (display none); sang ngày mới hiện 127×70; hết 4 giây ẩn lại 0×0. 392 test qua.
+- 2026-12-06 [A] Gộp B-16 ([hidden] luôn ẩn), Pages build ec4d40f. Kiểm tra trên Pages: khung thời tiết ẩn đúng, đầu ngày hiện 4 giây rồi ẩn. **M2 xong.** Mở M3: B-17 nhà kho, B-18 trang phục, B-19 cài đặt và tóm tắt khi quay lại (main.js truyền `offlineMs` vào mountUI), C-13 test nhà kho và trang phục. A-08 cân bằng làm sau playtest M3.
