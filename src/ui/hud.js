@@ -9,6 +9,7 @@ import { CAT_INFO } from '../data/cats.js';
 import { PLANTS } from '../data/plants.js';
 import { MUTATION_INFO, FROSTFIRE_LABEL } from '../data/mutations.js';
 import { WEATHER_INFO } from '../data/weathers.js';
+import { rarityOf } from '../data/rarity.js';
 import { getDecks, setDecks, openVocabStats } from '../vocab/quiz.js';
 
 const GEAR = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.4.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.7v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg>';
@@ -17,7 +18,7 @@ const GEAR = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
 export function itemName(item) {
   const p = PLANTS[item.tier - 1];
   switch (item.kind) {
-    case 'seed': return `Hạt ${p.name}`;
+    case 'seed': return `Hạt ${p.name} · ${rarityOf(item.tier).name}`;
     case 'plant': return p.name;
     case 'produce': return p.produce;
     case 'withered': return `${p.name} (đã tàn)`;

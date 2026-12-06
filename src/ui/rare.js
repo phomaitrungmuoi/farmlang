@@ -3,6 +3,7 @@
 import { seedSVG } from './sprites.js';
 import { toast, fmt } from './widgets.js';
 import { tierOdds } from '../core/odds.js';
+import { rarityOf } from '../data/rarity.js';
 import { PLANTS } from '../data/plants.js';
 
 const FULLSCREEN_MS = 4500;
@@ -52,7 +53,7 @@ function showFullscreen(tier, level) {
   el.setAttribute('aria-label', 'Đóng thông báo');
   el.innerHTML = `<div class="burst"></div><div class="big-seed">${seedSVG(tier)}</div><h2></h2><p></p><p><small>Bấm để đóng</small></p>`;
   el.querySelector('h2').textContent = `Hạt giống ${PLANTS[tier - 1].name}!`;
-  el.querySelector('p').textContent = `Bậc #${tier} · khoảng 1 trên ${fmt(1 / odds)} hạt ở cấp ${level}`;
+  el.querySelector('p').textContent = `${rarityOf(tier).name} · bậc #${tier} · khoảng 1 trên ${fmt(1 / odds)} hạt ở cấp ${level}`;
   const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 400); };
   el.addEventListener('click', close);
   setTimeout(close, FULLSCREEN_MS);
@@ -71,7 +72,7 @@ export function mountRare(game, { seedEl } = {}) {
   return game.on('rareSeed', ({ seed, tier, level }) => {
     seedEl?.(seed.id)?.classList.add('glow');
     if (level === 'glow') return;
-    toast(`Hạt giống ${PLANTS[tier - 1].name} đã xuất hiện`, 'rare', seedSVG(tier));
+    toast(`Hạt giống ${PLANTS[tier - 1].name} (${rarityOf(tier).name}) đã xuất hiện`, 'rare', seedSVG(tier));
     if (level === 'fullscreen') {
       showFullscreen(tier, game.state.tree.level);
       playChime();
