@@ -3,7 +3,7 @@
 import { buildWorld, WORLD, PLAYER_START, BELT, COMPOST, SHED, TREE, PITY_SIGN, STALLS, COLLIDERS, plotRect } from './world.js';
 import { characterSVG, createInput, step } from './player.js';
 import { plotSVG, seedSVG } from './sprites.js';
-import { mountHud, openBag, slotHTML, itemName } from './hud.js';
+import { mountHud, openBag, openStorage, slotHTML, itemName } from './hud.js';
 import { mountRare } from './rare.js';
 import { mountGarden } from './garden.js';
 import { mountCompost } from './compost.js';
@@ -181,7 +181,7 @@ export function mountUI(root, { game, askQuiz }) {
       act: () => (s.id === 'sell' ? openBag(game, { sell: true }) : s.id === 'upgrade' ? openUpgradePanel() : s.id === 'cat' ? openCatShop() : toast(ERROR_TEXT['not-implemented'])),
     })),
     { el: ui.compost, rect: COLLIDERS[0], label: 'Thùng ủ phân · ủ và bón phân', act: openCompost },
-    { el: ui.shed, rect: { x: SHED.x + 6, y: SHED.y + 108, w: SHED.w - 14, h: 96 }, label: 'Nhà kho', act: () => toast(ERROR_TEXT['not-implemented']) },
+    { el: ui.shed, rect: { x: SHED.x + 6, y: SHED.y + 108, w: SHED.w - 14, h: 96 }, label: 'Nhà kho · cất và lấy đồ', act: () => openStorage(game) },
     { el: ui.tree, rect: { x: TREE.x + 118, y: TREE.y + 300, w: 112, h: 97 }, label: 'Cây đại thụ', act: openTreePanel },
     { el: ui.pity, rect: { x: PITY_SIGN.x - 50, y: PITY_SIGN.y - 14, w: 100, h: 14 }, label: 'Cây đại thụ', act: openTreePanel },
   ];
