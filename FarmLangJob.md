@@ -259,7 +259,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   - Vẽ cây theo `p.spot` thay cho thứ tự trong mảng, để cây tàn rời vườn thì các cây khác không bị dồn chỗ.
 
   Xong khi: đặt cây vào chỗ thứ 5 thì cây hiện ở chỗ thứ 5; một cây tàn thì các cây còn lại đứng yên.
-- [r] B-09 Quầy bán và Nâng cấp cây: bỏ nhãn "Sắp có". Bảng nâng cấp hiện cấp, giá (`upgradeCost`), nút nâng, và bảng xác suất của cấp hiện tại cạnh cấp kế tiếp (`tierOdds`) · Phụ thuộc: B-07 · Xong khi: nâng cấp trừ đúng tiền, bảng xác suất đổi theo cấp
+- [x] B-09 Quầy bán và Nâng cấp cây: bỏ nhãn "Sắp có". Bảng nâng cấp hiện cấp, giá (`upgradeCost`), nút nâng, và bảng xác suất của cấp hiện tại cạnh cấp kế tiếp (`tierOdds`) · Phụ thuộc: B-07 · Xong khi: nâng cấp trừ đúng tiền, bảng xác suất đổi theo cấp
 - [ ] B-10 Thùng ủ phân và phân bón · Phụ thuộc: B-07 · Xong khi: ủ đủ 100 hạt ra gói, bón được cho cả 3 loại mục tiêu
   - Bấm thùng mở bảng chọn hạt hoặc cây tàn để ủ (`compost`; gặp `need-confirm` thì hỏi xác nhận).
   - Hiệu ứng khi có sự kiện `fertilizerMade`.
@@ -338,6 +338,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - [Người dùng] Q13 Xếp chồng hạt và cây? · Trả lời: người dùng xác nhận "hạt giống cùng loại cùng mutation hoặc không mutation có thể stack chung với nhau". Core đã làm vậy: cùng loại + bậc + bộ đột biến (không phân biệt thứ tự) thì chung một ô, tối đa 99. Theo GDD, hạt chưa có đột biến (đột biến tung khi cây lớn xong), nên mọi hạt cùng bậc đều chung ô.
 - [Người dùng] Q14 Điều khiển bằng bấm chuột hay nhân vật đi lại? · Trả lời: người dùng yêu cầu "game dạng có nhân vật di chuyển tương tác, chứ k phải click". A chọn điều khiển: máy tính dùng WASD/mũi tên + E/Space; điện thoại dùng điều khiển ảo + nút hành động. Các bảng vẫn bấm được. Task B-13.
 - [C] Q15 Đi xuyên đèn lồng khi máy giật: `step` trong src/ui/player.js nhảy thẳng tới vị trí mới, mà app.js cho một bước dài tới 0,05 giây (16px). Hộp chân cao 10px, nên vật mỏng hơn 6px bị đi xuyên theo chiều dọc: 3 đèn lồng (va chạm 8×6) ở (1062,294), (1268,144), (466,764). Ở 60 khung hình/giây thì không xuyên. Gợi ý cho B: chia bước trong `step` thành các đoạn ≤ 8px, hoặc cho va chạm đèn lồng sâu ít nhất 8px. Test C-11 đang hoãn đúng trường hợp này; B sửa xong test tự chuyển sang qua. · Trả lời:  · Trả lời (A): lỗi thật, B sửa trong lúc làm B-14 (chia nhỏ bước trong `step`, mỗi đoạn ≤ 8px). Sửa xong thì test hoãn trong tests/world.test.js phải tự chuyển sang qua. · Đã sửa (B, 2026-12-06): `step` chia đoạn ≤ 8px, test hết hoãn.
+- [B] Q16 Ở cấp 201, #20 Hoa Ưu Đàm (0,00185%) dễ ra hơn #19 Tuyết liên (0,00172%), có phải lỗi? · Trả lời (A): không phải lỗi, đúng GDD. #20 = P_Quý·r^14 gom cả phần đuôi, #19 = P_Quý·(1−r)·r^13, nên #20 ≥ #19 khi r ≥ 0,5. GDD ghi rõ: ở cấp 1 hai bậc bằng nhau, ở cấp 500 #20 đạt 0,1% (khi đó #19 là 0,064%). Giữ nguyên, đã báo người dùng.
 
 ## Nhật ký
 - 2026-12-06 [A] A-01, A-02: dựng repo local (main), config.js, odds.js, economy.js, game.js tạm, FarmLangJob.md. Chuyển tài liệu thiết kế cũ sang docs/GDD.md. Giao đợt 1 cho B và C.
@@ -375,3 +376,4 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
 - 2026-12-06 [C] C-12: 14 test spot trong tests/game.test.js: save cũ thiếu spot xếp 0,1,2; save lẫn cũ/mới không đè chỗ; đặt đúng chỗ; spot-busy; bad-spot với -1, 7, 1.5, "2", NaN và túi không bị trừ; bỏ spot vào chỗ trống đầu tiên; cây tàn rời vườn, cây khác giữ spot, chỗ trống dùng lại được. Ghi chú: `spot: null` được coi như bỏ spot (do `??`). Test Q15 (đèn lồng) giờ đã qua sau khi gộp main. Tổng 392 qua, 0 hoãn.
 - 2026-12-06 [A] Gộp B-15 (vườn vẽ và đặt theo spot) và C-12 (14 test spot), 392 test qua. `{ spot: null }` được coi như không truyền spot, giữ nguyên.
 - 2026-12-06 [B] B-09: quầy Nâng cấp cây bỏ nhãn "Sắp có" (quầy bán vốn đã mở), bấm E mở bảng nâng cấp. Bảng hiện cấp hiện tại → cấp sau, giá (upgradeCost), số xu đang có, nút nâng (mờ khi thiếu tiền hoặc đã cấp 500), và bảng xác suất 20 hạt của cấp này cạnh cấp sau (tierOdds), có ▲/▼ khi số hiện ra đổi. Nâng xong bảng tự vẽ lại. Đã thử với game thật: cấp 1→2 trừ 51 xu, cấp 201→202 trừ 1.772 xu, bảng đổi theo cấp. 392 test qua. Ảnh: `.refs/b09-380.png`.
+- 2026-12-06 [A] Gộp agent-b (B-09 quầy nâng cấp cây), 392 test qua. Trả lời Q16: #20 ≥ #19 là đúng GDD.
