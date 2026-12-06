@@ -39,7 +39,9 @@ const item = (id, kind, tier, count = 1, mutations = []) => ({ id, kind, tier, m
 // n ô đầy, mỗi ô một bộ đột biến giả khác nhau nên không chồng được với gì
 const fullList = (n, startId) => Array.from({ length: n }, (_, i) => item(startId + i, 'produce', 20, STACK_MAX, [`x${i}`]));
 const snapshot = () => JSON.stringify(game.state);
-const farmPlant = (id, tier, mutations = [], cycleMs = 0, harvestsLeft = FARM.harvests) => ({ id, tier, mutations, harvestsLeft, cycleMs });
+const total = (kind, tier) => [...game.state.bag, ...game.state.storage.items]
+  .filter((x) => x.kind === kind && x.tier === tier).reduce((a, x) => a + x.count, 0);
+const farmPlant = (id, tier, mutations = [], cycleMs = 0) => ({ id, tier, mutations, cycleMs });
 const cat = (id, type, affection = 0) => ({ id, type, affection, cooldowns: { pet: 0, hug: 0, brush: 0 }, pickMs: 0 });
 const beltOf = (...tiers) => tiers.map((tier, i) => ({ id: i + 1, tier, ageMs: 1000 * i }));
 // spawnMs âm: cây đại thụ chưa thả hạt mới trong lúc thử mèo
@@ -187,14 +189,30 @@ loadWith({ farm: { plants: [farmPlant(1, 10), farmPlant(2, 10, ['giant'])], cats
   const r = game.harvestFarmAll({ firstTry: true });
   const counts = r.items.map((x) => x.count).sort();
   check('mỗi lượt 3 nông sản, Khổng lồ 4, không tích lũy', r.ok && counts.join() === '3,4');
-  check('thu xong: đồng hồ về 0, còn 49 lượt', game.state.farm.plants.every((p) => p.cycleMs === 0 && p.harvestsLeft === FARM.harvests - 1));
+  check('thu xong: đồng hồ về 0', game.state.farm.plants.every((p) => p.cycleMs === 0));
   check('Thu hoạch tất cả có thưởng câu hỏi', game.state.money === 3);
 }
 
-loadWith({ farm: { plants: [farmPlant(1, 4, [], FARM.cycleMs, 1)], cats: [] } });
-game.harvestFarmAll({});
-check('hết 50 lượt → cây tàn rời trại, vào túi', game.state.farm.plants.length === 0 &&
-  game.state.bag.some((x) => x.kind === 'withered' && x.tier === 4));
+// Q18: cây trong vườn thu vô hạn. Thu quá 50 lượt cũ (60 lượt) mà cây vẫn còn
+loadWith({ farm: { plants: [farmPlant(1, 4)], cats: [] } });
+{
+  let got = 0;
+  for (let k = 0; k < 60; k++) {
+    game.advance(FARM.cycleMs, true);
+    got += game.harvestFarmAll({}).ok ? 1 : 0;
+  }
+  check('thu 60 lượt: lượt nào cũng được, cây không tàn', got === 60 && game.state.farm.plants.length === 1 &&
+    !game.state.bag.some((x) => x.kind === 'withered'));
+  check('thu 60 lượt: đủ 180 nông sản', total('produce', 4) === 180, total('produce', 4));
+}
+{
+  const r = loadWith({ farm: { plants: [{ ...farmPlant(1, 4), harvestsLeft: 1 }], cats: [] } });
+  check('save cũ còn harvestsLeft → load được, field bị bỏ', r.ok && game.state.farm.plants.length === 1 &&
+    !('harvestsLeft' in game.state.farm.plants[0]));
+  game.advance(FARM.cycleMs, true);
+  game.harvestFarmAll({});
+  check('save cũ harvestsLeft 1: thu xong cây vẫn còn', game.state.farm.plants.length === 1);
+}
 
 loadWith({ bag: [item(10, 'plant', 3, 1)], farm: { plants: Array.from({ length: FARM.maxPlants }, (_, i) => farmPlant(i + 1, 1)), cats: [] } });
 check('trại tối đa 7 cây → farm-full', game.moveToFarm(10).error === 'farm-full');
@@ -306,21 +324,46 @@ game.moveToFarm(10, {});
 check('bỏ spot lần nữa → chỗ trống kế tiếp (4)', game.state.farm.plants.at(-1).spot === 4);
 
 loadWith({ farm: { plants: [
-  { ...farmPlant(1, 2, [], FARM.cycleMs, 5), spot: 0 },
-  { ...farmPlant(2, 3, [], FARM.cycleMs, 1), spot: 2 },
-  { ...farmPlant(3, 4, [], FARM.cycleMs, 5), spot: 6 },
+  { ...farmPlant(1, 2), spot: 0 },
+  { ...farmPlant(2, 3, ['frost', 'giant']), spot: 2 },
+  { ...farmPlant(3, 4), spot: 6 },
 ], cats: [] } });
-game.harvestFarmAll({});
-check('cây tàn rời vườn, cây khác giữ nguyên spot', spots() === '1:0 3:6', spots());
+{
+  const r = game.uprootFarm(2);
+  check('nhổ cây rời vườn, cây khác giữ nguyên spot', r.ok && spots() === '1:0 3:6', spots());
+  check('uprootFarm: trả đúng bậc và đột biến', r.item?.kind === 'plant' && r.item.tier === 3 &&
+    [...r.item.mutations].sort().join() === 'frost,giant');
+  check('uprootFarm: cây vào túi, giữ bậc và đột biến', game.state.bag.some((x) => x.kind === 'plant' && x.tier === 3 &&
+    [...x.mutations].sort().join() === 'frost,giant' && x.count === 1));
+  check('uprootFarm: id lạ → not-found, vườn không đổi', game.uprootFarm(999).error === 'not-found' && spots() === '1:0 3:6');
+  check('uprootFarm: nhổ lại cây đã nhổ → not-found', game.uprootFarm(2).error === 'not-found');
+}
 {
   const res = loadWith({ bag: [item(10, 'plant', 5, 1)], farm: { plants: [{ ...farmPlant(1, 2), spot: 0 }, { ...farmPlant(3, 4), spot: 6 }], cats: [] } });
   game.moveToFarm(10);
-  check('chỗ của cây tàn dùng lại được (vào chỗ 1)', res.ok && game.state.farm.plants.at(-1).spot === 1);
+  check('chỗ trống sau khi nhổ dùng lại được (vào chỗ 1)', res.ok && game.state.farm.plants.at(-1).spot === 1);
+}
+loadWith({ bag: [item(10, 'plant', 7, 1)], farm: { plants: [{ ...farmPlant(1, 2), spot: 0 }, { ...farmPlant(2, 4), spot: 1 }], cats: [] } });
+{
+  game.uprootFarm(1);
+  const r = game.moveToFarm(10, { spot: 0 });
+  check('nhổ cây rồi đặt cây khác đúng chỗ vừa nhổ', r.ok && game.state.farm.plants.find((p) => p.tier === 7)?.spot === 0);
+}
+loadWith({ bag: fullList(BAG_SLOTS, 100), farm: { plants: [{ ...farmPlant(1, 6, ['gold']), spot: 4 }], cats: [] } });
+{
+  const r = game.uprootFarm(1);
+  check('uprootFarm: túi đầy → cây vào kho', r.ok && game.state.farm.plants.length === 0 &&
+    game.state.storage.items.some((x) => x.kind === 'plant' && x.tier === 6 && x.mutations.join() === 'gold'));
+}
+loadWith({ bag: fullList(BAG_SLOTS, 100), storage: { upgrades: 0, items: fullList(STORAGE.slots, 200) },
+  farm: { plants: [{ ...farmPlant(1, 6), spot: 4 }], cats: [] } });
+{
+  const before = snapshot();
+  const r = game.uprootFarm(1);
+  check('uprootFarm: túi và kho đầy → bag-full, cây vẫn trong vườn, state không đổi', r.error === 'bag-full' && snapshot() === before);
 }
 // ---------- nhà kho (M3) ----------
 
-const total = (kind, tier) => [...game.state.bag, ...game.state.storage.items]
-  .filter((x) => x.kind === kind && x.tier === tier).reduce((a, x) => a + x.count, 0);
 
 loadWith({
   bag: [item(10, 'seed', 3, 60), item(11, 'plant', 5, 2, ['gold'])],

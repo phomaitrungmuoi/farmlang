@@ -93,8 +93,9 @@ check('thông báo: #6 viền sáng, #9 góc màn hình, #15 toàn màn hình',
 check('ngày game 15 phút', DAY_MS === 15 * 60_000);
 
 // --- Giá nâng cấp ---
-const UPGRADE_TABLE = [[2, 51, 51], [51, 122, 4072], [101, 298, 14008], [201, 1772, 97403],
-  [301, 10551, 593903], [401, 62818, 3549855], [500, 367376, 20774347]];
+// growth 1,026 thay cho 1,018 của GDD: người dùng chọn cấp 500 sau khoảng 30–40 giờ (Q17, A-09)
+const UPGRADE_TABLE = [[2, 51, 51], [51, 180, 5148], [101, 651, 23724], [201, 8481, 332699],
+  [301, 110453, 4356687], [401, 1438515, 56764034], [500, 18260095, 720569466]];
 {
   const spent = [0, 0];
   for (let n = 1; n < MAX_TREE_LEVEL; n++) spent[n + 1] = spent[n] + upgradeCost(n);
@@ -103,7 +104,7 @@ const UPGRADE_TABLE = [[2, 51, 51], [51, 122, 4072], [101, 298, 14008], [201, 17
     // GDD cộng giá chưa làm tròn, game trừ giá đã làm tròn (Q11): chênh vài xu.
     check(`tổng đã tiêu tới cấp ${to} ≈ ${total}`, Math.abs(spent[to] - total) <= 5, `thực tế ${spent[to]}`);
   }
-  check('1 → 500 gần bằng 29 cây Hoa Ưu Đàm', Math.round(spent[500] / plantBasePrice(20)) === 29);
+  check('1 → 500 gần bằng 1.017 cây Hoa Ưu Đàm', Math.round(spent[500] / plantBasePrice(20)) === 1017);
 }
 
 // --- Ô đất và thời gian lớn ---
@@ -180,11 +181,11 @@ PRICE_TABLE.forEach(([plant, produce], i) => {
 check('plantPrice/producePrice không đột biến = giá gốc', plantPrice(7) === 340 && producePrice(7) === 6);
 
 // --- Trại cá nhân ---
-check('trại: 7 cây, 4 mèo, 5 phút, 50 lượt, 3 nông sản (Khổng lồ 4)',
+check('trại: 7 cây, 4 mèo, 5 phút, 3 nông sản (Khổng lồ 4)',
   FARM.maxPlants === 7 && FARM.maxCats === 4 && FARM.cycleMs === 5 * 60_000 &&
-  FARM.harvests === 50 && FARM.yield === 3 && FARM.giantYield === 4);
+  FARM.yield === 3 && FARM.giantYield === 4);
 check('trại: hòa vốn sau 20 lượt (1/60 giá cây)', near(20 * FARM.yield / 60, 1));
-check('trại: 50 lượt ≈ 2,5 lần giá bán', near(FARM.harvests * FARM.yield / 60, 2.5));
+check('trại: thu vô hạn, không còn FARM.harvests (Q18)', !('harvests' in FARM));
 
 // --- Mèo ---
 const CAT_TABLE = [['tabby', 0.30, 2, 12], ['black', 0.20, 3, 12], ['calico', 0.15, 4, 10], ['british', 0.10, 5, 10],
