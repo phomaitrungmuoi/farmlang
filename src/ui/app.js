@@ -10,6 +10,7 @@ import { mountCompost } from './compost.js';
 import { mountCats } from './catshop.js';
 import { mountWeather } from './weather.js';
 import { openWardrobe } from './wardrobe.js';
+import { mountMerchant } from './merchant.js';
 import { toast, openPanel, mmss, fmt } from './widgets.js';
 import { ERROR_TEXT } from '../core/game.js';
 import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START, MAX_TREE_LEVEL, OFFLINE_CAP_MS, FARM } from '../core/config.js';
@@ -153,6 +154,7 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
     return el;
   })();
   const { openCatShop } = mountCats({ game, failed, seedEl: seedElFor, catNode: garden.catNode });
+  const merchant = mountMerchant({ world: ui.world, game, failed });
 
   // ---------- Mèo nhặt hạt (B-21): sau dấu chân, hạt bay tới chỗ nó vào; chỗ nhận nảy nhẹ ----------
   let catNoteAt = -Infinity;
@@ -285,6 +287,8 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
     game.state.plots.forEach((_, i) => consider(() => plotTarget(i), plotRect(i)));
     for (const t of fixedTargets) consider(() => t, t.rect);
     for (const [make, rect] of garden.targets()) consider(make, rect);
+    const m = merchant.target();
+    if (m) consider(() => m, m.rect);
     return best && best();
   }
 

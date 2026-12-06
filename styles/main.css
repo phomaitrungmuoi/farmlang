@@ -515,7 +515,8 @@ svg { display: block; }
 }
 .toast.error { background: #ffd9cc; }
 .toast.rare { background: linear-gradient(90deg, #efe2ff, #fff3c4); display: flex; align-items: center; gap: 8px; }
-.toast.rare svg { width: 34px; height: 34px; flex: none; }
+.toast.rare svg, .toast > svg { width: 34px; height: 34px; flex: none; }
+.toast:has(> svg) { display: flex; align-items: center; gap: 8px; }
 .toast.out { opacity: 0; transform: translateY(-6px); transition: .3s; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
 
@@ -617,3 +618,21 @@ svg { display: block; }
 .hud-bag.got, .prop.got > svg { animation: got .4s ease-out; }
 @keyframes got { 40% { transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { .seed-fly { transition: none; } .hud-bag.got, .prop.got > svg { animation: none; } }
+
+/* ---------- Thương nhân ban đêm (B-22) ---------- */
+.merchant svg { width: 100%; height: 100%; overflow: visible; }
+.merchant-glow { transform-box: fill-box; transform-origin: center; animation: pulse 2.2s ease-in-out infinite; }
+.deals { display: flex; flex-direction: column; gap: 8px; }
+.deal { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 6px 8px; border: 2px solid var(--line); border-radius: 12px; background: #fff8e6; }
+.deal-pics { display: flex; align-items: center; gap: 2px; }
+.deal-pics svg { width: 40px; height: 40px; }
+.deal-pics b { font-size: 18px; padding: 0 2px; }
+.deal-n { font-weight: 800; font-size: 13px; }
+.deal-text { display: flex; flex-direction: column; min-width: 0; }
+.deal-text small { opacity: .8; }
+.deal .btn { white-space: nowrap; }
+@media (max-width: 420px) {
+  .deal { grid-template-columns: auto 1fr; }
+  .deal .btn { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .merchant-glow { animation: none; } }
