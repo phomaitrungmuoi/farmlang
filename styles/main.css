@@ -279,6 +279,29 @@ svg { display: block; }
 .night .night-shade, .night .lamp-light, .night .moth { opacity: 1; }
 .night .lamp-glow { animation: none; opacity: .9; }
 
+/* ---------- Thùng ủ phân, phân bón (B-10) ---------- */
+.compost.made > svg { animation: bump .5s ease-out 2; }
+.fert-pop { position: absolute; left: 50%; top: 10%; width: 44px; height: 44px; margin-left: -22px; pointer-events: none;
+  animation: fert-pop 1.6s ease-out forwards; filter: drop-shadow(0 0 8px var(--gold)); }
+.fert-pop svg { width: 100%; height: 100%; }
+@keyframes fert-pop { 0% { opacity: 0; transform: translateY(20px) scale(.4); } 25% { opacity: 1; transform: translateY(-30px) scale(1.2); }
+  70% { opacity: 1; transform: translateY(-46px) scale(1); } 100% { opacity: 0; transform: translateY(-70px) scale(.9); } }
+.tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.tab { flex: 1; padding: 6px 10px; border: 2px solid var(--line); border-radius: 10px; background: #f3e1bb; font: inherit; font-weight: 800; cursor: pointer; }
+.tab.on { background: var(--gold); }
+.tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.compost-progress { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.compost-progress .meter { flex: 1; height: 14px; }
+.warn { color: #a8442f; font-weight: 800; }
+.targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; margin-bottom: 8px; }
+.target { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; border: 2px solid var(--line); border-radius: 10px;
+  background: var(--paper); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.target svg { width: 48px; height: 48px; }
+.target:hover { background: #fff6dc; }
+.target:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.target[disabled] { opacity: .5; cursor: default; }
+.detail h3 + .targets, .detail h3 + .empty-note { margin-top: 4px; }
+
 /* ---------- Vườn (B-08) ---------- */
 .farm-spot { filter: drop-shadow(3px 4px 2px var(--shadow)); }
 .farm-spot > svg { width: 100%; height: 100%; transform-origin: 50% 100%; animation: grass-sway 5s ease-in-out infinite; }

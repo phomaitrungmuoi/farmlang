@@ -6,6 +6,7 @@ import { plotSVG, seedSVG } from './sprites.js';
 import { mountHud, openBag, slotHTML, itemName } from './hud.js';
 import { mountRare } from './rare.js';
 import { mountGarden } from './garden.js';
+import { mountCompost } from './compost.js';
 import { toast, openPanel, mmss, fmt } from './widgets.js';
 import { ERROR_TEXT } from '../core/game.js';
 import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START, MAX_TREE_LEVEL } from '../core/config.js';
@@ -71,6 +72,7 @@ export function mountUI(root, { game, askQuiz }) {
   }
 
   const garden = mountGarden({ world: ui.world, game, withQuiz, failed });
+  const { openCompost } = mountCompost({ game, failed, binEl: ui.compost });
 
   // ---------- Bảng chọn hạt (phím 1–9 chọn nhanh) ----------
   function choosePlantSeed(plotIndex) {
@@ -162,7 +164,7 @@ export function mountUI(root, { game, askQuiz }) {
       el: ui.stalls[i], rect: COLLIDERS[1 + i], label: s.soon ? `${s.name} · sắp có` : s.name,
       act: () => (s.id === 'sell' ? openBag(game, { sell: true }) : s.id === 'upgrade' ? openUpgradePanel() : toast(ERROR_TEXT['not-implemented'])),
     })),
-    { el: ui.compost, rect: COLLIDERS[0], label: 'Thùng ủ phân', act: () => toast(`Thùng ủ phân: ${game.state.compost.progress}/100`) },
+    { el: ui.compost, rect: COLLIDERS[0], label: 'Thùng ủ phân · ủ và bón phân', act: openCompost },
     { el: ui.shed, rect: { x: SHED.x + 6, y: SHED.y + 108, w: SHED.w - 14, h: 96 }, label: 'Nhà kho', act: () => toast(ERROR_TEXT['not-implemented']) },
     { el: ui.tree, rect: { x: TREE.x + 118, y: TREE.y + 300, w: 112, h: 97 }, label: 'Cây đại thụ', act: openTreePanel },
     { el: ui.pity, rect: { x: PITY_SIGN.x - 50, y: PITY_SIGN.y - 14, w: 100, h: 14 }, label: 'Cây đại thụ', act: openTreePanel },
