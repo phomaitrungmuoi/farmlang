@@ -286,7 +286,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: với game thật, chuyển đồ được cả hai chiều và xếp chồng đúng; nâng kho trừ 5.000 rồi 10.000; mèo trong kho chiếm ô; ở 380px vẫn dùng được.
 
-- [~] B-18 Trang phục · GDD: "Shop trang phục" · Phụ thuộc: B-17
+- [r] B-18 Trang phục · GDD: "Shop trang phục" · Phụ thuộc: B-17
   - Quầy Trang phục bỏ nhãn "Sắp có". Bảng có 5 thẻ: Tóc, Nón, Áo, Quần/váy, Kính. Mỗi thẻ 25 món theo `CLOTHING` (src/data/clothing.js) và `CLOTHING_PRICES`.
   - Món chưa có hiện giá, mua bằng `buyClothing(id)` với id dạng `hair-3`. Món đã có hiện "Mặc" hoặc "Đang mặc", gọi `equip(slot, id)`. Có nút "Bỏ" để tháo, gọi `equip(slot, null)`.
   - Trong bảng có hình nhân vật lớn mặc thử món đang chọn trước khi mua.
@@ -432,3 +432,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [A] Gộp agent-c (C-13, 41 test), 433 test qua. Hợp đồng sửa theo state.js: người chơi mới chưa có trang phục nào (trước ghi nhầm là có sẵn Nón lá; GDD không ghi đồ có sẵn).
 - 2026-12-06 [B] B-17: nhà kho (E ở nhà kho) hai cột Túi/Kho, Cất/Lấy 1 và hết qua moveItem, mèo trong kho chiếm ô, nâng kho 5.000→10.000→20.000; thử với game thật và 380px.
 - 2026-12-06 [A] Gộp agent-b (B-17 nhà kho), 433 test qua sau khi gộp.
+- 2026-12-06 [B] B-18: trang phục 125 món (5 lớp, 3 hướng, hàng 21–25 có hiệu ứng), quầy mặc thử/mua/mặc/bỏ; ảnh .refs/b18-clothes.png, .refs/b18-game.png, .refs/b18-shop-380.png chờ người dùng duyệt (commit d278a25).
