@@ -275,4 +275,46 @@ const growing = (grownMs = 0) => newState().plots.map((p, i) =>
   const backups = [...store.keys()].filter((k) => k.startsWith(`${SAVE_KEY}-backup-`));
   check('bản lưu khác phiên bản cũng được sao lưu', backups.length === 1 && game.state.money === 0);
 }
+// ---------- chỗ của cây trong vườn (spot) ----------
+
+const spots = () => game.state.farm.plants.map((p) => `${p.id}:${p.spot}`).join(' ');
+const plantsInBag = (id) => game.state.bag.find((x) => x.id === id)?.count ?? 0;
+
+loadWith({ farm: { plants: [farmPlant(1, 2), farmPlant(2, 3), farmPlant(3, 4)], cats: [] } });
+check('save cũ thiếu spot → xếp chỗ 0, 1, 2 theo thứ tự', spots() === '1:0 2:1 3:2', spots());
+
+loadWith({ farm: { plants: [farmPlant(1, 2), { ...farmPlant(2, 3), spot: 0 }, farmPlant(3, 4)], cats: [] } });
+check('save lẫn cũ và mới → cây thiếu spot lấy chỗ trống, không đè chỗ đã có', spots() === '1:1 2:0 3:2', spots());
+
+loadWith({ bag: [item(10, 'plant', 5, 4)], farm: { plants: [{ ...farmPlant(1, 2), spot: 0 }, { ...farmPlant(2, 2), spot: 3 }], cats: [] } });
+{
+  const r = game.moveToFarm(10, { spot: 5 });
+  check('moveToFarm với spot → đặt đúng chỗ 5', r.ok && game.state.farm.plants.at(-1).spot === 5 && plantsInBag(10) === 3);
+  const busy = game.moveToFarm(10, { spot: 3 });
+  check('chỗ đã có cây → spot-busy, túi không bị trừ', busy.error === 'spot-busy' && plantsInBag(10) === 3);
+  for (const bad of [-1, 7, 1.5, '2', NaN]) {
+    const res = game.moveToFarm(10, { spot: bad });
+    check(`spot = ${String(bad)} → bad-spot, túi không bị trừ`, res.error === 'bad-spot' && plantsInBag(10) === 3, res.error);
+  }
+  check('số cây trong vườn không đổi sau các lần lỗi', game.state.farm.plants.length === 3);
+}
+
+loadWith({ bag: [item(10, 'plant', 5, 2)], farm: { plants: [0, 1, 3].map((sp, i) => ({ ...farmPlant(i + 1, 2), spot: sp })), cats: [] } });
+game.moveToFarm(10);
+check('bỏ spot → vào chỗ trống đầu tiên (2)', game.state.farm.plants.at(-1).spot === 2);
+game.moveToFarm(10, {});
+check('bỏ spot lần nữa → chỗ trống kế tiếp (4)', game.state.farm.plants.at(-1).spot === 4);
+
+loadWith({ farm: { plants: [
+  { ...farmPlant(1, 2, [], FARM.cycleMs, 5), spot: 0 },
+  { ...farmPlant(2, 3, [], FARM.cycleMs, 1), spot: 2 },
+  { ...farmPlant(3, 4, [], FARM.cycleMs, 5), spot: 6 },
+], cats: [] } });
+game.harvestFarmAll({});
+check('cây tàn rời vườn, cây khác giữ nguyên spot', spots() === '1:0 3:6', spots());
+{
+  const res = loadWith({ bag: [item(10, 'plant', 5, 1)], farm: { plants: [{ ...farmPlant(1, 2), spot: 0 }, { ...farmPlant(3, 4), spot: 6 }], cats: [] } });
+  game.moveToFarm(10);
+  check('chỗ của cây tàn dùng lại được (vào chỗ 1)', res.ok && game.state.farm.plants.at(-1).spot === 1);
+}
 store.clear();
