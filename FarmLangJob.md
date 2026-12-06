@@ -268,7 +268,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   - Quầy Hộp mèo: `buyCatBox`, hiệu ứng mở hộp hiện con mèo.
   - Danh sách mèo (ở vườn / ở kho): `placeCat`, `sellCat` (600 xu), thanh thân thiết. Ô chỉnh ngưỡng thùng phân cho mèo (`setCatCompostThreshold`).
   - Hiệu ứng mèo nhặt hạt trên băng chuyền (sự kiện `seedPicked` có `by` là id mèo).
-- [r] B-12 Hiệu ứng đột biến, ngày/đêm, thời tiết · Phụ thuộc: B-07 · Xong khi: `assets/preview.html` hiện đủ 7 đột biến, Băng Hỏa và 7 thời tiết; ngày/đêm đổi theo đồng hồ
+- [x] B-12 Hiệu ứng đột biến, ngày/đêm, thời tiết · Phụ thuộc: B-07 · Xong khi: `assets/preview.html` hiện đủ 7 đột biến, Băng Hỏa và 7 thời tiết; ngày/đêm đổi theo đồng hồ
   - 7 đột biến và Băng Hỏa lên hình cây (ở ô đất, túi, vườn). Huỳnh quang chỉ sáng rõ ban đêm.
   - Đêm khi `elapsedMs / DAY_MS >= NIGHT_START`: phủ lớp tối, đèn lồng sáng.
   - 7 hiệu ứng thời tiết, kèm thông báo thời tiết đầu ngày (`dayChanged`).
