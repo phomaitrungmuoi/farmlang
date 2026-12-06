@@ -371,7 +371,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: với game thật, vườn đặt đủ 8 cây; suối chảy, hạt nổi; dùng `game.advance` tới đêm có thương nhân, đổi 1 món và mua 1 món. Chụp `.refs/b22-garden8.png`, `.refs/b22-stream.png`, `.refs/b22-stream-380.png`, `.refs/b22-merchant.png`, báo A.
 
-- [ ] B-23 Người dùng: "sửa, mèo lấy đồ bỏ vào thẳng túi ng chơi, k có chỗ thì bỏ vào kho". Xem Q22. Core đã xong: bỏ `setCatCompostThreshold` và `state.catCompostThreshold`; mèo chỉ cất vào `bag` hoặc `storage`; có sự kiện mới `catsFull`.
+- [~] B-23 Người dùng: "sửa, mèo lấy đồ bỏ vào thẳng túi ng chơi, k có chỗ thì bỏ vào kho". Xem Q22. Core đã xong: bỏ `setCatCompostThreshold` và `state.catCompostThreshold`; mèo chỉ cất vào `bag` hoặc `storage`; có sự kiện mới `catsFull`.
   - catshop.js:
     - Bỏ ô chọn "Hạt mèo nhặt đi thẳng vào thùng ủ phân" (đang gọi hàm đã bỏ, sẽ lỗi).
     - Sửa chú thích đầu file.
