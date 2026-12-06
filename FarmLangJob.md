@@ -57,7 +57,7 @@ Luật chơi và mọi con số: `docs/GDD.md` (chỉ đọc, không ai sửa). 
   compost: { progress: 0 },                  // 0–99
   catCompostThreshold: 1,                    // hạt mèo nhặt có bậc < ngưỡng đi thẳng vào thùng phân
   day: { index: 1, elapsedMs: 0, weather: null },  // đêm khi elapsedMs / DAY_MS >= NIGHT_START
-  clothing: { owned: ['hat-2'], equipped: { hair: null, hat: 'hat-2', top: null, bottom: null, glasses: null } },
+  clothing: { owned: [], equipped: { hair: null, hat: null, top: null, bottom: null, glasses: null } },  // người chơi mới chưa có món nào (GDD không ghi đồ có sẵn)
   vocab: null,                               // của C, core chỉ lưu và nạp
 }
 // Item = { id, kind: 'seed'|'plant'|'produce'|'withered'|'fertilizer', tier (null với fertilizer), mutations: [id], count }
@@ -351,7 +351,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - Cây tàn rời vườn thì các cây khác giữ nguyên `spot`.
 
   Xong khi: test chạy trong `node tests/run.js`, báo A số test
-- [r] C-13 Test lõi cho nhà kho và trang phục (M3), viết trong tests/game.test.js:
+- [x] C-13 Test lõi cho nhà kho và trang phục (M3), viết trong tests/game.test.js:
   - Nhà kho:
     - `moveItem` chạy cả hai chiều, xếp chồng đúng loại + bậc + bộ đột biến, tối đa 99 mỗi ô.
     - Chuyển một phần (`count`). Đích đầy thì trả `storage-full` hoặc `bag-full` và không mất đồ.
@@ -429,3 +429,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [B] B-16: thêm luật chung `[hidden] { display: none !important; }` ở đầu styles/main.css, nên mọi phần tử dùng hidden đều ẩn được dù CSS đặt display. Rà các chỗ dùng hidden: chỉ có .weather-banner (display:flex, là lỗi này) và .prompt (không đặt display). Đã thử: lúc thường khung thông báo 0×0 (display none); sang ngày mới hiện 127×70; hết 4 giây ẩn lại 0×0. 392 test qua.
 - 2026-12-06 [A] Gộp B-16 ([hidden] luôn ẩn), Pages build ec4d40f. Kiểm tra trên Pages: khung thời tiết ẩn đúng, đầu ngày hiện 4 giây rồi ẩn. **M2 xong.** Mở M3: B-17 nhà kho, B-18 trang phục, B-19 cài đặt và tóm tắt khi quay lại (main.js truyền `offlineMs` vào mountUI), C-13 test nhà kho và trang phục. A-08 cân bằng làm sau playtest M3.
 - 2026-12-06 [C] C-13: 41 test mới. tests/game.test.js 38 test: moveItem hai chiều, dồn chồng tối đa 99, chuyển một phần, khác đột biến không chồng, đích đầy trả storage-full/bag-full không mất đồ, đích còn ít chỗ thì chuyển phần vừa đủ, mèo trong kho chiếm ô, upgradeStorage 5.000 rồi 10.000 và +50 ô, no-money; buyClothing đúng giá hàng 1/2/25, owned, no-money, 7 id lạ, equip/tháo/sai ô/chưa có. tests/data.test.js 3 test đọc bảng trang phục trong docs/GDD.md, so đủ 125 tên và 25 giá. Không thấy core lệch GDD. Lưu ý: hợp đồng ghi state ban đầu `clothing.owned = ["hat-2"]` (Nón lá đang đội) nhưng state.js khởi tạo `owned: []`, không đội gì. Tổng 433 qua.
+- 2026-12-06 [A] Gộp agent-c (C-13, 41 test), 433 test qua. Hợp đồng sửa theo state.js: người chơi mới chưa có trang phục nào (trước ghi nhầm là có sẵn Nón lá; GDD không ghi đồ có sẵn).
