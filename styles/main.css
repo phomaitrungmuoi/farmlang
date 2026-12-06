@@ -637,7 +637,12 @@ svg { display: block; }
 /* ---------- Đồ họa nhẹ (B-24): tự bật trên màn cảm ứng hoặc khi khung hình chậm; công tắc trong ⚙ ---------- */
 .gfx-lite .butterfly, .gfx-lite .bird, .gfx-lite .moth, .gfx-lite .leaf-fall, .gfx-lite .ripple, .gfx-lite .stream-water .flow-2 { display: none; }
 .gfx-lite .sway, .gfx-lite .tree .canopy, .gfx-lite .hang-glow, .gfx-lite .hollow-glow, .gfx-lite .lamp-glow, .gfx-lite .steam, .gfx-lite .smoke,
-.gfx-lite .merchant-glow, .gfx-lite .farm-spot > svg, .gfx-lite .belt.stream .seed::after, .gfx-lite .plot.ripe .plant { animation: none; }
+.gfx-lite .merchant-glow, .gfx-lite .shrine-glow, .gfx-lite .farm-spot > svg, .gfx-lite .belt.stream .seed::after, .gfx-lite .plot.ripe .plant { animation: none; }
 .gfx-lite .seed svg, .gfx-lite .plot.live { filter: none; }
 .gfx-lite .wx .p:nth-child(n + 12) { display: none; } /* con đầu là .wx-tint: còn 10 hạt */
 .gfx-lite .wx-golden-sun .p:nth-child(n + 4) { display: none; } /* còn 2 tia nắng */
+
+/* ---------- Đền thờ (B-25): quầng sáng phập phồng bằng transform; độ sáng theo cấp nằm sẵn trong ảnh ---------- */
+.shrine-glow { animation: shrine-glow 3s ease-in-out infinite; }
+@keyframes shrine-glow { 50% { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .shrine-glow { animation: none; } }

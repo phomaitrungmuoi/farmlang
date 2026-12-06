@@ -12,11 +12,12 @@ import { mountCats } from './catshop.js';
 import { mountWeather } from './weather.js';
 import { openWardrobe } from './wardrobe.js';
 import { mountMerchant } from './merchant.js';
+import { mountShrine } from './shrine.js';
 import { toast, openPanel, mmss, fmt } from './widgets.js';
 import { ERROR_TEXT } from '../core/game.js';
-import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START, MAX_TREE_LEVEL, OFFLINE_CAP_MS, FARM, PITY_MIN_TIER } from '../core/config.js';
+import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START, MAX_TREE_LEVEL, OFFLINE_CAP_MS, FARM } from '../core/config.js';
 import { plotCost, upgradeCost } from '../core/economy.js';
-import { tierOdds } from '../core/odds.js';
+import { tierOdds, pityMinTier } from '../core/odds.js';
 import { PLANTS } from '../data/plants.js';
 import { RARITIES } from '../data/rarity.js';
 
@@ -158,6 +159,7 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
   })();
   const { openCatShop } = mountCats({ game, failed, seedEl: seedElFor, catNode: garden.catNode });
   const merchant = mountMerchant({ world: ui.world, game, failed });
+  const shrine = mountShrine({ world: ui.world, game, failed });
 
   // ---------- Mèo nhặt hạt (B-21): sau dấu chân, hạt bay tới chỗ nó vào; chỗ nhận nảy nhẹ ----------
   let catNoteAt = -Infinity;
@@ -207,7 +209,7 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
     const { level, pityMs } = game.state.tree;
     const rows = oddsRows([tierOdds(level)]);
     const panel = openPanel(`Cây đại thụ · cấp ${level}`);
-    panel.body.innerHTML = `<p>Bảo hiểm: còn ${mmss(PITY_MS - pityMs)} đến hạt #${PITY_MIN_TIER} trở lên.</p><table class="odds-table">${rows}</table>`;
+    panel.body.innerHTML = `<p>Bảo hiểm: còn ${mmss(PITY_MS - pityMs)} đến hạt #${pityMinTier(level)} trở lên.</p><table class="odds-table">${rows}</table>`;
   }
 
   // ---------- Quầy nâng cấp cây (B-09): cấp, giá, nút nâng, xác suất cấp này cạnh cấp sau ----------
@@ -266,6 +268,7 @@ export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
       act: () => (s.id === 'sell' ? openBag(game, { sell: true }) : s.id === 'upgrade' ? openUpgradePanel() : s.id === 'cat' ? openCatShop() : s.id === 'clothes' ? openWardrobe(game) : toast(ERROR_TEXT['not-implemented'])),
     })),
     { el: ui.compost, rect: COLLIDERS[0], label: 'Thùng ủ phân · ủ và bón phân', act: openCompost },
+    shrine.target(),
     { el: ui.shed, rect: { x: SHED.x + 6, y: SHED.y + 108, w: SHED.w - 14, h: 96 }, label: 'Nhà kho · cất và lấy đồ', act: () => openStorage(game) },
     { el: ui.tree, rect: { x: TREE.x + 118, y: TREE.y + 300, w: 112, h: 97 }, label: 'Cây đại thụ', act: openTreePanel },
     { el: ui.pity, rect: { x: PITY_SIGN.x - 50, y: PITY_SIGN.y - 14, w: 100, h: 14 }, label: 'Cây đại thụ', act: openTreePanel },
