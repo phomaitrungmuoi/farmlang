@@ -2,13 +2,16 @@
 import { ICON, itemSVG, MUT_COLOR } from './sprites.js';
 import { toast, openPanel, fmt } from './widgets.js';
 import { ERROR_TEXT } from '../core/game.js';
-import { BAG_SLOTS, DAY_MS, NIGHT_START, STORAGE } from '../core/config.js';
+import { BAG_SLOTS, DAY_MS, NIGHT_START, STORAGE, QUIZ } from '../core/config.js';
 import { plantPrice, producePrice, hasFrostFire, storageUpgradeCost } from '../core/economy.js';
 import { catSVG } from './cats.js';
 import { CAT_INFO } from '../data/cats.js';
 import { PLANTS } from '../data/plants.js';
 import { MUTATION_INFO, FROSTFIRE_LABEL } from '../data/mutations.js';
 import { WEATHER_INFO } from '../data/weathers.js';
+import { getDecks, setDecks, openVocabStats } from '../vocab/quiz.js';
+
+const GEAR = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.4.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.7v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg>';
 
 /** Tên hiển thị của một món. */
 export function itemName(item) {
@@ -168,7 +171,8 @@ export function mountHud(el, game) {
     <span class="hud-chip hud-day"><span class="hud-ico"></span><b></b></span>
     <span class="hud-chip hud-weather" title="Thời tiết hôm nay">${ICON.cloud}<b></b></span>
     <span class="hud-spacer"></span>
-    <button class="btn hud-bag">Túi đồ <b></b></button>`;
+    <button class="btn hud-bag">Túi đồ <b></b></button>
+    <button class="btn hud-gear" aria-label="Cài đặt" title="Cài đặt">${GEAR}</button>`;
   const money = el.querySelector('.hud-money');
   const moneyText = money.querySelector('b');
   const day = el.querySelector('.hud-day');
@@ -177,6 +181,7 @@ export function mountHud(el, game) {
   const weatherText = el.querySelector('.hud-weather b');
   const bagText = el.querySelector('.hud-bag b');
   el.querySelector('.hud-bag').addEventListener('click', () => openBag(game));
+  el.querySelector('.hud-gear').addEventListener('click', () => openSettings(game));
   game.on('moneyChanged', ({ delta }) => {
     if (!delta) return;
     money.classList.remove('bump');
@@ -201,4 +206,52 @@ export function mountHud(el, game) {
     set(weatherText, s.day.weather ? WEATHER_INFO[s.day.weather].name : 'Trời quang');
     set(bagText, `${s.bag.length}/${BAG_SLOTS}`);
   };
+}
+
+/** Bảng cài đặt (B-19): bộ từ, thống kê từ vựng, chơi lại từ đầu (hỏi 2 lần). */
+export function openSettings(game) {
+  let step = 0; // 0: bình thường, 1–2: đang hỏi lại trước khi chơi lại
+  const panel = openPanel('Cài đặt');
+  render();
+
+  function render() {
+    const decks = getDecks();
+    const deckBoxes = QUIZ.decks.map((d) => {
+      const on = decks.includes(d);
+      const last = on && decks.length === 1;
+      return `<label class="deck-opt${last ? ' last' : ''}" title="${last ? 'Cần giữ ít nhất 1 bộ' : ''}"><input type="checkbox" data-deck="${d}"${on ? ' checked' : ''}${last ? ' disabled' : ''}> ${d}</label>`;
+    }).join('');
+    const resetHTML = [
+      '<button class="btn alt" data-reset>Chơi lại từ đầu</button>',
+      `<p class="danger-note">Chơi lại sẽ <b>mất hết tiến độ</b>: xu, hạt, cây, ô đất, mèo, kho, trang phục và từ vựng đã học. Không lấy lại được.</p>
+        <div class="actions"><button class="btn danger" data-reset>Tôi hiểu, xóa hết</button><button class="btn alt" data-cancel>Thôi</button></div>`,
+      `<p class="danger-note"><b>Hỏi lần cuối:</b> xóa toàn bộ tiến độ và bắt đầu save mới?</p>
+        <div class="actions"><button class="btn danger" data-reset>Xóa và chơi lại</button><button class="btn alt" data-cancel>Thôi, giữ lại</button></div>`,
+    ][step];
+    panel.body.innerHTML = `<h3>Bộ từ vựng</h3><p class="empty-note">Câu hỏi lấy từ các bộ được chọn. Luôn giữ ít nhất 1 bộ.</p>
+      <div class="deck-opts">${deckBoxes}</div>
+      <div class="actions"><button class="btn" data-stats>Thống kê từ vựng</button></div>
+      <h3>Chơi lại</h3>${resetHTML}`;
+  }
+
+  panel.body.addEventListener('change', (e) => {
+    const box = e.target.closest('[data-deck]');
+    if (!box) return;
+    const next = QUIZ.decks.filter((d) => (d === box.dataset.deck ? box.checked : getDecks().includes(d)));
+    setDecks(next); // bỏ qua nếu rỗng
+    render();
+  });
+  panel.body.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-stats')) { panel.close(); openVocabStats(); return; }
+    if (b.hasAttribute('data-cancel')) step = 0;
+    else if (b.hasAttribute('data-reset') && step < 2) step++;
+    else if (b.hasAttribute('data-reset')) {
+      game.reset();
+      location.reload(); // nạp lại để mọi phần UI và bộ nhớ tạm của câu hỏi bắt đầu từ save mới
+      return;
+    } else return;
+    render();
+  });
 }

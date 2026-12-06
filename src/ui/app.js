@@ -12,7 +12,7 @@ import { mountWeather } from './weather.js';
 import { openWardrobe } from './wardrobe.js';
 import { toast, openPanel, mmss, fmt } from './widgets.js';
 import { ERROR_TEXT } from '../core/game.js';
-import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START, MAX_TREE_LEVEL } from '../core/config.js';
+import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START, MAX_TREE_LEVEL, OFFLINE_CAP_MS, FARM } from '../core/config.js';
 import { plotCost, upgradeCost } from '../core/economy.js';
 import { tierOdds } from '../core/odds.js';
 import { PLANTS } from '../data/plants.js';
@@ -42,13 +42,34 @@ const distToRect = (p, r) => Math.hypot(Math.max(r.x - p.x, 0, p.x - (r.x + r.w)
 const seedX = (seed) => BELT.x + (1 - seed.ageMs / BELT_MS) * (BELT.w - SEED_PX);
 /** Phần trăm kiểu Việt: 2 chữ số thập phân, số rất nhỏ giữ 3 chữ số có nghĩa. */
 const pct = (p) => (p * 100 >= 1 ? (p * 100).toFixed(2) : (p * 100).toPrecision(3)).replace('.', ',');
+/** "2 giờ 15 phút" từ mili giây (làm tròn xuống theo phút). */
+const awayText = (ms) => {
+  const m = Math.floor(ms / 60_000);
+  const h = Math.floor(m / 60);
+  return [h && `${h} giờ`, (m % 60 || !h) && `${m % 60} phút`].filter(Boolean).join(' ');
+};
+const AWAY_MIN_MS = 60_000;
+
+/** Bảng tóm tắt khi quay lại sau từ 1 phút (B-19). Thời gian vắng đã được game.load giới hạn 12 giờ. */
+function showAwaySummary(game, offlineMs) {
+  if (offlineMs < AWAY_MIN_MS) return;
+  const ripe = game.state.plots.filter((p) => p.crop && cropStage(p.crop) === 'ripe').length;
+  const ready = game.state.farm.plants.filter((p) => p.cycleMs >= FARM.cycleMs).length;
+  const capped = offlineMs >= OFFLINE_CAP_MS;
+  const panel = openPanel('Chào mừng trở lại!');
+  panel.body.innerHTML = `<p class="away-line">Bạn vắng <b>${capped ? 'hơn ' : ''}${awayText(offlineMs)}</b> · <b>${ripe}</b> ô đất đã chín · vườn có <b>${ready}</b> cây cho nông sản</p>
+    ${capped ? '<p class="empty-note">Nông trại chỉ tính tối đa 12 giờ khi bạn vắng, phần thời gian dài hơn không được cộng thêm.</p>' : ''}
+    <div class="actions"><button class="btn" data-ok>Vào vườn</button></div>`;
+  panel.body.querySelector('[data-ok]').addEventListener('click', panel.close);
+}
+
 const isFrozen = () => Boolean(document.querySelector('[aria-modal="true"], .rare-full'));
 
 /**
  * @param {HTMLElement} root
- * @param {{ game: *, askQuiz: () => Promise<{ firstTry: boolean }> }} deps
+ * @param {{ game: *, askQuiz: () => Promise<{ firstTry: boolean }>, offlineMs?: number }} deps
  */
-export function mountUI(root, { game, askQuiz }) {
+export function mountUI(root, { game, askQuiz, offlineMs = 0 }) {
   const ui = buildWorld(root);
   const hud = document.createElement('header');
   hud.className = 'hud';
@@ -332,4 +353,5 @@ export function mountUI(root, { game, askQuiz }) {
     renderTarget(nearestTarget(pos));
     requestAnimationFrame(frame);
   })(last);
+  showAwaySummary(game, offlineMs);
 }

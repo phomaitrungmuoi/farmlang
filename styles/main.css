@@ -592,3 +592,14 @@ svg { display: block; }
 .tabs-tight { gap: 4px; }
 .tabs-tight .tab { flex: 1 1 auto; min-width: 0; padding: 6px 4px; white-space: nowrap; }
 @media (max-width: 420px) { .tabs-tight .tab { font-size: 12px; letter-spacing: -.2px; } }
+
+/* ---------- Cài đặt và tóm tắt khi vắng (B-19) ---------- */
+.hud-gear { display: inline-flex; align-items: center; padding: 4px 8px; min-width: 36px; min-height: 32px; justify-content: center; }
+.deck-opts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.deck-opt { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; border: 2px solid #c9b48a; background: #fff8e6; font-weight: 700; cursor: pointer; min-height: 36px; }
+.deck-opt:has(input:checked) { border-color: #5b8c3a; background: #e6f2d6; }
+.deck-opt.last { cursor: not-allowed; opacity: .85; }
+.deck-opt input { width: 18px; height: 18px; accent-color: #5b8c3a; }
+.danger-note { color: #8a2a1a; }
+.btn.danger { background: #b8402a; border-color: #7a2414; color: #fff; }
+.away-line { font-size: 16px; line-height: 1.5; }
