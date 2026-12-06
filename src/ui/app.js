@@ -7,7 +7,7 @@ import { mountHud, openBag, slotHTML, itemName } from './hud.js';
 import { mountRare } from './rare.js';
 import { toast, openPanel, mmss, fmt } from './widgets.js';
 import { ERROR_TEXT } from '../core/game.js';
-import { BELT_MS, PITY_MS, RARE_NOTICE } from '../core/config.js';
+import { BELT_MS, PITY_MS, RARE_NOTICE, DAY_MS, NIGHT_START } from '../core/config.js';
 import { plotCost } from '../core/economy.js';
 import { tierOdds } from '../core/odds.js';
 import { PLANTS } from '../data/plants.js';
@@ -272,6 +272,7 @@ export function mountUI(root, { game, askQuiz }) {
     const move = input.move();
     if (move.x || move.y) pos = step(pos, move, dt);
     updateHud();
+    ui.viewport.classList.toggle('night', game.state.day.elapsedMs / DAY_MS >= NIGHT_START);
     renderBelt();
     renderPlots();
     renderSigns();

@@ -34,7 +34,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 svg { display: block; }
 
 /* ---------- Thế giới đi lại: khung nhìn cố định, camera dịch .world theo nhân vật ---------- */
-.viewport { position: fixed; inset: 0; overflow: hidden; background: #4f7a32; touch-action: none; }
+.viewport { position: fixed; inset: 0; overflow: hidden; background: #1c3318; touch-action: none; }
 /* nắng chiều muộn + tối dần ở rìa */
 .viewport::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
@@ -46,7 +46,7 @@ svg { display: block; }
 .world > .ground { position: absolute; inset: 0; width: 100%; height: 100%; }
 .prop { position: absolute; }
 .prop > svg { width: 100%; height: 100%; overflow: visible; }
-.deco > svg, .fence > svg { filter: drop-shadow(0 4px 2px var(--shadow)); }
+.deco > svg, .fence > svg { filter: drop-shadow(3px 4px 2px var(--shadow)); }
 
 /* vật đang được chọn để tương tác */
 .is-target { filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px var(--gold)) brightness(1.08) !important; }
@@ -134,20 +134,20 @@ svg { display: block; }
 .btn[disabled] { filter: grayscale(.6); opacity: .6; cursor: default; }
 
 /* ---------- Quầy hàng ---------- */
-.stall { filter: drop-shadow(0 8px 4px var(--shadow)); }
+.stall { filter: drop-shadow(5px 7px 4px var(--shadow)); }
 .stall-name {
   position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%);
   white-space: nowrap; font-size: 13px; font-weight: 800; color: var(--text-light);
   text-shadow: 0 1px 0 var(--line), 0 0 3px var(--line);
 }
-.stall.soon { filter: saturate(.55) drop-shadow(0 8px 4px var(--shadow)); }
+.stall.soon { filter: saturate(.55) drop-shadow(5px 7px 4px var(--shadow)); }
 .stall-soon {
   position: absolute; top: 2px; right: 2px; font-size: 10px; font-weight: 800;
   background: var(--gold); border: 2px solid var(--line); border-radius: 6px; padding: 0 4px;
 }
 
 /* ---------- Thùng ủ phân, nhà kho ---------- */
-.compost > svg, .shed > svg { filter: drop-shadow(0 6px 3px var(--shadow)); }
+.compost > svg, .shed > svg { filter: drop-shadow(4px 5px 3px var(--shadow)); }
 .compost-meter, .meter {
   height: 10px; border: 2px solid var(--line); border-radius: 999px; background: #4a2c17; overflow: hidden;
 }
@@ -159,7 +159,7 @@ svg { display: block; }
 .lamp-glow { animation: pulse 2.4s ease-in-out infinite; }
 
 /* ---------- Ô đất ---------- */
-.plot { filter: drop-shadow(0 6px 3px var(--shadow)); }
+.plot { filter: drop-shadow(4px 5px 3px var(--shadow)); }
 .plot-price {
   position: absolute; left: 50%; bottom: 26%; transform: translateX(-50%);
   padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 800;
@@ -220,22 +220,64 @@ svg { display: block; }
 
 /* ---------- Cây đại thụ ---------- */
 .tree { pointer-events: none; }
-.tree > svg { filter: drop-shadow(0 14px 8px var(--shadow)); }
+.tree > svg { filter: drop-shadow(9px 12px 8px var(--shadow)); }
 .tree .canopy { transition: opacity .25s; animation: sway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
 .tree.behind .canopy { opacity: .45; }
 @keyframes sway { 50% { transform: rotate(1.2deg); } }
 .hollow-glow, .hang-glow { animation: pulse 2.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .55; } }
-.leaf-fall { position: absolute; top: 22%; width: 18px; opacity: 0; animation: leaf-fall 7s ease-in infinite; }
+.leaf-fall { position: absolute; top: 22%; width: 18px; opacity: 0; animation: leaf-fall 19s ease-in infinite; }
 .leaf-fall svg { width: 100%; height: auto; }
 .leaf-0 { left: 26%; }
-.leaf-1 { left: 58%; animation-delay: 2.4s; }
-.leaf-2 { left: 76%; animation-delay: 4.8s; }
+.leaf-1 { left: 58%; animation-delay: 7s; }
+.leaf-2 { left: 76%; animation-delay: 13s; }
 @keyframes leaf-fall {
   0% { opacity: 0; transform: translate(0, 0) rotate(0); }
-  10% { opacity: 1; }
+  4% { opacity: 1; }
+  36% { opacity: 0; transform: translate(-40px, 180px) rotate(260deg); }
   100% { opacity: 0; transform: translate(-40px, 180px) rotate(260deg); }
 }
+
+/* ---------- Sự sống và ánh sáng (B-14) ---------- */
+.sway, .butterfly, .bird, .ripple, .night-shade, .lamp-light, .moth { position: absolute; pointer-events: none; }
+.sway { animation: grass-sway 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.sway > svg, .butterfly > svg, .bird > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes grass-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+.butterfly { opacity: 0; animation: flutter 26s linear infinite; }
+.butterfly .wings { animation: flap .22s ease-in-out infinite alternate; transform-origin: 0 0; }
+.bf-1 { animation-delay: -9s; animation-duration: 31s; }
+.bf-2 { animation-delay: -17s; animation-duration: 23s; }
+@keyframes flutter {
+  0%, 52% { opacity: 0; transform: translate(0, 0); }
+  56% { opacity: 1; transform: translate(30px, -20px); }
+  66% { transform: translate(90px, 10px); }
+  76% { transform: translate(150px, -30px); }
+  86% { opacity: 1; transform: translate(210px, -4px); }
+  90%, 100% { opacity: 0; transform: translate(240px, -40px); }
+}
+@keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(.25); } }
+.bird { opacity: 0; animation: swoop 41s ease-in-out infinite 6s; }
+.bird .wings { animation: flap-y .3s ease-in-out infinite alternate; transform-origin: 50% 50%; transform-box: fill-box; }
+@keyframes swoop {
+  0%, 80% { opacity: 0; transform: translate(0, 0); }
+  81% { opacity: 1; }
+  88% { transform: translate(620px, 360px); }
+  96% { opacity: 1; transform: translate(1300px, 60px); }
+  97%, 100% { opacity: 0; transform: translate(1520px, -40px); }
+}
+@keyframes flap-y { from { transform: scaleY(1); } to { transform: scaleY(-.6); } }
+.ripple { border: 2px solid rgba(255, 255, 255, .55); border-radius: 50%; opacity: 0; animation: ripple 9s ease-out infinite; }
+.rp-1 { animation-delay: 4.5s; }
+@keyframes ripple { 0% { opacity: 0; transform: scale(.3); } 6% { opacity: .9; } 30%, 100% { opacity: 0; transform: scale(1.8); } }
+.night-shade { background: radial-gradient(circle at 20% 10%, rgba(40, 60, 120, .45), rgba(12, 18, 52, .62)); opacity: 0; transition: opacity 3s; }
+.lamp-light { background: radial-gradient(closest-side, rgba(255, 214, 130, .55), rgba(255, 190, 90, .18) 60%, transparent); mix-blend-mode: screen; opacity: 0; transition: opacity 3s; }
+.moth { opacity: 0; transition: opacity 3s; animation: moth 2.6s linear infinite; }
+.moth i { position: absolute; left: 14px; width: 4px; height: 4px; border-radius: 50%; background: #fff6d0; }
+.mo-1 { animation-duration: 3.7s; animation-direction: reverse; }
+.mo-1 i { left: 22px; }
+@keyframes moth { to { transform: rotate(1turn); } }
+.night .night-shade, .night .lamp-light, .night .moth { opacity: 1; }
+.night .lamp-glow { animation: none; opacity: .9; }
 
 /* ---------- Biển gỗ bảo hiểm cạnh cây ---------- */
 .pity-sign {
@@ -358,7 +400,7 @@ svg { display: block; }
   .slots { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .toasts { top: 92px; }
   .prompt { font-size: 13px; }
-  .deco.lite { display: none; }
+  .deco.lite, .sway.lite, .butterfly.lite { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
