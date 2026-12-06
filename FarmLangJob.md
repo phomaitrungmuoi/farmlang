@@ -520,7 +520,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - **Sửa `tests/sim.js`:** vườn đầy mà nhặt được cây bậc cao hơn cây kém nhất trong vườn thì nhổ cây kém nhất, bán đi, đặt cây mới vào chỗ đó.
 
   Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A số test và bảng `node tests/sim.js --hours 80` mới, để A chỉnh giá nâng cấp (A-09).
-- [r] C-19 **Làm ngay.** Test theo Q24. Core ở main (47702fe). A đã tự kiểm 12 điểm bằng `/tmp/claude-1000/s/870798730297/scratchpad/q24-check.mjs`, C đọc để tham khảo.
+- [x] C-19 **Làm ngay.** Test theo Q24. Core ở main (47702fe). A đã tự kiểm 12 điểm bằng `/tmp/claude-1000/s/870798730297/scratchpad/q24-check.mjs`, C đọc để tham khảo.
   - **Sửa test đang hỏng:** "pityOdds: giữ đúng tỉ lệ giữa các bậc #9–20" (core.test.js dòng 75) hỏng vì ở cấp 250 bậc thấp nhất giờ là #11. Lấy bậc từ `pityMinTier(level)`, không từ `PITY_MIN_TIER`. Rà các test khác dùng `PITY_MIN_TIER` ở cấp ≥ 100.
   - **Thêm:**
     - `pityMinTier`: cấp 1 và 99 → 9, 100 → 10, 199 → 10, 500 → 14.
