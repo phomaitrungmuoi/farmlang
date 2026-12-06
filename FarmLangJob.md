@@ -371,7 +371,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: với game thật, vườn đặt đủ 8 cây; suối chảy, hạt nổi; dùng `game.advance` tới đêm có thương nhân, đổi 1 món và mua 1 món. Chụp `.refs/b22-garden8.png`, `.refs/b22-stream.png`, `.refs/b22-stream-380.png`, `.refs/b22-merchant.png`, báo A.
 
-- [~] B-23 Người dùng: "sửa, mèo lấy đồ bỏ vào thẳng túi ng chơi, k có chỗ thì bỏ vào kho". Xem Q22. Core đã xong: bỏ `setCatCompostThreshold` và `state.catCompostThreshold`; mèo chỉ cất vào `bag` hoặc `storage`; có sự kiện mới `catsFull`.
+- [r] B-23 Người dùng: "sửa, mèo lấy đồ bỏ vào thẳng túi ng chơi, k có chỗ thì bỏ vào kho". Xem Q22. Core đã xong: bỏ `setCatCompostThreshold` và `state.catCompostThreshold`; mèo chỉ cất vào `bag` hoặc `storage`; có sự kiện mới `catsFull`.
   - catshop.js:
     - Bỏ ô chọn "Hạt mèo nhặt đi thẳng vào thùng ủ phân" (đang gọi hàm đã bỏ, sẽ lỗi).
     - Sửa chú thích đầu file.
@@ -603,3 +603,4 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [A] Ghép B-22: dòng suối thay băng chuyền, thương nhân ban đêm. A thử trong trình duyệt: tới đêm thứ 3 thì gặp thương nhân, mua Hạt Hoa sen (−5.952 xu), đổi 5 Bồ công anh lấy 1 Cỏ ba lá, trời sáng thì xe ẩn, bảng đóng, có toast, không lỗi console. 479 qua, 0 hỏng. Push.
 - 2026-12-06 [A] Core theo Q22: mèo chỉ cất hạt vào túi rồi kho, hết chỗ thì ngừng nhặt (sự kiện `catsFull`); bỏ `setCatCompostThreshold` và `catCompostThreshold`. Main có test lỗi cho tới khi C-17 xong. Chưa push cho tới khi B-23 và C-17 xong. Giao B-23, C-17.
 - 2026-12-06 [C] C-17 xong (branch agent-c): bỏ test ngưỡng ủ của mèo; thêm 10 test Q22 (túi đầy → kho; túi và kho đầy → không nhặt, hạt còn trên băng chuyền, thùng phân không tăng, catsFull đúng 1 lần và báo lại sau khi nhặt rồi đầy lại; chồng cùng bậc dưới 99 vẫn nhặt được; save cũ bỏ catCompostThreshold). 488 test qua. src/ui/catshop.js (của B) vẫn gọi setCatCompostThreshold, đã báo A.
+- 2026-12-06 [B] B-23: catshop.js bỏ ô chọn ngưỡng ủ phân (và CSS .cat-threshold, import thừa); app.js bỏ nhánh compost của mèo (toast, đích bay); sự kiện catsFull hiện toast "Túi và kho đầy, mèo tạm nghỉ nhặt", tối đa 1 lần mỗi 60 giây, dùng chung bộ đếm với toast kho. Đã thử trong game: túi và kho đầy thì mèo ngừng nhặt, toast hiện 1 lần. src/ui không còn catCompostThreshold. tests/run.js còn lỗi ở game.test.js:231 cho tới khi C-17 xong. Branch agent-b.
