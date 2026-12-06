@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { check, skip } from './lib.js';
 import { blocked, step, SPEED, createInput } from '../src/ui/player.js';
 import {
-  WORLD, PLAYER_START, COLLIDERS, STALLS, SHED, TREE, PITY_SIGN, BELT, GARDEN, plotRect, gardenSpots,
+  WORLD, PLAYER_START, COLLIDERS, STALLS, SHED, TREE, PITY_SIGN, BELT, GARDEN, SHRINE_FOOT, plotRect, gardenSpots,
 } from '../src/ui/world.js';
 import { MAX_PLOTS } from '../src/core/config.js';
 
@@ -147,6 +147,9 @@ STALLS.forEach((s, i) => reach(s.name, COLLIDERS[1 + i]));
 reach('thùng ủ phân', COLLIDERS[0]);
 reach('nhà kho', { x: SHED.x + 6, y: SHED.y + 108, w: SHED.w - 14, h: 96 });
 reach('cây đại thụ', { x: TREE.x + 118, y: TREE.y + 300, w: 112, h: 97 });
+// Đền thờ (Q24, B-25): vùng tương tác là bệ đá SHRINE_FOOT, cũng là vật cản
+check('bệ đền thờ có trong COLLIDERS (thử va chạm 4 phía)', COLLIDERS.includes(SHRINE_FOOT));
+reach('đền thờ', SHRINE_FOOT);
 reach('bảng bảo hiểm', { x: PITY_SIGN.x - 50, y: PITY_SIGN.y - 14, w: 100, h: 14 });
 {
   // Hạt chạy từ phải sang trái: nhặt được ở mọi vị trí trên băng chuyền
