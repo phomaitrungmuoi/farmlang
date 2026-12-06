@@ -3,7 +3,7 @@
 // Giả định người chơi hoạt động liên tục: nhặt mọi hạt, phản ứng mỗi `step` ms. Không nằm trong tests/run.js.
 import { game } from '../src/core/game.js';
 import { setSeed } from '../src/core/rng.js';
-import { upgradeCost, plotCost } from '../src/core/economy.js';
+import { upgradeCost, plotCost, plantPrice } from '../src/core/economy.js';
 import { CAT_BOX_PRICE, FARM, MAX_TREE_LEVEL, COMPOST, CAT_INTERACTIONS } from '../src/core/config.js';
 
 const arg = (name, def) => {
@@ -20,7 +20,8 @@ globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: 
 
 /**
  * Chiến lược:
- * - farm: đưa cây vào vườn khi còn chỗ (bậc ≥ farmMinTier), còn lại bán ngay.
+ * - farm: đưa cây vào vườn khi còn chỗ (bậc ≥ farmMinTier). Vườn đầy mà cây mới đáng giá hơn cây kém nhất
+ *   thì nhổ cây kém nhất (bán đi) và đặt cây mới vào chỗ đó (Q18). Còn lại bán ngay.
  * - cats: mua hộp mèo tới khi vườn đủ 4 con, chăm mèo khi hết thời gian chờ.
  * - plotFirst: ưu tiên mở ô đất trước khi nâng cây đại thụ.
  */
@@ -49,7 +50,7 @@ function run(strategy) {
   const s = () => game.state;
   const quiz = quizRng(SEED + 7);
   const ask = () => ({ firstTry: quiz() < FIRST_TRY });
-  const m = { income: 0, levelAt: {}, firstCatH: null, harvested: 0, mutated: 0 };
+  const m = { income: 0, levelAt: {}, firstCatH: null, harvested: 0, mutated: 0, uprooted: 0 };
   const off = game.on('moneyChanged', ({ delta }) => { if (delta > 0) m.income += delta; });
   const totalSteps = (HOURS * 3600_000) / STEP_MS;
 
@@ -82,10 +83,19 @@ function run(strategy) {
       else if (bp) game.applyFertilizer(fert.id, { stackId: bp.id });
     }
 
+    // cây kém nhất tính theo giá cây (gồm đột biến), vì nông sản tỉ lệ với giá cây
+    const value = (p) => plantPrice(p.tier, p.mutations);
     for (const plant of ofKind('plant')) {
-      for (let n = plant.count; n > 0; n--) {
-        const toFarm = strategy.farm && s().farm.plants.length < FARM.maxPlants && plant.tier >= strategy.farmMinTier;
-        if (!toFarm || !game.moveToFarm(plant.id).ok) break;
+      for (let n = plant.count; n > 0 && strategy.farm && plant.tier >= strategy.farmMinTier; n--) {
+        if (s().farm.plants.length < FARM.maxPlants) {
+          if (!game.moveToFarm(plant.id).ok) break;
+          continue;
+        }
+        const worst = s().farm.plants.reduce((a, b) => (value(b) < value(a) ? b : a));
+        if (value(worst) >= value(plant)) break;
+        if (!game.uprootFarm(worst.id).ok) break;
+        m.uprooted += 1;
+        if (!game.moveToFarm(plant.id, { spot: worst.spot }).ok) break;
       }
     }
     for (const plant of ofKind('plant')) game.sell(plant.id, plant.count);
@@ -128,6 +138,7 @@ function run(strategy) {
     firstCat: m.firstCatH,
     mutated: m.harvested ? m.mutated / m.harvested : 0,
     harvested: m.harvested,
+    uprooted: m.uprooted,
   };
 }
 
@@ -144,4 +155,5 @@ console.table(rows.map((r) => ({
   'Cấp 500': fmtH(r.lv500),
   'Mèo đầu tiên': fmtH(r.firstCat),
   'Cây có đột biến': `${(r.mutated * 100).toFixed(1)}% (${r.harvested} cây)`,
+  'Cây nhổ': r.uprooted,
 })));
