@@ -14,7 +14,7 @@ const decks = Object.fromEntries(LEVELS.map((lv) =>
 const all = Object.values(decks).flat();
 
 for (const [lv, words] of Object.entries(decks)) {
-  check(`${lv}: ít nhất 150 từ`, words.length >= 150, `có ${words.length}`);
+  check(`${lv}: khoảng 500 từ (ít nhất 495, Q19)`, words.length >= 495, `có ${words.length}`);
   check(`${lv}: id dạng ${lv}-001 theo thứ tự`, words.every((w, i) => w.id === `${lv}-${String(i + 1).padStart(3, '0')}`));
   check(`${lv}: đủ trường, đúng kiểu`, words.every((w) =>
     ['id', 'hanzi', 'pinyin', 'vi', 'pos'].every((k) => typeof w[k] === 'string' && w[k].trim() === w[k] && w[k])));
@@ -32,7 +32,14 @@ const bad = all.filter((w) => [...w.hanzi].some((ch) => SIMPLIFIED.includes(ch))
 check('không có chữ giản thể phổ biến', bad.length === 0, bad.map((w) => w.hanzi).join(' '));
 const badPinyin = all.filter((w) => !PINYIN.test(w.pinyin) || !TONE.test(w.pinyin));
 check('pinyin chữ thường, có dấu thanh, không dùng số', badPinyin.length === 0, badPinyin.map((w) => w.id).join(' '));
+// Dấu cách đôi hay ở đầu/cuối, và dấu ' chỉ đứng trước âm tiết bắt đầu bằng a, e, o (xi'ān, dá'àn)
+const badSep = all.filter((w) => /\s{2}|^\s|\s$|^'|'$|''/.test(w.pinyin) || /'(?![aeoāáǎàēéěèōóǒò])/.test(w.pinyin));
+check("pinyin không có khoảng trắng thừa, dấu ' đúng chỗ", badSep.length === 0, badSep.map((w) => `${w.id}=${w.pinyin}`).join(' '));
 // Mỗi chữ Hán ứng với một âm tiết: số âm tiết có dấu không vượt quá số chữ.
 const SYLLABLE = /[bcdfghjklmnpqrstwxyz]*[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+(?:ng|n(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])|r(?![aeiou]))?/g;
 const badCount = all.filter((w) => (w.pinyin.match(SYLLABLE) ?? []).length !== [...w.hanzi].length);
 check('số âm tiết pinyin bằng số chữ Hán', badCount.length === 0, badCount.map((w) => `${w.hanzi}=${w.pinyin}`).join(' '));
+// Mỗi âm tiết có nhiều nhất một dấu thanh
+const SYL_MARKS = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/g;
+const multiMark = all.filter((w) => (w.pinyin.match(SYLLABLE) ?? []).some((syl) => (syl.match(SYL_MARKS) ?? []).length > 1));
+check('mỗi âm tiết pinyin có nhiều nhất một dấu thanh', multiMark.length === 0, multiMark.map((w) => `${w.id}=${w.pinyin}`).join(' '));
