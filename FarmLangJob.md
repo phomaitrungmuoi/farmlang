@@ -447,7 +447,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
   - **Sửa `tests/sim.js`:** vườn đầy mà nhặt được cây bậc cao hơn cây kém nhất trong vườn thì nhổ cây kém nhất, bán đi, đặt cây mới vào chỗ đó.
 
   Xong khi: `node tests/run.js` qua hết, 0 hỏng. Báo A số test và bảng `node tests/sim.js --hours 80` mới, để A chỉnh giá nâng cấp (A-09).
-- [ ] C-16 **Làm trước C-15** (vì main đang có 6 test hỏng). Test theo Q20 và Q21:
+- [x] C-16 **Làm trước C-15** (vì main đang có 6 test hỏng). Test theo Q20 và Q21:
   - **Vườn 8 chỗ:** sửa các test còn giả định 7 chỗ.
     - core.test.js: `FARM.maxPlants === 7`.
     - game.test.js: "trại tối đa 7 cây", và các test `bad-spot` dùng spot 7 (giờ phải là 8).
@@ -574,3 +574,5 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 - 2026-12-06 [A] Đã ghép B-20: bỏ khúc cây trên lối đất (A so ảnh trước/sau), aura 5 nhóm, bảng tỉ lệ 5 nhóm, menu E vườn có Nhổ cây. 451 qua, 0 hỏng. Push lên Pages.
 - 2026-12-06 [B] B-21: hạt mèo nhặt bay từ băng chuyền tới nút Túi đồ / nhà kho / thùng ủ (theo `to`), chỗ nhận nảy nhẹ, toast kho/thùng ủ tối đa 1 lần mỗi 60 giây; E ở ô đang lớn mở bảng bón phân (gói trong túi và kho, gói trùng đột biến mờ "đã có"), menu cây trong vườn thêm "Bón phân". Ảnh .refs/b21-cat.png, .refs/b21-fert.png (commit ea6115a).
 - 2026-12-06 [A] Core: thương nhân ban đêm (Q20: `MERCHANT`, `state.merchant`, `merchantDeal`, 2 sự kiện mới) và vườn 8 chỗ (Q21). Ghép B-21. Main có 6 test hỏng (giả định vườn 7 chỗ) cho tới khi C-16 xong. Chưa push cho tới khi B-22 thêm chỗ thứ 8. Giao B-22, C-16.
+- 2026-12-06 [C] C-16 xong (branch agent-c): sửa test vườn 7 → 8 chỗ; 25 test thương nhân (600 đêm: đến khoảng 1/6 đêm lúc trời tối, ở suốt đêm, đi lúc sáng, 2 sự kiện; 3 món; món đổi count 3–5, bậc + 1 ≤ #17; món bán #8–17, giá 3 × giá cây; merchantDeal túi trước kho sau, đủ 5 lỗi, túi và kho đầy → bag-full không mất xu và hạt; save/load giữ thương nhân, save cũ → null). 476 test qua.
+- 2026-12-06 [A] Ghép B-22 phần 1 (vườn 8 chỗ) và C-16 (25 test thương nhân), cùng phần C-15 đã làm (a1 499, a2 503, b1 500, b2 352). A soát ngẫu nhiên 72 từ mới, không thấy lỗi. 476 qua, 0 hỏng. Push.

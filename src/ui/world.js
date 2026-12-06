@@ -118,12 +118,10 @@ function groundSVG() {
   });
 }
 
-/** 7 chỗ đặt cây trong vườn (trại cá nhân, M2). */
+/** 8 chỗ đặt cây trong vườn (Q21): 4 hàng × 2, hai bên lối đá ở giữa. */
 export function gardenSpots() {
   const cx = GARDEN.x + GARDEN.w / 2;
-  return [
-    [cx - 66, 320], [cx + 66, 320], [cx - 66, 430], [cx + 66, 430], [cx - 66, 540], [cx + 66, 540], [cx, 650],
-  ].map(([x, y]) => ({ x, y }));
+  return [320, 425, 530, 635].flatMap((y) => [{ x: cx - 66, y }, { x: cx + 66, y }]);
 }
 
 // ---------- Sự sống (B-14): chỉ transform/opacity, phần lớn thời gian ẩn để không lấp lánh liên tục ----------
