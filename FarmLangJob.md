@@ -272,7 +272,7 @@ Mọi hàm core đã chạy thật. Hình cây và mèo dùng bộ hình của B
   - 7 đột biến và Băng Hỏa lên hình cây (ở ô đất, túi, vườn). Huỳnh quang chỉ sáng rõ ban đêm.
   - Đêm khi `elapsedMs / DAY_MS >= NIGHT_START`: phủ lớp tối, đèn lồng sáng.
   - 7 hiệu ứng thời tiết, kèm thông báo thời tiết đầu ngày (`dayChanged`).
-- [ ] B-16 **Sửa ngay, chặn việc đóng M2.** `.weather-banner` có `display: flex` nên thuộc tính `hidden` không ẩn được nó. Ngoài lúc thông báo đầu ngày, khung vẫn hiện thành một ô trắng rỗng khoảng 41×25px ở trên các ô đất (A thấy trên Pages ở 380px). Sửa sao cho `[hidden]` ẩn được khung, ví dụ thêm `.weather-banner[hidden] { display: none }`. Kiểm tra luôn các phần tử khác dùng `hidden` mà có đặt `display` trong CSS.
+- [~] B-16 **Sửa ngay, chặn việc đóng M2.** `.weather-banner` có `display: flex` nên thuộc tính `hidden` không ẩn được nó. Ngoài lúc thông báo đầu ngày, khung vẫn hiện thành một ô trắng rỗng khoảng 41×25px ở trên các ô đất (A thấy trên Pages ở 380px). Sửa sao cho `[hidden]` ẩn được khung, ví dụ thêm `.weather-banner[hidden] { display: none }`. Kiểm tra luôn các phần tử khác dùng `hidden` mà có đặt `display` trong CSS.
 
   Xong khi: ngoài 4 giây thông báo đầu ngày thì không thấy khung; trong 4 giây đó khung vẫn hiện đúng.
 - Dự kiến M3: nhà kho (`moveItem`, `upgradeStorage`, mèo trong kho) · nhân vật 5 ô trang phục và shop 125 món · cài đặt (`setDecks`, nút mở `openVocabStats`, chơi lại bằng `reset`) · hoàn thiện.
