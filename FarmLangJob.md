@@ -349,7 +349,7 @@ Core đã có đủ hàm (xem Hợp đồng module). Làm theo thứ tự B-17 �
 
   Xong khi: với game thật, cho mèo nhặt hạt thì thấy hạt bay vào nút Túi đồ; túi đầy thì có 1 toast kho; đứng cạnh ô đang lớn bấm E → Bón phân → cây có thêm đột biến. Chụp `.refs/b21-cat.png`, `.refs/b21-fert.png`, báo A.
 
-- [ ] B-22 Người dùng: "sửa hình ảnh băng chuyền như dòng suối chảy, thêm buổi đêm thỉnh thoảng thương nhân đến offer đổi 3 - 5 hạt cấp n lấy 1 hạt cấp n+1, hoặc bán hạt vs giá cao (hạt cao nhất được bán là hạt #17)" và "thêm 1 ô trồng cây trong vườn nữa, tổng 8 ô". Xem Q20, Q21. Core đã xong (`FARM.maxPlants = 8`, `state.merchant`, `merchantDeal`, sự kiện `merchantArrived` / `merchantLeft`).
+- [~] B-22 Người dùng: "sửa hình ảnh băng chuyền như dòng suối chảy, thêm buổi đêm thỉnh thoảng thương nhân đến offer đổi 3 - 5 hạt cấp n lấy 1 hạt cấp n+1, hoặc bán hạt vs giá cao (hạt cao nhất được bán là hạt #17)" và "thêm 1 ô trồng cây trong vườn nữa, tổng 8 ô". Xem Q20, Q21. Core đã xong (`FARM.maxPlants = 8`, `state.merchant`, `merchantDeal`, sự kiện `merchantArrived` / `merchantLeft`).
   - **Làm trước: chỗ thứ 8 trong vườn.**
     - `gardenSpots()` trong world.js mới có 7 chỗ, core giờ cho tới spot 7. Thêm chỗ thứ 8, xếp lại cho cân, ví dụ 4 hàng × 2.
     - Không đè lối đá, hàng rào hay cổng vườn. Mèo trong vườn vẫn đi lại được.
